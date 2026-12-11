@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Tenerife en miniatura</title>
+<meta name="claude:search" content="Mapa 3D interactivo de Tenerife con estilo de maqueta en miniatura, inspirado en los juegos de construir ciudades. Se puede girar, acercar y pulsar cada uno de los 31 municipios para ver su ficha, activar capas de playas, senderos, transporte y lugares de interés, seguir rutas guiadas y cambiar la hora con un ciclo de día y noche. Isla low-poly con el Teide nevado, mar turquesa, pinares, faros y barcos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(rgba(255,255,255,.9),rgba(10,28,40,.9));--solid:light-dark(#fff,#0e2433);--ink:light-dark(#0f2a36,#e8f4f7);--mute:light-dark(#527079,#9db7c0);--line:light-dark(rgba(15,42,54,.12),rgba(232,244,247,.14));--chip:light-dark(#eef6f8,#17384a);--sea:#0fa3bd;--red:#e23d3d;--navy:#163a5c;--sun:#ffb347}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;background:#0b1a33}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,.lb:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#sky{position:fixed;inset:0;background:linear-gradient(var(--sk1,#6ec6ea),var(--sk2,#cdeefa))}
+#stars{position:fixed;inset:0;opacity:0;background-size:420px 420px}
+#c{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;outline:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;white-space:nowrap;font:700 14px/1 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:5px;transition:opacity .2s;will-change:transform}
+.lb.off{opacity:0;pointer-events:none}
+.lb.m{background:#fff;color:#0f2a36;padding:5px 9px 5px 7px;border-radius:7px;box-shadow:0 3px 10px rgba(10,40,60,.25)}
+.lb.m::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
+.lb.m i{width:8px;height:8px;border-radius:50%;background:var(--sea);flex:none}
+.lb.m.dn::after{bottom:auto;top:-5px;border-top:0;border-bottom:5px solid #fff}.lb.m.sel.dn::after{border-bottom-color:var(--red)}
+.lb.m.sh::after{display:none}
+.lb.m.big{font-size:16px;padding:6px 10px 6px 8px}
+.lb.m.sel{background:var(--red);color:#fff}.lb.m.sel::after{border-top-color:var(--red)}.lb.m.sel i{background:#fff}
+.lb.m b{font-weight:600;color:#c9541f}.lb.m.sel b{color:#ffe1c2}
+.lb.p{background:var(--red);color:#fff;padding:3px 8px 3px 3px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.25);font-size:13px}
+.lb.p span{width:20px;height:20px;border-radius:4px;background:var(--navy);display:grid;place-items:center;flex:none}
+.lb.p svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2}
+.lb.p.playa{background:#e98a12}.lb.p.sendero{background:#2f8f4e}.lb.p.transporte{background:#00804a}
+.panel{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 8px 30px rgba(5,30,50,.22)}
+#brand{position:fixed;left:14px;top:14px;padding:14px 16px 12px;width:290px}
+#brand h1{margin:0;font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+#brand p{margin:4px 0 10px;color:var(--mute);font-size:13px}
+#q{width:100%;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--solid);padding:0 12px;font-size:16px}
+#res{list-style:none;margin:6px 0 0;padding:0;max-height:240px;overflow:auto}
+#res:empty{display:none}
+#res button{width:100%;text-align:start;padding:9px 10px;border-radius:9px;min-height:40px;display:flex;justify-content:space-between;gap:8px}
+#res button:hover,#res button:focus-visible{background:var(--chip)}
+#res small{color:var(--mute)}
+#tr{position:fixed;right:14px;top:14px;display:flex;gap:8px}
+#tr .panel{display:flex;padding:4px;border-radius:12px}
+#tr button{min-width:44px;height:40px;border-radius:9px;font-weight:700;display:grid;place-items:center}
+#tr button[aria-pressed=true]{background:var(--ink);color:var(--solid)}
+#tr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+#dock{position:fixed;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end;pointer-events:none}
+#dock>*{pointer-events:auto}
+#layers{display:flex;gap:6px;padding:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.ch{height:40px;padding:0 13px;border-radius:10px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-weight:500;background:var(--chip);flex:none}
+.ch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.ch[aria-pressed=true]{background:var(--sea);color:#fff}
+.ch.tour{background:var(--red);color:#fff}
+#time{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 8px;flex:0 1 430px}
+#time .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--chip);flex:none}
+#time svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+#hr{flex:1;accent-color:var(--sun);height:40px}
+#hl{font:700 20px/1 "Barlow Condensed",sans-serif;width:46px;text-align:center}
+#now{height:40px;padding:0 12px;border-radius:10px;background:var(--chip);font-weight:500;white-space:nowrap}
+#card{position:fixed;right:14px;top:70px;width:370px;max-height:calc(100% - 170px);overflow:auto;padding:18px 18px 16px;display:none}
+#card.on{display:block}
+#card .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--chip)}
+#card .x svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--sea);margin-bottom:2px}
+#card h2{margin:0 44px 10px 0;font:800 34px/1.02 "Barlow Condensed",sans-serif}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.st div{background:var(--chip);border-radius:11px;padding:8px 10px}
+.st b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.st small{color:var(--mute);font-size:12.5px}
+.wx{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:linear-gradient(90deg,rgba(255,179,71,.22),rgba(15,163,189,.14));margin-bottom:12px}
+.wx svg{width:30px;height:30px;flex:none}
+.wx b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.wx small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+#card p{margin:0 0 12px}
+#card h3{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:700}
+.hl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.hl li{background:var(--chip);padding:5px 10px;border-radius:8px;font-size:14px}
+.hl button{background:var(--chip);padding:5px 10px;border-radius:8px;font-size:14px;min-height:34px}
+.hl button:hover{background:var(--sea);color:#fff}
+.lines{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.lines li{display:flex;gap:10px;align-items:center}
+.lines b{min-width:46px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;background:#00804a;font:700 15px/1 "Barlow Condensed",sans-serif}
+.lines b.tr{background:var(--red)}
+.note{font-size:12.5px;color:var(--mute);margin:0!important;border-top:1px solid var(--line);padding-top:10px}
+.note a{color:var(--sea)}
+#tourbar{display:none;gap:8px;margin-top:4px}
+#tourbar.on{display:flex}
+#tourbar button{flex:1;height:42px;border-radius:10px;background:var(--chip);font-weight:700}
+#tourbar button.go{background:var(--red);color:#fff}
+#tours{position:fixed;left:14px;bottom:76px;width:310px;padding:10px;display:none}
+#tours.on{display:block}
+#tours button{width:100%;text-align:start;padding:10px 12px;border-radius:10px;display:block}
+#tours button:hover,#tours button:focus-visible{background:var(--chip)}
+#tours b{display:block;font:700 19px/1.15 "Barlow Condensed",sans-serif}
+#tours small{color:var(--mute)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#6ec6ea,#cdeefa);z-index:9;transition:opacity .6s}
+#load div{text-align:center;color:#0f2a36}
+#load h1{font:800 54px/1 "Barlow Condensed",sans-serif;color:#e23d3d;margin:0}
+#load p{margin:8px 0 0}
+#err{display:none;max-width:420px;padding:0 20px}
+@media(max-width:700px){
+ #brand{left:10px;top:10px;right:120px;width:auto;padding:10px 12px}
+ #brand h1{font-size:30px}#brand p{display:none}
+ #q{height:40px;margin-top:6px}
+ #tr{right:10px;top:10px}
+ #dock{left:8px;right:8px;bottom:8px;gap:6px}
+ #time{flex:1 1 100%}
+ #layers{width:100%}
+ #card{left:0;right:0;bottom:0;top:auto;width:auto;max-height:58vh;border-radius:18px 18px 0 0;z-index:5}
+ #card h2{font-size:30px}
+ #tours{left:8px;right:8px;width:auto;bottom:118px}
+}
+@media(prefers-reduced-motion:reduce){.lb{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="load"><div><h1>Tenerife</h1><p id="lt">Construyendo la isla…</p><p id="err">No se pudo cargar el motor 3D. Revisa la conexión y recarga la página.</p></div></div>
+<div id="sky"></div><div id="stars"></div>
+<canvas id="c" tabindex="0" aria-label="Mapa 3D de Tenerife"></canvas>
+<div id="labels"></div>
+
+<header id="brand" class="panel">
+ <h1>Tenerife</h1>
+ <p data-i="sub">Mapa en miniatura · 31 municipios</p>
+ <input id="q" type="search" autocomplete="off" data-ph="search" placeholder="Busca un municipio o lugar" aria-label="Buscar">
+ <ul id="res"></ul>
+</header>
+
+<div id="tr">
+ <div class="panel"><button id="home" aria-label="Vista inicial" title="Vista inicial"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></button></div>
+ <div class="panel"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
+</div>
+
+<aside id="card" class="panel" aria-live="polite"></aside>
+<div id="tours" class="panel"></div>
+
+<div id="dock">
+ <div id="layers" class="panel"></div>
+ <div id="time" class="panel">
+  <button class="ic" id="play" aria-label="Reproducir ciclo día/noche"></button>
+  <input id="hr" type="range" min="0" max="24" step="0.25" value="15" aria-label="Hora del día">
+  <span id="hl">15:00</span>
+  <button id="now" data-i="now">Ahora</button>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {MapControls} from 'three/addons/controls/MapControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const $=s=>document.querySelector(s);
+const mob=matchMedia('(max-width:700px)').matches||matchMedia('(pointer:coarse)').matches;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- i18n ---------- */
+const T={
+ es:{sub:'Mapa en miniatura · 31 municipios',search:'Busca un municipio o lugar',now:'Ahora',pop:'habitantes',area:'km²',alt:'m altitud',dens:'hab/km²',must:'Imprescindibles',fiesta:'Fiesta destacada',wxT:'Clima típico de diciembre',wxN:'Valor orientativo por altitud y vertiente. El tiempo real llegará en la próxima versión.',src:'Población aproximada (INE, padrón 2024). Superficie y altitud de la capital municipal.',municipios:'Municipios',lugar:'Lugares',playa:'Playas',sendero:'Senderos',transporte:'Transporte',clima:'Clima',rutas:'Rutas',sunny:'Soleado',clouds:'Nubes y claros',cold:'Frío y despejado',next:'Siguiente',prev:'Anterior',stop:'Salir',stopOf:'Parada',trT:'Transporte público',trP:'Las guaguas de TITSA conectan los 31 municipios y el tranvía une Santa Cruz con La Laguna. En el mapa, las guaguas y tranvías se mueven de forma ilustrativa.',trN:'Horarios y llegadas en tiempo real: <a href="https://titsa.com" target="_blank" rel="noopener">titsa.com</a> · <a href="https://metrotenerife.com" target="_blank" rel="noopener">metrotenerife.com</a>',in:'en',km:'km',dur:'paradas'},
+ en:{sub:'Miniature map · 31 municipalities',search:'Search a town or place',now:'Now',pop:'residents',area:'km²',alt:'m altitude',dens:'per km²',must:'Must-sees',fiesta:'Signature festival',wxT:'Typical December weather',wxN:'Indicative value by altitude and slope. Live weather comes in the next version.',src:'Approximate population (INE, 2024 register). Area, and altitude of the town centre.',municipios:'Towns',lugar:'Places',playa:'Beaches',sendero:'Trails',transporte:'Transport',clima:'Weather',rutas:'Routes',sunny:'Sunny',clouds:'Sun and clouds',cold:'Cold and clear',next:'Next',prev:'Back',stop:'Exit',stopOf:'Stop',trT:'Public transport',trP:'TITSA buses (guaguas) link all 31 municipalities and the tram joins Santa Cruz with La Laguna. On the map, buses and trams move for illustration.',trN:'Live times and arrivals: <a href="https://titsa.com" target="_blank" rel="noopener">titsa.com</a> · <a href="https://metrotenerife.com" target="_blank" rel="noopener">metrotenerife.com</a>',in:'in',km:'km',dur:'stops'}
+};
+let lang='es';try{lang=localStorage.getItem('tf-lang')||'es'}catch(e){}
+const t=k=>T[lang][k]??k;
+const L=v=>Array.isArray(v)?v[lang==='es'?0:1]:v;
+
+/* ---------- data ---------- */
+const COM={metro:['Área metropolitana','Metropolitan area'],acentejo:['Acentejo','Acentejo'],orotava:['Valle de La Orotava','Orotava Valley'],isla:['Icod e Isla Baja','Icod and Isla Baja'],so:['Suroeste','Southwest'],abona:['Sur · Abona','South · Abona'],guimar:['Valle de Güímar','Güímar Valley']};
+// [id,name,lat,lon,pop,area,alt,comarca,[desc],[highlights],[fiesta]]
+const MUN=[
+['santacruz','Santa Cruz de Tenerife',28.468,-16.254,212000,150.56,4,'metro',['Capital insular y gran puerto atlántico: el Auditorio de Calatrava, el Parque García Sanabria y, al norte, la playa de Las Teresitas y el macizo de Anaga.','Island capital and busy Atlantic port: the Calatrava Auditorium, García Sanabria Park and, to the north, Las Teresitas beach and the Anaga massif.'],['Auditorio de Tenerife','Las Teresitas','Parque García Sanabria','San Andrés'],['Carnaval (febrero)','Carnival (February)']],
+['laguna','San Cristóbal de La Laguna',28.487,-16.315,160000,102.06,546,'metro',['Ciudad universitaria con un casco histórico Patrimonio de la Humanidad, modelo de las ciudades coloniales de América. Puerta al bosque de laurisilva de Anaga.','University city whose historic centre is a UNESCO World Heritage Site and a model for colonial towns in the Americas. Gateway to the Anaga laurel forest.'],['Casco histórico','Catedral','Cruz del Carmen','Punta del Hidalgo','Bajamar'],['Fiestas del Cristo (septiembre)','Feast of the Christ (September)']],
+['rosario','El Rosario',28.450,-16.370,18000,39.43,900,'metro',['Municipio de cumbre y costa: el bosque de La Esperanza en la dorsal y las calas de Radazul y Tabaiba junto al mar.','From ridge to sea: the La Esperanza pine forest on the dorsal and the coves of Radazul and Tabaiba by the water.'],['Bosque de La Esperanza','Radazul','Tabaiba']],
+['tegueste','Tegueste',28.518,-16.338,11700,26.41,398,'metro',['Valle agrícola rodeado de montes, de viñedos y huertas, a pocos minutos de La Laguna.','A farming valley ringed by hills, with vineyards and orchards, a few minutes from La Laguna.'],['Casco de Tegueste','Mesa de Tejina'],['Romería de San Marcos (abril)','San Marcos pilgrimage (April)']],
+['tacoronte','Tacoronte',28.477,-16.410,24800,30.09,506,'acentejo',['Capital del vino de Tenerife, con la denominación de origen Tacoronte-Acentejo y una costa de acantilados y piscinas naturales.','Tenerife’s wine capital, home of the Tacoronte-Acentejo appellation, with a coast of cliffs and natural pools.'],['Iglesia del Cristo','Mesa del Mar','Bodegas'],['Cristo de los Dolores (septiembre)','Christ of Sorrows (September)']],
+['sauzal','El Sauzal',28.477,-16.432,9400,18.31,405,'acentejo',['Balcón sobre el Atlántico con la Casa del Vino y vistas al Teide al atardecer.','A balcony over the Atlantic with the Wine House and sunset views of Teide.'],['Casa del Vino','Mirador de Los Ángeles','Los Lavaderos']],
+['matanza','La Matanza de Acentejo',28.452,-16.447,9400,14.11,518,'acentejo',['Pequeño municipio de medianías con viñas y castañeros, escenario de la batalla de Acentejo de 1494.','A small mid-altitude town of vineyards and chestnuts, site of the 1494 Battle of Acentejo.'],['Mirador de El Caletón','Senderos de medianías']],
+['victoria','La Victoria de Acentejo',28.432,-16.466,9600,18.36,340,'acentejo',['Pueblo de tradición agrícola entre viñedos, con un casco tranquilo y vistas al norte.','A traditional farming village among vineyards, with a quiet centre and views of the north coast.'],['Iglesia de Nuestra Señora de la Encarnación','Pino de La Victoria']],
+['ursula','Santa Úrsula',28.425,-16.491,15500,22.59,290,'acentejo',['A las puertas del Valle de La Orotava, con miradores sobre la costa y senderos entre medianías.','At the doorstep of the Orotava Valley, with lookouts over the coast and trails through the hillsides.'],['Mirador de Humboldt','Costa de Santa Úrsula']],
+['orotava','La Orotava',28.390,-16.523,42900,207.31,390,'orotava',['El municipio más extenso de la isla: casonas con balcones de madera y un valle que sube hasta el Teide.','The largest municipality on the island: manor houses with wooden balconies and a valley that climbs all the way to Teide.'],['Casa de los Balcones','Jardín Victoria','Parque Nacional del Teide'],['Corpus Christi y sus alfombras (junio)','Corpus Christi flower carpets (June)']],
+['puerto','Puerto de la Cruz',28.414,-16.550,30800,8.73,9,'orotava',['Ciudad turística pionera de Canarias: Loro Parque, el Lago Martiánez de César Manrique y Playa Jardín.','The pioneering resort of the Canaries: Loro Parque, César Manrique’s Lago Martiánez and Playa Jardín.'],['Loro Parque','Lago Martiánez','Playa Jardín','Jardín Botánico'],['Fiestas del Carmen (julio)','Carmen festival (July)']],
+['realejos','Los Realejos',28.384,-16.583,37500,57.09,383,'orotava',['Entre el valle y la cumbre, famoso por sus fuegos de mayo, sus acantilados y la playa del Socorro.','Between valley and summit, known for its May fireworks, cliffs and Socorro beach.'],['Rambla de Castro','Playa del Socorro','Mirador de La Corona'],['Fiestas de Mayo y fuegos (mayo)','May festival and fireworks (May)']],
+['rambla','San Juan de la Rambla',28.393,-16.650,4900,20.67,84,'isla',['Pueblo costero de casas tradicionales y charcos naturales como Las Aguas.','Coastal village of traditional houses and natural rock pools such as Las Aguas.'],['Charco de La Laja','Las Aguas']],
+['guancha','La Guancha',28.373,-16.652,5600,23.78,505,'isla',['Municipio de medianías con pinares y senderos hacia la Corona Forestal.','A hillside town with pine woods and trails up to the Corona Forestal.'],['Mirador El Lance','Pinar de La Guancha']],
+['icod','Icod de los Vinos',28.367,-16.712,24000,95.90,235,'isla',['Hogar del Drago Milenario, símbolo de la isla, y de la Cueva del Viento, uno de los tubos volcánicos más largos del mundo.','Home of the Thousand-Year Dragon Tree, the island’s symbol, and Cueva del Viento, one of the world’s longest lava tubes.'],['Drago Milenario','Cueva del Viento','Playa de San Marcos'],['San Marcos (abril)','San Marcos (April)']],
+['garachico','Garachico',28.373,-16.764,4900,29.28,10,'isla',['Antiguo gran puerto arrasado por el volcán en 1706; hoy, un casco precioso y piscinas naturales de lava.','Once a great port, buried by lava in 1706; today a lovely old town with natural lava pools.'],['El Caletón','Castillo de San Miguel','Roque de Garachico'],['Romería de San Roque (agosto)','San Roque pilgrimage (August)']],
+['tanque','El Tanque',28.360,-16.780,2800,23.65,640,'isla',['Pueblo de cumbre con paisajes volcánicos recientes y miradores sobre la Isla Baja.','A highland village with young volcanic landscapes and lookouts over the Isla Baja.'],['Volcán de Garachico','Camino de Las Arenas Negras']],
+['silos','Los Silos',28.367,-16.816,4700,24.23,100,'isla',['Llanura costera entre plataneras, puerta de los senderos de Monte del Agua en Teno.','A coastal plain of banana groves, gateway to the Monte del Agua trails in Teno.'],['Monte del Agua','Charco de La Araña']],
+['buenavista','Buenavista del Norte',28.374,-16.861,4700,67.42,120,'isla',['Extremo noroeste de la isla: macizo de Teno, la Punta de Teno y su faro, y el campo de golf frente al mar.','The island’s northwestern tip: the Teno massif, Punta de Teno and its lighthouse, and a seafront golf course.'],['Punta de Teno','Teno Alto','Masca (acceso)']],
+['santiago','Santiago del Teide',28.296,-16.816,11800,52.21,930,'so',['De la cumbre al mar: el caserío de Masca y los acantilados de Los Gigantes, con avistamiento de cetáceos.','From peaks to sea: the hamlet of Masca and the cliffs of Los Gigantes, with whale and dolphin watching.'],['Masca','Los Gigantes','Playa de La Arena']],
+['guia','Guía de Isora',28.211,-16.779,22700,143.43,600,'so',['Costa oeste de calas y hoteles tranquilos, con medianías de almendros y pinar.','West coast of quiet coves and resorts, with almond groves and pine woods above.'],['Playa San Juan','Alcalá','Abama']],
+['adeje','Adeje',28.122,-16.726,50000,105.95,287,'so',['Costa Adeje reúne playas, hoteles y Siam Park; tierra adentro, el Barranco del Infierno y el casco histórico.','Costa Adeje has beaches, resorts and Siam Park; inland lie Barranco del Infierno and the old town.'],['Playa del Duque','Siam Park','Barranco del Infierno','La Caleta'],['Pasión de Adeje (Semana Santa)','Adeje Passion play (Holy Week)']],
+['arona','Arona',28.099,-16.680,84000,81.79,632,'abona',['Los Cristianos y Playa de las Américas, motor turístico del sur, con el Roque del Conde vigilando desde arriba.','Los Cristianos and Playa de las Américas, the south’s tourism engine, watched over by Roque del Conde.'],['Los Cristianos','Playa de las Américas','Roque del Conde','Palm-Mar']],
+['sanmiguel','San Miguel de Abona',28.097,-16.618,23000,42.04,559,'abona',['Del casco de medianías a la costa de Golf del Sur y el puerto deportivo de Amarilla.','From the hillside old town down to the Golf del Sur coast and Amarilla marina.'],['Golf del Sur','Casco de San Miguel','Montaña Amarilla']],
+['granadilla','Granadilla de Abona',28.119,-16.576,54000,162.44,654,'abona',['El Médano, meca mundial del windsurf y el kitesurf, el aeropuerto Tenerife Sur y los parques eólicos del ITER.','El Médano, a world mecca for windsurfing and kitesurfing, Tenerife South airport and the ITER wind farms.'],['El Médano','Montaña Roja','ITER','La Tejita']],
+['vilaflor','Vilaflor de Chasna',28.157,-16.636,1900,56.26,1400,'abona',['El pueblo más alto de Canarias, entre pinos canarios gigantes y el Paisaje Lunar.','The highest village in the Canary Islands, among giant Canary pines and the Paisaje Lunar.'],['Paisaje Lunar','Pino Gordo','Hermano Pedro']],
+['arico','Arico',28.165,-16.493,8700,178.76,535,'abona',['Pueblos blancos de medianías, barrancos y pequeños puertos pesqueros como Poris de Abona.','White hillside villages, ravines and small fishing harbours like Poris de Abona.'],['Poris de Abona','Arico el Nuevo','Tajao']],
+['fasnia','Fasnia',28.237,-16.439,3100,45.11,440,'abona',['Pequeño municipio de malpaís volcánico y ermitas sobre conos, con calas tranquilas.','A small town of lava fields and hilltop chapels, with quiet coves.'],['Ermita de Los Dolores','Los Roques de Fasnia']],
+['guimar','Güímar',28.316,-16.410,21300,102.90,290,'guimar',['Las Pirámides de Güímar, el malpaís protegido y el puertito, bajo las laderas del valle.','The Pyramids of Güímar, the protected lava field and the little harbour, beneath the valley slopes.'],['Pirámides de Güímar','Malpaís de Güímar','Puertito de Güímar'],['Bajada del Socorro (septiembre)','Socorro procession (September)']],
+['arafo','Arafo',28.340,-16.418,5700,33.92,470,'guimar',['Pueblo de música y vino en el valle de Güímar, con senderos hacia la cumbre.','A town of music and wine in the Güímar valley, with trails up to the ridge.'],['Casco de Arafo','Montaña de Las Arenas']],
+['candelaria','Candelaria',28.354,-16.372,29000,49.18,25,'guimar',['Santuario de la patrona de Canarias: la Basílica y las estatuas de los menceyes guanches junto al mar.','Shrine of the patron saint of the Canaries: the Basilica and the statues of the Guanche kings by the sea.'],['Basílica de Candelaria','Menceyes','Las Caletillas'],['Virgen de Candelaria (2 feb y 15 ago)','Our Lady of Candelaria (2 Feb, 15 Aug)']]
+];
+// points of interest: [id,kind,name,lat,lon,[desc]]
+const POI=[
+['teide','lugar','Teide',28.272,-16.642,['El pico más alto de España, 3.715 m. Teleférico hasta La Rambleta y, con permiso, sendero a la cima.','Spain’s highest peak at 3,715 m. Cable car up to La Rambleta and, with a permit, a trail to the summit.']],
+['masca','lugar','Masca',28.306,-16.842,['Caserío colgado en el macizo de Teno al que se llega por una carretera de vértigo.','A hamlet perched in the Teno massif, reached by a dizzying mountain road.']],
+['gigantes','lugar','Los Gigantes',28.246,-16.840,['Acantilados de hasta 600 m que caen al mar; salidas para ver delfines y calderones.','Cliffs up to 600 m high dropping into the sea; boat trips to see dolphins and pilot whales.']],
+['teno','lugar','Punta de Teno',28.342,-16.918,['Faro del extremo noroeste con vistas a La Gomera y La Palma.','Lighthouse at the northwestern tip with views of La Gomera and La Palma.']],
+['loro','lugar','Loro Parque',28.408,-16.564,['Uno de los zoológicos más conocidos de Europa, con loros, pingüinos y orcas.','One of Europe’s best-known zoos, with parrots, penguins and orcas.']],
+['drago','lugar','Drago Milenario',28.366,-16.722,['El drago más antiguo y grande conocido, símbolo vegetal de Tenerife.','The oldest and largest known dragon tree, Tenerife’s plant emblem.']],
+['auditorio','lugar','Auditorio de Tenerife',28.456,-16.251,['Obra de Santiago Calatrava junto al mar, icono de Santa Cruz.','Santiago Calatrava’s landmark by the sea, the icon of Santa Cruz.']],
+['basilica','lugar','Basílica de Candelaria',28.352,-16.371,['Templo de la patrona de Canarias, frente a la plaza de los menceyes.','Church of the patron saint of the Canaries, facing the square of the Guanche kings.']],
+['piramides','lugar','Pirámides de Güímar',28.321,-16.413,['Estructuras escalonadas de piedra seca en un parque etnográfico.','Stepped dry-stone structures in an ethnographic park.']],
+['izana','lugar','Observatorio del Teide',28.300,-16.511,['Uno de los observatorios solares más importantes del mundo, en Izaña.','One of the world’s leading solar observatories, at Izaña.']],
+['siam','lugar','Siam Park',28.071,-16.726,['Parque acuático de inspiración tailandesa en Costa Adeje.','Thai-inspired water park in Costa Adeje.']],
+['anaga','lugar','Anaga · Taganana',28.566,-16.214,['Reserva de la Biosfera: laurisilva, roques y caseríos colgados sobre el mar.','A Biosphere Reserve of laurel forest, rock stacks and hamlets above the sea.']],
+['balcones','lugar','Casa de los Balcones',28.391,-16.522,['Casona del siglo XVII con balcones de tea en el casco de La Orotava.','17th-century manor with pinewood balconies in La Orotava’s old town.']],
+['roques','lugar','Roques de García',28.222,-16.629,['Formaciones volcánicas frente al Teide, con el famoso Roque Cinchado.','Volcanic rock formations facing Teide, including the famous Roque Cinchado.']],
+['medano','lugar','El Médano',28.046,-16.538,['Viento constante, Montaña Roja y la playa más larga natural de la isla.','Steady wind, Montaña Roja and the island’s longest natural beach.']],
+['teresitas','playa','Las Teresitas',28.509,-16.186,['Arena dorada y palmeras junto a San Andrés.','Golden sand and palm trees next to San Andrés.']],
+['benijo','playa','Benijo',28.573,-16.184,['Arena negra salvaje bajo los roques de Anaga.','Wild black sand beneath the Anaga rock stacks.']],
+['jardin','playa','Playa Jardín',28.414,-16.561,['Arena volcánica y jardines diseñados por César Manrique.','Volcanic sand and gardens designed by César Manrique.']],
+['socorro','playa','El Socorro',28.398,-16.616,['Playa de surf del norte, en Los Realejos.','A northern surf beach in Los Realejos.']],
+['caleton','playa','El Caletón',28.375,-16.764,['Piscinas naturales formadas por la lava de 1706.','Natural pools formed by the 1706 lava flow.']],
+['arena','playa','Playa de La Arena',28.229,-16.842,['Arena negra con bandera azul junto a Los Gigantes.','Blue-flag black sand beach near Los Gigantes.']],
+['duque','playa','Playa del Duque',28.091,-16.742,['Arena dorada y casetas de colores en Costa Adeje.','Golden sand and colourful beach huts in Costa Adeje.']],
+['americas','playa','Playa de las Américas',28.062,-16.733,['Playas urbanas, surf y paseo marítimo animado.','Urban beaches, surf and a lively promenade.']],
+['cristianos','playa','Los Cristianos',28.049,-16.717,['Playa familiar junto al puerto de los ferris a La Gomera.','Family beach next to the ferry port for La Gomera.']],
+['tejita','playa','La Tejita',28.035,-16.556,['Arena dorada a los pies de Montaña Roja.','Golden sand at the foot of Montaña Roja.']],
+['bajamar','playa','Bajamar',28.556,-16.347,['Piscinas de agua de mar frente al Atlántico.','Seawater pools facing the Atlantic.']],
+['tfn','transporte','Aeropuerto Tenerife Norte',28.483,-16.341,['Vuelos interinsulares y nacionales, en Los Rodeos.','Inter-island and domestic flights, at Los Rodeos.']],
+['tfs','transporte','Aeropuerto Tenerife Sur',28.044,-16.572,['Principal aeropuerto internacional de la isla.','The island’s main international airport.']],
+['inter','transporte','Intercambiador Santa Cruz',28.462,-16.257,['Estación central de guaguas y del tranvía.','Main bus station and tram stop.']],
+['estsur','transporte','Estación Costa Adeje',28.096,-16.726,['Estación de guaguas del sur turístico.','Bus station for the southern resorts.']],
+['ptocris','transporte','Puerto de Los Cristianos',28.046,-16.719,['Ferris a La Gomera, La Palma y El Hierro.','Ferries to La Gomera, La Palma and El Hierro.']],
+['telef','transporte','Teleférico del Teide',28.255,-16.615,['Sube en unos 8 minutos hasta 3.555 m.','Climbs to 3,555 m in about 8 minutes.']]
+];
+const TRAILS=[
+['s-masca','Barranco de Masca',[[28.306,-16.842],[28.300,-16.848],[28.295,-16.855],[28.290,-16.864]],['Descenso por un barranco espectacular hasta el mar (con reserva).','Descent through a spectacular gorge down to the sea (booking needed).']],
+['s-teide','Montaña Blanca · Teide',[[28.256,-16.604],[28.262,-16.615],[28.266,-16.628],[28.272,-16.642]],['Subida exigente a la cima; el último tramo requiere permiso.','Demanding climb to the summit; the last stretch needs a permit.']],
+['s-roques','Roques de García',[[28.224,-16.627],[28.218,-16.631],[28.214,-16.637],[28.221,-16.639]],['Sendero circular fácil entre coladas y roques.','Easy loop among lava flows and rock stacks.']],
+['s-anaga','Cruz del Carmen · Chinamada',[[28.531,-16.280],[28.540,-16.272],[28.548,-16.262],[28.556,-16.252]],['Laurisilva y casas cueva en el corazón de Anaga.','Laurel forest and cave houses in the heart of Anaga.']],
+['s-infierno','Barranco del Infierno',[[28.128,-16.724],[28.136,-16.716],[28.143,-16.707],[28.149,-16.699]],['Barranco con cascada; acceso limitado y con reserva.','Ravine ending at a waterfall; limited access with booking.']],
+['s-lunar','Paisaje Lunar',[[28.156,-16.634],[28.161,-16.625],[28.166,-16.615]],['Formaciones de piedra pómez erosionada entre pinares.','Eroded pumice formations among pine woods.']],
+['s-conde','Roque del Conde',[[28.098,-16.682],[28.104,-16.692],[28.110,-16.703]],['Mesa volcánica con vistas al sur y a La Gomera.','Volcanic table mountain with views of the south and La Gomera.']],
+['s-teno','Teno Alto · Punta de Teno',[[28.338,-16.880],[28.341,-16.897],[28.342,-16.913]],['Pastos, acantilados y el faro en el fin de la isla.','Pastures, cliffs and the lighthouse at the island’s end.']]
+];
+const ROADS=[
+[[28.462,-16.257],[28.43,-16.30],[28.40,-16.335],[28.36,-16.383],[28.31,-16.398],[28.25,-16.425],[28.19,-16.448],[28.14,-16.478],[28.09,-16.525],[28.058,-16.57],[28.06,-16.63],[28.065,-16.69],[28.08,-16.718],[28.11,-16.73]],
+[[28.462,-16.257],[28.475,-16.285],[28.485,-16.315],[28.483,-16.36],[28.476,-16.41],[28.455,-16.448],[28.435,-16.475],[28.418,-16.50],[28.405,-16.535],[28.39,-16.58],[28.392,-16.63],[28.375,-16.68],[28.365,-16.712],[28.37,-16.762],[28.366,-16.815],[28.373,-16.858]],
+[[28.365,-16.712],[28.357,-16.775],[28.32,-16.806],[28.296,-16.812],[28.25,-16.79],[28.211,-16.779],[28.16,-16.75],[28.12,-16.728]],
+[[28.39,-16.523],[28.35,-16.545],[28.31,-16.565],[28.27,-16.595],[28.24,-16.615],[28.20,-16.625],[28.158,-16.636],[28.12,-16.578]],
+[[28.485,-16.315],[28.45,-16.37],[28.40,-16.42],[28.35,-16.47],[28.30,-16.51],[28.275,-16.565],[28.27,-16.595]]
+];
+const TRAM=[[28.462,-16.257],[28.468,-16.268],[28.474,-16.282],[28.478,-16.295],[28.484,-16.306],[28.488,-16.313]];
+const LINES=[['110','Santa Cruz – Costa Adeje',['Directa por la autopista del sur','Express via the southern motorway']],['102','Santa Cruz – Puerto de la Cruz',['Por La Laguna y el aeropuerto norte','Via La Laguna and the north airport']],['343','Puerto de la Cruz – Costa Adeje',['Une norte y sur','Links north and south']],['342','Costa Adeje – Teide',['Al Parque Nacional','To the National Park']],['348','Puerto de la Cruz – Teide',['Al Parque Nacional desde el norte','To the National Park from the north']],['L1','Intercambiador – La Trinidad',['Tranvía Santa Cruz – La Laguna','Santa Cruz – La Laguna tram']],['L2','La Cuesta – Tíncer',['Tranvía transversal','Cross-town tram']]];
+const TOURS=[
+['t1',['Del mar al Teide','From sea to Teide'],['puerto','orotava','p:teide','p:roques','vilaflor']],
+['t2',['Norte verde','Green north'],['laguna','p:anaga','tacoronte','icod','garachico','p:teno','p:masca']],
+['t3',['Sur de sol y playa','Sunny south'],['santacruz','candelaria','p:piramides','p:medano','arona','adeje','p:gigantes']]
+];
+
+/* ---------- projection & terrain ---------- */
+const LON0=-16.55,LAT0=28.30,KX=97.9,KZ=110.9;
+const P=(lat,lon)=>[(lon-LON0)*KX,(LAT0-lat)*KZ];
+const CO=[[28.587,-16.137],[28.582,-16.152],[28.574,-16.185],[28.571,-16.202],[28.570,-16.222],[28.574,-16.27],[28.578,-16.325],[28.556,-16.348],[28.535,-16.38],[28.506,-16.42],[28.485,-16.445],[28.462,-16.462],[28.437,-16.49],[28.420,-16.545],[28.413,-16.565],[28.400,-16.60],[28.398,-16.65],[28.385,-16.68],[28.380,-16.72],[28.378,-16.765],[28.378,-16.815],[28.382,-16.855],[28.362,-16.895],[28.342,-16.924],[28.318,-16.890],[28.290,-16.866],[28.247,-16.843],[28.232,-16.842],[28.205,-16.830],[28.176,-16.815],[28.150,-16.795],[28.102,-16.758],[28.090,-16.742],[28.062,-16.735],[28.048,-16.718],[28.020,-16.705],[27.998,-16.693],[28.007,-16.66],[28.022,-16.61],[28.030,-16.59],[28.040,-16.54],[28.060,-16.51],[28.110,-16.468],[28.157,-16.432],[28.225,-16.418],[28.285,-16.372],[28.350,-16.366],[28.375,-16.355],[28.405,-16.322],[28.440,-16.27],[28.465,-16.243],[28.505,-16.19],[28.533,-16.156],[28.560,-16.135],[28.578,-16.128]].map(([a,b])=>P(a,b));
+const N=CO.length;
+function hash(x,z){const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)}
+function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf),a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,z){let s=0,a=.5,f=1;for(let i=0;i<4;i++){s+=a*vn(x*f,z*f);f*=2.03;a*=.5}return s}
+function sd(x,z){let m=1e9,ins=false;for(let i=0,j=N-1;i<N;j=i++){const xi=CO[i][0],zi=CO[i][1],xj=CO[j][0],zj=CO[j][1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)ins=!ins;const dx=xj-xi,dz=zj-zi,q=Math.max(0,Math.min(1,((x-xi)*dx+(z-zi)*dz)/(dx*dx+dz*dz))),ex=xi+q*dx-x,ez=zi+q*dz-z,dd=ex*ex+ez*ez;if(dd<m)m=dd}return (ins?1:-1)*Math.sqrt(m)+(fbm(x*.35+7,z*.35)-.47)*1.6}
+const TE=P(28.272,-16.642),PV=P(28.256,-16.676),CA=P(28.232,-16.612),TN=P(28.335,-16.862),D0=P(28.27,-16.58),D1=P(28.44,-16.37),A0=P(28.535,-16.33),A1=P(28.567,-16.15);
+const dist=(x,z,p)=>Math.hypot(x-p[0],z-p[1]);
+function ridge(x,z,a,b,h0,h1,w){const dx=b[0]-a[0],dz=b[1]-a[1],q=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),e=Math.hypot(a[0]+q*dx-x,a[1]+q*dz-z);return (h0+(h1-h0)*q)*Math.exp(-((e/w)**2))}
+function wetAt(x,z){const a=P(28.30,-16.92),b=P(28.47,-16.20),lz=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);return Math.max(0,Math.min(1,(lz-z+1.5)/5))}
+function heightFn(x,z,d){
+ if(d<=0)return Math.max(-2.5,d*.5)-.15;
+ const rc=dist(x,z,CA),ang=Math.atan2(z-CA[1],x-CA[0]);
+ let h=6.3*Math.exp(-((dist(x,z,TE)/2.5)**1.7));
+ h+=2.1*Math.exp(-((dist(x,z,PV)/1.8)**2));
+ h+=2.7*Math.exp(-((rc/12)**2))+1.3*Math.exp(-((rc/20)**2));
+ h+=(.55+.35*Math.sin(ang))*Math.exp(-(((rc-7.2)/1.1)**2));
+ h+=ridge(x,z,D0,D1,2.1,1.2,4.2);
+ h+=ridge(x,z,A0,A1,1.6,1.1,2.6)*(.7+.8*fbm(x*.5,z*.5));
+ h+=2.0*Math.exp(-((dist(x,z,TN)/4.3)**2))*(.7+.7*fbm(x*.45+3,z*.45));
+ h+=(fbm(x*.2,z*.2)-.4)*.7+(fbm(x*.9,z*.9)-.45)*.18;
+ const ramp=1-Math.exp(-d/(x<-28&&z>-6?1.0:2.2));
+ return .04+Math.max(0,h+.35)*ramp;
+}
+const STEP=mob?.5:.36,X0=-40,X1=45,Z0=-34,Z1=36,NX=Math.round((X1-X0)/STEP)+1,NZ=Math.round((Z1-Z0)/STEP)+1;
+const HG=new Float32Array(NX*NZ);
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i*STEP,z=Z0+j*STEP;HG[j*NX+i]=heightFn(x,z,sd(x,z))}
+function hAt(x,z){const fx=Math.max(0,Math.min(NX-1.001,(x-X0)/STEP)),fz=Math.max(0,Math.min(NZ-1.001,(z-Z0)/STEP)),i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=HG[j*NX+i],b=HG[j*NX+i+1],c=HG[(j+1)*NX+i],d=HG[(j+1)*NX+i+1];return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v}
+const slopeAt=(x,z)=>Math.hypot(hAt(x+.3,z)-hAt(x-.3,z),hAt(x,z+.3)-hAt(x,z-.3))/.6;
+
+/* ---------- renderer ---------- */
+const cv=$('#c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,mob?1.75:2));
+R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputColorSpace=THREE.SRGBColorSpace;
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.5,600);
+const ctl=new MapControls(cam,cv);
+Object.assign(ctl,{enableDamping:true,dampingFactor:.08,screenSpacePanning:false,minDistance:9,maxDistance:270,maxPolarAngle:1.28,minPolarAngle:.12,zoomSpeed:1.1});
+const HOME=mob&&innerWidth<innerHeight?{t:[3,0,3],p:[-97,153,49]}:{t:[2,0,5],p:[2,74,84]};
+
+const HD=Math.hypot(HOME.p[0]-HOME.t[0],HOME.p[1],HOME.p[2]-HOME.t[2]);
+const sun=new THREE.DirectionalLight(0xffffff,2.6);
+sun.castShadow=true;sun.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);
+Object.assign(sun.shadow.camera,{left:-50,right:50,top:45,bottom:-45,near:1,far:220});
+sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;
+S.add(sun,sun.target);
+const hemi=new THREE.HemisphereLight(0xcfeeff,0xe8d2a2,.9);S.add(hemi);
+const moon=new THREE.DirectionalLight(0x8fb0ff,0);moon.position.set(-30,60,-20);S.add(moon);
+
+/* terrain mesh */
+const col=(h,s,w,n)=>{
+ const c=new THREE.Color();
+ const dry=new THREE.Color(0xe3c070).lerp(new THREE.Color(0xb9b15c),Math.min(1,h/1.2));
+ const wet=new THREE.Color(0x7cc447).lerp(new THREE.Color(0x4f9f38),Math.min(1,h/1.1));
+ c.copy(dry).lerp(wet,w);
+ if(h<.2&&s<.5&&w<.55)c.set(0xf3d690);
+ c.lerp(new THREE.Color(0x3b8740),Math.min(1,Math.max(0,(h-1.5)/.6))*.85);
+ c.lerp(new THREE.Color(0xa47c5c),Math.min(1,Math.max(0,(h-2.95)/.35)));
+ if(h>4.1)c.lerp(new THREE.Color(0x86685a),Math.min(1,(h-4.1)/.6));
+ c.lerp(new THREE.Color(0x6d5a50),Math.min(1,Math.max(0,(s-1.1)/.8))*.9);
+ if(h+n*.9>7.1)c.set(0xffffff);
+ return c.multiplyScalar(.95+n*.1);
+};
+{
+ const pos=[],cols=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
+ const V=(i,j)=>[X0+i*STEP,HG[j*NX+i],Z0+j*STEP];
+ for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){
+  const q=[V(i,j),V(i+1,j),V(i,j+1),V(i+1,j+1)];
+  if(q.every(v=>v[1]<-.05))continue;
+  for(const tri of [[0,2,1],[1,2,3]]){
+   const [p0,p1,p2]=tri.map(k=>q[k]);
+   a.set(...p0);b.set(...p1);c.set(...p2);
+   e1.subVectors(b,a);e2.subVectors(c,a);e1.cross(e2).normalize();
+   const ny=Math.abs(e1.y),s=Math.sqrt(1-ny*ny)/Math.max(ny,.05),cx=(p0[0]+p1[0]+p2[0])/3,cz=(p0[2]+p1[2]+p2[2])/3,h=(p0[1]+p1[1]+p2[1])/3;
+   const k=h<-.02?new THREE.Color(0xd9c28a):col(h,s,wetAt(cx,cz),hash(cx*3.1,cz*2.7));
+   pos.push(...p0,...p1,...p2);for(let r=0;r<3;r++)cols.push(k.r,k.g,k.b);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+ g.computeVertexNormals();
+ var terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.92,metalness:0}));
+ terrain.castShadow=terrain.receiveShadow=true;S.add(terrain);
+}
+
+/* sea */
+const SW=230,SD=190,SX=2.5;
+const seaU={uTime:{value:0},uDay:{value:1},uDist:{value:null},uShallow:{value:new THREE.Color(0x5fe0e6)},uDeep:{value:new THREE.Color(0x0a8fb8)},uDark:{value:new THREE.Color(0x0b5f8f)}};
+{
+ const W=mob?300:440,H=Math.round(W*SD/SW),data=new Uint8Array(W*H*4);
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=SX-SW/2+i*SW/(W-1),z=SD/2-j*SD/(H-1),d=Math.max(0,-sd(x,z)),v=Math.min(255,d/14*255);const o=(j*W+i)*4;data[o]=v;data[o+1]=v;data[o+2]=v;data[o+3]=255}
+ const tx=new THREE.DataTexture(data,W,H);tx.magFilter=tx.minFilter=THREE.LinearFilter;tx.needsUpdate=true;seaU.uDist.value=tx;
+ const g=new THREE.PlaneGeometry(SW,SD,1,1);g.rotateX(-Math.PI/2);
+ const m=new THREE.ShaderMaterial({uniforms:seaU,vertexShader:`varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime,uDay;uniform sampler2D uDist;uniform vec3 uShallow,uDeep,uDark;varying vec2 vUv;varying vec3 vW;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){float d=texture2D(uDist,vUv).r;
+ vec3 c=mix(uShallow,uDeep,smoothstep(0.,.32,d));c=mix(c,uDark,smoothstep(.45,1.,d));
+ float w=n(vW.xz*.9+vec2(uTime*.25,uTime*.1))*.5+n(vW.xz*2.3-vec2(uTime*.2,0.))*.5;
+ c*=.94+.1*w;
+ float f=smoothstep(.03,.0,d-.012*sin(uTime*1.4+vW.x*1.1+vW.z*.8)-.006*w);
+ float ph=fract(uTime*.12);float band=smoothstep(.012,.0,abs(d-.035-.06*ph))*(1.-ph)*.7;
+ c=mix(c,vec3(1.),clamp(f+band,0.,1.)*.9);
+ c+=pow(n(vW.xz*1.6+uTime*.4),36.)*.35*uDay;
+ c*=mix(.16,1.,uDay);c+=vec3(.0,.02,.06)*(1.-uDay);
+ gl_FragColor=vec4(c,1.);}`});
+ const sea=new THREE.Mesh(g,m);sea.position.set(SX,0,0);S.add(sea);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(SW,4,SD),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial({color:i===2?0x0a8fb8:i===3?0x06253a:0x0c6f96,roughness:.8})));
+ base.position.set(SX,-2.02,0);S.add(base);
+}
+
+/* ---------- props ---------- */
+const rnd=(s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296)(7);
+const dummy=new THREE.Object3D();
+function inst(geo,mat,list,shadow=true){
+ const m=new THREE.InstancedMesh(geo,mat,list.length);
+ list.forEach((o,i)=>{dummy.position.set(o[0],o[1],o[2]);dummy.rotation.set(0,o[4]||0,0);const s=o[3]||1;dummy.scale.set(s,o[5]||s,s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(o[6])m.setColorAt(i,o[6])});
+ m.castShadow=shadow;m.receiveShadow=true;S.add(m);return m;
+}
+const std=(c,o={})=>new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:.85,...o});
+const pine=mergeGeometries([new THREE.ConeGeometry(.2,.42,6).translate(0,.42,0),new THREE.ConeGeometry(.15,.34,6).translate(0,.66,0),new THREE.CylinderGeometry(.03,.04,.22,5).translate(0,.11,0)]);
+const blob=new THREE.IcosahedronGeometry(.26,0).translate(0,.3,0);
+const palm=mergeGeometries([new THREE.CylinderGeometry(.025,.04,.5,5).translate(0,.25,0),new THREE.ConeGeometry(.26,.1,7).translate(0,.52,0)]);
+const P3=[],B3=[],PL=[],TRY=mob?9000:16000;
+for(let k=0;k<TRY;k++){
+ const x=X0+rnd()*(X1-X0),z=Z0+rnd()*(Z1-Z0),h=hAt(x,z);if(h<.15)continue;
+ const s=slopeAt(x,z),w=wetAt(x,z),f=fbm(x*.3,z*.3);
+ if(h>1.3&&h<3.05&&s<1.6&&f>.36)P3.push([x,h-.02,z,.8+rnd()*.6,rnd()*6,0,new THREE.Color().setHSL(.33+rnd()*.05,.45,.25+rnd()*.1)]);
+ else if(w>.55&&h>.35&&h<1.6&&s<1.8&&(x>14||x<-26||f>.5))B3.push([x,h-.05,z,.8+rnd()*.7,rnd()*6,0,new THREE.Color().setHSL(.27+rnd()*.07,.5,.3+rnd()*.12)]);
+ else if(h<.45&&rnd()<.35)PL.push([x,h-.02,z,.8+rnd()*.5,rnd()*6]);
+}
+inst(pine,std(0xffffff),P3);inst(blob,std(0xffffff),B3);
+inst(palm,std(0x8fbf4a),PL.slice(0,mob?250:500));
+
+/* towns */
+const TOWN=MUN.map(m=>{const [x,z]=P(m[2],m[3]);return {id:m[0],m,x,z,r:.55+Math.sqrt(m[4])/210}});
+const WALL=[],ROOF=[],TOW=[],LIGHT=[];
+const roofC=[0xd9573b,0xc8452f,0xe0703f,0xb5452c],wallC=[0xffffff,0xfdf3e1,0xf7e2b5,0xffffff,0xdfeef5,0xf6d0c0];
+function house(x,z,big){const h=hAt(x,z);if(h<.06||h>4||slopeAt(x,z)>1.5)return false;const ry=rnd()*Math.PI,s=big?1.15:.85+rnd()*.35;
+ WALL.push([x,h,z,s,ry,s*(1+rnd()*.4),new THREE.Color(wallC[rnd()*wallC.length|0])]);
+ ROOF.push([x,h+.16*s*(1+0)+.01,z,s,ry,s,new THREE.Color(roofC[rnd()*roofC.length|0])]);
+ LIGHT.push(x,h+.25,z);return true}
+for(const T of TOWN){const n=Math.max(7,Math.min(80,Math.round(Math.sqrt(T.m[4])/5.6)));let ok=0;
+ for(let k=0;k<n*5&&ok<n;k++){const a=rnd()*6.283,r=T.r*Math.sqrt(rnd());if(house(T.x+Math.cos(a)*r,T.z+Math.sin(a)*r))ok++}
+ if(T.m[4]>40000)for(let k=0;k<Math.round(T.m[4]/9000);k++){const a=rnd()*6.283,r=T.r*.55*Math.sqrt(rnd()),x=T.x+Math.cos(a)*r,z=T.z+Math.sin(a)*r,h=hAt(x,z);if(h>.05&&slopeAt(x,z)<1.2){TOW.push([x,h,z,1,rnd()*3,1+rnd()*2.2,new THREE.Color(wallC[rnd()*wallC.length|0])]);LIGHT.push(x,h+.5,z)}}
+}
+// resort strips (hotels by the sea)
+for(const [la,lo,n] of [[28.062,-16.728,10],[28.05,-16.712,7],[28.09,-16.735,6],[28.415,-16.545,7],[28.046,-16.54,5],[28.24,-16.835,4],[28.025,-16.615,4]])for(let k=0;k<n;k++){const [x,z]=P(la+(rnd()-.5)*.02,lo+(rnd()-.5)*.012),h=hAt(x,z);if(h>.05&&h<1.2){TOW.push([x,h,z,1.2,rnd()*3,.8+rnd()*1.2,new THREE.Color([0xffffff,0xfff1d6,0xffe0c2,0xd8f0ff][k%4])]);LIGHT.push(x,h+.4,z)}}
+inst(new THREE.BoxGeometry(.22,.17,.22).translate(0,.085,0),std(0xffffff),WALL);
+inst(new THREE.ConeGeometry(.19,.13,4).rotateY(Math.PI/4).translate(0,.065,0),std(0xffffff),ROOF);
+inst(new THREE.BoxGeometry(.26,.32,.26).translate(0,.16,0),std(0xffffff),TOW);
+
+/* night lights */
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(.25,'rgba(255,200,110,.85)');r.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const lightsMat=new THREE.PointsMaterial({size:.9,map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(LIGHT,3));S.add(new THREE.Points(g,lightsMat))}
+
+/* landmarks */
+const at=(lat,lon,dy=0)=>{const [x,z]=P(lat,lon);return new THREE.Vector3(x,Math.max(.03,hAt(x,z))+dy,z)};
+const LH=[],BEAMS=[];
+for(const [la,lo] of [[28.342,-16.918],[28.578,-16.142],[28.000,-16.692],[28.145,-16.427]]){
+ const g=new THREE.Group(),p=at(la,lo);g.position.copy(p);
+ for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.11-.012*i,.12-.012*i,.16,10),std(i%2?0xffffff:0xd93636));m.position.y=.08+i*.16;m.castShadow=true;g.add(m)}
+ const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.1,8),new THREE.MeshStandardMaterial({color:0xfff2b0,emissive:0xffd060,emissiveIntensity:.4}));lamp.position.y=.72;g.add(lamp);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.1,.1,8),std(0xd93636));cap.position.y=.82;g.add(cap);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(.6,7,16,1,true).rotateZ(Math.PI/2).translate(3.5,0,0),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+ beam.position.y=.72;g.add(beam);BEAMS.push(beam);LH.push(lamp);S.add(g);
+}
+{ // Auditorio
+ const g=new THREE.Group();g.position.copy(at(28.456,-16.251));
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(.45,16,10,0,Math.PI*2,0,Math.PI/2),std(0xffffff,{flatShading:false,roughness:.4}));shell.scale.set(1.2,.6,.8);g.add(shell);
+ const wing=new THREE.Mesh(new THREE.TorusGeometry(.6,.07,6,20,Math.PI*.8),std(0xffffff,{flatShading:false,roughness:.4}));wing.rotation.set(0,Math.PI/2,Math.PI*.12);wing.position.set(.1,.05,0);g.add(wing);
+ g.traverse(o=>o.castShadow=true);S.add(g);
+}
+{ // Basílica
+ const g=new THREE.Group();g.position.copy(at(28.352,-16.371));
+ const n=new THREE.Mesh(new THREE.BoxGeometry(.5,.28,.26).translate(0,.14,0),std(0xf4ecd8));const tw=new THREE.Mesh(new THREE.BoxGeometry(.14,.6,.14).translate(.3,.3,0),std(0xf4ecd8));const sp=new THREE.Mesh(new THREE.ConeGeometry(.11,.18,4).translate(.3,.69,0),std(0x8a5a3a));const rf=new THREE.Mesh(new THREE.CylinderGeometry(.01,.17,.14,4,1).rotateY(Math.PI/4).scale(1.5,1,.8).translate(0,.35,0),std(0xb5452c));
+ g.add(n,tw,sp,rf);g.traverse(o=>o.castShadow=true);S.add(g);
+}
+{ // Drago
+ const g=new THREE.Group();g.position.copy(at(28.366,-16.722));
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.5,7).translate(0,.25,0),std(0x9b8a74));const cr=new THREE.Mesh(new THREE.SphereGeometry(.55,9,6),std(0x3f8c3a));cr.scale.set(1,.42,1);cr.position.y=.62;g.add(tr,cr);g.traverse(o=>o.castShadow=true);S.add(g);
+}
+{ // Observatorio
+ for(let i=0;i<4;i++){const p=at(28.300+i*.003,-16.511-i*.004);const d=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8,0,Math.PI*2,0,Math.PI/2),std(0xffffff,{flatShading:false,roughness:.3}));const b=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.16,12).translate(0,-.08,0),std(0xf0f0f0));d.position.copy(p).add(new THREE.Vector3(0,.16,0));b.position.copy(d.position);d.castShadow=b.castShadow=true;S.add(d,b)}
+}
+{ // Pirámides
+ for(const [o,s] of [[0,1],[.006,.8]]){const p=at(28.321,-16.413+o);for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BoxGeometry((.5-i*.11)*s,.08,(.5-i*.11)*s),std(0x6f625a));m.position.copy(p).add(new THREE.Vector3(0,.04+i*.08,0));m.castShadow=true;S.add(m)}}
+}
+{ // Loro Parque & Siam Park
+ [[0xe23d3d,0],[0x2f8fd8,.35],[0xffc83d,-.3]].forEach(([c,o])=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI/2),std(c,{flatShading:false}));d.position.copy(at(28.408,-16.564)).add(new THREE.Vector3(o,0,o*.5));d.castShadow=true;S.add(d)});
+ const p=at(28.071,-16.726);for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.36-i*.09,.18,4).rotateY(Math.PI/4),std(0xd4a017));m.position.copy(p).add(new THREE.Vector3(0,.12+i*.14,0));m.castShadow=true;S.add(m)}
+ const pool=new THREE.Mesh(new THREE.CircleGeometry(.4,16).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x4fd9e6,roughness:.2}));pool.position.copy(p).add(new THREE.Vector3(.55,.02,.2));S.add(pool);
+}
+/* windmills */
+const BLADES=[];
+for(let i=0;i<7;i++){const p=at(28.062+i*.006,-16.505+i*.003);
+ const tw=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,.9,6).translate(0,.45,0),std(0xffffff));tw.position.copy(p);tw.castShadow=true;S.add(tw);
+ const b=new THREE.Group();b.position.copy(p).add(new THREE.Vector3(0,.9,.04));for(let k=0;k<3;k++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.03,.42,.012).translate(0,.21,0),std(0xffffff));bl.rotation.z=k*2.094;b.add(bl)}b.rotation.y=-.6;S.add(b);BLADES.push(b);
+}
+/* cable car */
+const CAB=(()=>{const a=at(28.255,-16.615,.05),b=at(28.266,-16.633,.05);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0x333333}));S.add(l);const c=new THREE.Mesh(new THREE.BoxGeometry(.14,.12,.12),std(0x2a6ad8));S.add(c);return {a,b,c}})();
+/* umbrellas */
+{const U=[];for(const p of POI.filter(p=>p[1]==='playa'))for(let k=0;k<3;k++){const [x,z]=P(p[3]+(rnd()-.5)*.003,p[4]+(rnd()-.5)*.004),h=hAt(x,z);if(h>0&&h<.8)U.push([x,h,z,1,0,1,new THREE.Color(k%2?0xffffff:0xe23d3d)])}
+ inst(mergeGeometries([new THREE.CylinderGeometry(.01,.01,.22,4).translate(0,.11,0),new THREE.ConeGeometry(.12,.06,8).translate(0,.24,0)]),std(0xffffff),U)}
+
+/* roads, tram, trails */
+const pathPts=(arr,lift=.07,step=.25)=>{const out=[];for(let i=0;i<arr.length-1;i++){const [ax,az]=P(...arr[i]),[bx,bz]=P(...arr[i+1]),n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/step));for(let k=0;k<n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;out.push(new THREE.Vector3(x,Math.max(.04,hAt(x,z))+lift,z))}}const [lx,lz]=P(...arr.at(-1));out.push(new THREE.Vector3(lx,Math.max(.04,hAt(lx,lz))+lift,lz));return out};
+const tube=(pts,r,c)=>{const cu=new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cu,pts.length*2,r,5,false),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.receiveShadow=true;S.add(m);return {m,cu}};
+const RD=ROADS.map(r=>tube(pathPts(r,.05),.07,0x55565e));
+const TRm=tube(pathPts(TRAM,.09,.15),.05,0xd8333a);
+const TRL=TRAILS.map(tr=>tube(pathPts(tr[2],.08,.12),.05,0xff7a1a));
+/* vehicles */
+const VEH=[];
+const busG=new THREE.BoxGeometry(.32,.14,.14).translate(0,.07,0);
+RD.forEach((r,i)=>{for(let k=0;k<(mob?2:3);k++){const m=new THREE.Mesh(busG,std(0x00a65a));m.castShadow=true;S.add(m);VEH.push({m,cu:r.cu,u:rnd(),sp:.008+rnd()*.006,dir:k%2?1:-1,kind:'bus'})}});
+for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.4,.13,.12).translate(0,.065,0),std(0xffffff));const s=new THREE.Mesh(new THREE.BoxGeometry(.41,.04,.125).translate(0,.04,0),std(0xd8333a));m.add(s);S.add(m);VEH.push({m,cu:TRm.cu,u:k*.5,sp:.03,dir:1,kind:'tram'})}
+/* boats */
+const BOATS=[];
+const sailG=(()=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,.42);s.lineTo(.26,0);s.lineTo(0,0);return new THREE.ShapeGeometry(s)})();
+for(let k=0;k<(mob?8:13);k++){const g=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.14).translate(0,.04,0),std(0xffffff));const sl=new THREE.Mesh(sailG,new THREE.MeshStandardMaterial({color:[0xffffff,0xffffff,0xe23d3d,0xffc83d][k%4],side:THREE.DoubleSide}));sl.position.set(-.08,.08,0);g.add(hull,sl);g.traverse(o=>o.castShadow=true);S.add(g);
+ const a=rnd()*6.283;BOATS.push({g,a,r:1,sp:(.004+rnd()*.004)*(k%2?1:-1),off:1.5+rnd()*4})}
+const FERRY=[];
+for(const [la,lo,ex,ez] of [[28.046,-16.719,-60,24],[28.466,-16.240,60,-6]]){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(1.1,.22,.32).translate(0,.11,0),std(0xffffff));const st=new THREE.Mesh(new THREE.BoxGeometry(1.12,.06,.33).translate(0,.06,0),std(0x1a5fb4));const c=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.26).translate(-.05,.3,0),std(0xffffff));g.add(h,st,c);g.traverse(o=>o.castShadow=true);S.add(g);const [x,z]=P(la,lo);FERRY.push({g,a:new THREE.Vector3(x,0,z),b:new THREE.Vector3(ex,0,ez),u:rnd()})}
+/* whales & kites */
+const WH=[];for(const [la,lo] of [[28.22,-16.88],[28.15,-16.86]]){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),std(0x2d3b48));m.scale.set(2.2,.6,.8);const [x,z]=P(la,lo);S.add(m);WH.push({m,x,z,ph:rnd()*6})}
+const KITES=[];[0xe23d3d,0x2f8fd8,0xffc83d].forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.25,.05,4,12,Math.PI),std(c,{side:THREE.DoubleSide}));const [x,z]=P(28.040-i*.006,-16.528+i*.008);m.position.set(x,1,z);S.add(m);KITES.push({m,x,z,ph:i*2})});
+/* clouds */
+const CL=[];{const cm=new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1,transparent:true,opacity:.95});
+ for(let k=0;k<(mob?11:18);k++){const g=new THREE.Group();const n=3+(rnd()*3|0);for(let i=0;i<n;i++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.5+rnd()*.6,1),cm);s.position.set(i*.7-n*.35,rnd()*.3,(rnd()-.5)*.6);s.scale.y=.7;g.add(s)}
+  const north=k<8;const x=-38+rnd()*80,z=north?-10+rnd()*7- (x>0?x*.25:0):-30+rnd()*70;g.position.set(x,north?2.4+rnd()*.6:6+rnd()*3,z);g.traverse(o=>o.castShadow=true);S.add(g);CL.push({g,sp:.15+rnd()*.25})}}
+
+/* selection ring */
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,48).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xe23d3d,transparent:true,opacity:.9}));ring.visible=false;S.add(ring);
+
+/* ---------- labels ---------- */
+const ICON={lugar:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',playa:'<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v9"/>',sendero:'<path d="M5 20l4-8 3 3 3-7 4 12"/>',transporte:'<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3"/>'};
+const LB=[],lay=$('#labels');
+function addLabel(o){const el=document.createElement(o.kind==='m'?'button':'button');el.className='lb '+(o.kind==='m'?'m':'p '+o.kind)+(o.big?' big':'');el.type='button';lay.appendChild(el);o.el=el;el.addEventListener('click',e=>{e.stopPropagation();o.click()});LB.push(o);return o}
+const muniLabels=TOWN.map(T=>addLabel({kind:'m',big:T.m[4]>40000,pri:T.id==='laguna'?3e5:T.m[4],pos:new THREE.Vector3(T.x,hAt(T.x,T.z)+.6,T.z),T,click:()=>selectMuni(T)}));
+const poiLabels=POI.map(p=>{const [x,z]=P(p[3],p[4]);return addLabel({kind:p[1],pri:p[0]==='teide'?1e6:p[1]==='lugar'?3000:1000,pos:new THREE.Vector3(x,Math.max(.1,hAt(x,z))+(p[0]==='teide'?.9:.5),z),p,click:()=>selectPoi(p)})});
+const trailLabels=TRAILS.map((tr,i)=>{const pt=TRL[i].cu.getPoint(.5);return addLabel({kind:'sendero',pri:900,pos:pt.clone().add(new THREE.Vector3(0,.4,0)),p:['t'+i,'sendero',tr[1],0,0,tr[3]],click:()=>selectPoi(['t'+i,'sendero',tr[1],tr[2][0][0],tr[2][0][1],tr[3]])})});
+const ON={municipios:true,lugar:true,playa:false,sendero:false,transporte:false,clima:false};
+const svg=k=>`<span><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
+function wx(alt,x,z){const n=wetAt(x,z)>.5,tt=Math.round(22.5-6.3*alt/1000-(n?1.5:0));return {tt,k:alt>1800?'cold':n?'clouds':'sunny'}}
+function renderLabels(){for(const o of LB){const e=o.el;if(o.kind==='m'){const w=wx(o.T.m[6],o.T.x,o.T.z);e.innerHTML=`<i></i>${esc(o.T.m[1].replace('San Cristóbal de ',''))}${ON.clima?` <b>${w.tt}°</b>`:''}`}else e.innerHTML=svg(o.kind)+esc(o.p[2])+(ON.clima&&o.p[0]==='teide'?' · 4°':'');e.setAttribute('aria-label',o.kind==='m'?o.T.m[1]:o.p[2]);o.w=e.offsetWidth;o.h=e.offsetHeight}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const v3=new THREE.Vector3();
+function placeLabels(){
+ const W=innerWidth,H=innerHeight,dc=cam.position.distanceTo(ctl.target),placed=[];
+ const vis=o=>o.kind==='m'?ON.municipios&&(o.big||dc<HD*1.08||o.T===SEL):o.kind==='sendero'&&o.p[0][0]==='t'?ON.sendero:ON[o.kind]&&(o.kind!=='playa'||dc<110);
+ const order=LB.filter(vis).sort((a,b)=>(b===SELO)-(a===SELO)||b.pri-a.pri);
+ for(const o of LB)o._s=false;
+ for(const o of order){v3.copy(o.pos).project(cam);if(v3.z>1)continue;const x=(v3.x*.5+.5)*W,y=(-v3.y*.5+.5)*H;if(x<-50||x>W+50||y<0||y>H+40)continue;
+  const hit=r=>placed.some(q=>r[0]<q[2]+3&&r[2]>q[0]-3&&r[1]<q[3]+2&&r[3]>q[1]-2);
+  const C=[[x-o.w/2,y-o.h-6,0],[x-o.w/2,y+6,1],[x-o.w+14,y-o.h-6,2],[x-14,y-o.h-6,2],[x-o.w-8,y-o.h/2-3,2],[x+8,y-o.h/2-3,2]];
+  let c=C.find(c=>o===SELO||!hit([c[0],c[1],c[0]+o.w,c[1]+o.h+6]));if(!c)continue;
+  const r=[c[0],c[1],c[0]+o.w,c[1]+o.h+6],dn=c[2]===1;
+  placed.push(r);o._s=true;o.el.classList.toggle('dn',dn);o.el.classList.toggle('sh',c[2]===2);o.el.style.transform=`translate3d(${r[0]|0}px,${(r[1]+(dn?6:0))|0}px,0)`}
+ for(const o of LB)o.el.classList.toggle('off',!o._s);
+}
+
+/* ---------- UI ---------- */
+const LAYERS=[['municipios','<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/>'],['lugar',ICON.lugar],['playa',ICON.playa],['sendero',ICON.sendero],['transporte',ICON.transporte],['clima','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>']];
+function renderUI(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('#q').placeholder=t('search');
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ $('#layers').innerHTML=LAYERS.map(([k,i])=>`<button class="ch" data-l="${k}" aria-pressed="${ON[k]}"><svg viewBox="0 0 24 24">${i}</svg>${t(k)}</button>`).join('')+`<button class="ch tour" id="tourB"><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4 6 8 6M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>${t('rutas')}</button>`;
+ $('#tours').innerHTML=TOURS.map(tr=>`<button data-t="${tr[0]}"><b>${L(tr[1])}</b><small>${tr[2].length} ${t('dur')}</small></button>`).join('');
+ renderLabels();if(CUR)CUR();
+}
+$('#layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tourB'){$('#tours').classList.toggle('on');return}const k=b.dataset.l;ON[k]=!ON[k];b.setAttribute('aria-pressed',ON[k]);VEH.forEach(v=>v.m.visible=ON.transporte||v.kind==='bus');if(k==='transporte'&&ON[k])showTransport();renderLabels()});
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('tf-lang',lang)}catch(e){}renderUI()}));
+$('#tours').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){$('#tours').classList.remove('on');startTour(TOURS.find(x=>x[0]===b.dataset.t))}});
+
+/* search */
+const SEARCH=[...TOWN.map(T=>({n:T.m[1],s:()=>L(COM[T.m[7]]),go:()=>selectMuni(T)})),...POI.map(p=>({n:p[2],s:()=>t(p[1]),go:()=>selectPoi(p)}))];
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+$('#q').addEventListener('input',e=>{const q=norm(e.target.value.trim());$('#res').innerHTML=q?SEARCH.filter(o=>norm(o.n).includes(q)).slice(0,8).map((o,i)=>`<li><button data-k="${SEARCH.indexOf(o)}">${esc(o.n)}<small>${esc(o.s())}</small></button></li>`).join(''):''});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){SEARCH[+b.dataset.k].go();$('#res').innerHTML='';$('#q').value='';$('#q').blur()}});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#res button');if(b)b.click()}});
+
+/* card */
+const card=$('#card');let SEL=null,SELO=null,CUR=null,TOUR=null;
+const nf=n=>new Intl.NumberFormat(lang==='es'?'es-ES':'en-GB').format(n);
+const WXI={sunny:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#ffb347"/><g stroke="#ffb347" stroke-width="2.4" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3"/></g></svg>',clouds:'<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="6" fill="#ffb347"/><path d="M9 26h15a5 5 0 0 0 0-10 7 7 0 0 0-13 2 4 4 0 0 0-2 8z" fill="#fff" stroke="#9db7c0" stroke-width="1.5"/></svg>',cold:'<svg viewBox="0 0 32 32"><g stroke="#5ab4d6" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v26M5 9.5l22 13M5 22.5l22-13"/></g></svg>'};
+const close='<button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+const tourBar=()=>TOUR?`<div id="tourbar" class="on"><button data-tb="-1">${t('prev')}</button><button data-tb="0">${t('stop')}</button><button class="go" data-tb="1">${t('next')}</button></div><p class="note" style="border:0;padding-top:6px">${L(TOUR.tr[1])} · ${t('stopOf')} ${TOUR.i+1}/${TOUR.tr[2].length}</p>`:'';
+function openCard(html){card.innerHTML=close+html+tourBar();card.classList.add('on');card.scrollTop=0}
+card.addEventListener('click',e=>{if(e.target.closest('.x')){closeCard();return}const tb=e.target.closest('[data-tb]');if(tb){const d=+tb.dataset.tb;d?tourStep(d):endTour();return}const g=e.target.closest('[data-go]');if(g){const k=g.dataset.go;const p=POI.find(p=>p[0]===k);if(p)selectPoi(p)}});
+function closeCard(){card.classList.remove('on');SEL=SELO=null;CUR=null;ring.visible=false;endTour(true);muniLabels.forEach(o=>o.el.classList.remove('sel'))}
+function selectMuni(T){
+ SEL=T;SELO=muniLabels.find(o=>o.T===T);muniLabels.forEach(o=>o.el.classList.toggle('sel',o.T===T));
+ ring.visible=true;ring.position.set(T.x,hAt(T.x,T.z)+.08,T.z);ring.scale.setScalar(T.r+.4);
+ fly(T.x,T.z,Math.max(30,T.r*11));
+ CUR=()=>{const m=T.m,w=wx(m[6],T.x,T.z),pois=POI.filter(p=>m[9].some(h=>norm(p[2]).includes(norm(h).split(' ')[0])&&norm(h).length>3&&norm(p[2])===norm(h)));
+  openCard(`<span class="tag">${L(COM[m[7]])}</span><h2>${esc(m[1])}</h2>
+  <div class="st"><div><b>${nf(m[4])}</b><small>${t('pop')}</small></div><div><b>${nf(m[5])}</b><small>${t('area')}</small></div><div><b>${nf(m[6])}</b><small>${t('alt')}</small></div></div>
+  <div class="wx">${WXI[w.k]}<div><b>${w.tt}°</b> ${t(w.k)}<small>${t('wxT')}</small></div></div>
+  <p>${esc(L(m[8]))}</p>
+  <h3>${t('must')}</h3><ul class="hl">${m[9].map(h=>{const p=POI.find(p=>norm(p[2])===norm(h));return p?`<li style="padding:0;background:none"><button data-go="${p[0]}">${esc(h)}</button></li>`:`<li>${esc(h)}</li>`}).join('')}</ul>
+  ${m[10]?`<h3>${t('fiesta')}</h3><p>${esc(L(m[10]))}</p>`:''}
+  <p class="note">${nf(Math.round(m[4]/m[5]))} ${t('dens')} · ${t('src')} ${t('wxN')}</p>`)};
+ CUR();
+}
+function selectPoi(p){
+ SEL=null;muniLabels.forEach(o=>o.el.classList.remove('sel'));SELO=[...poiLabels,...trailLabels].find(o=>o.p[0]===p[0])||null;
+ const [x,z]=P(p[3],p[4]);ring.visible=true;ring.position.set(x,Math.max(.05,hAt(x,z))+.08,z);ring.scale.setScalar(.8);
+ fly(x,z,p[0]==='teide'?38:26);
+ const near=TOWN.reduce((a,T)=>Math.hypot(T.x-x,T.z-z)<Math.hypot(a.x-x,a.z-z)?T:a);
+ CUR=()=>openCard(`<span class="tag">${t(p[1])} · ${esc(near.m[1])}</span><h2>${esc(p[2])}</h2>${p[0]==='teide'&&true?`<div class="wx">${WXI.cold}<div><b>4°</b> ${t('cold')}<small>${t('wxT')}</small></div></div>`:''}<p>${esc(L(p[5]))}</p>`);
+ CUR();
+}
+function showTransport(){SEL=SELO=null;ring.visible=false;fly(-2,2,90);CUR=()=>openCard(`<span class="tag">TITSA · Metrotenerife</span><h2>${t('trT')}</h2><p>${t('trP')}</p><ul class="lines">${LINES.map(l=>`<li><b class="${l[0][0]==='L'?'tr':''}">${l[0]}</b><div>${esc(l[1])}<br><small style="color:var(--mute)">${esc(L(l[2]))}</small></div></li>`).join('')}</ul><p class="note">${t('trN')}</p>`);CUR()}
+/* tours */
+function startTour(tr){TOUR={tr,i:0};showStop()}
+function showStop(){const k=TOUR.tr[2][TOUR.i];if(k.startsWith('p:'))selectPoi(POI.find(p=>p[0]===k.slice(2)));else selectMuni(TOWN.find(T=>T.id===k))}
+function tourStep(d){TOUR.i=(TOUR.i+d+TOUR.tr[2].length)%TOUR.tr[2].length;showStop()}
+function endTour(silent){if(!TOUR)return;TOUR=null;if(!silent&&CUR)CUR()}
+
+/* camera fly */
+let FLY=null;
+function fly(x,z,d,dur=1300){const tg=new THREE.Vector3(x,0,z),dir=cam.position.clone().sub(ctl.target).normalize();if(dir.y<.45){dir.y=.6;dir.normalize()}FLY={t0:performance.now(),dur:calm?1:dur,ft:ctl.target.clone(),fp:cam.position.clone(),tt:tg,tp:tg.clone().add(dir.multiplyScalar(d))}}
+function flyTo(t,p,dur){FLY={t0:performance.now(),dur:calm?1:dur,ft:ctl.target.clone(),fp:cam.position.clone(),tt:new THREE.Vector3(...t),tp:new THREE.Vector3(...p)}}
+$('#home').addEventListener('click',()=>{closeCard();flyTo(HOME.t,HOME.p,1200)});
+ctl.addEventListener('start',()=>{FLY=null});
+
+/* picking terrain */
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6||performance.now()-down.t>500)return;mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,cam);const hit=ray.intersectObject(terrain)[0];$('#tours').classList.remove('on');if(!hit||hit.point.y<.03)return;const p=hit.point;const T=TOWN.reduce((a,T)=>Math.hypot(T.x-p.x,T.z-p.z)-T.r<Math.hypot(a.x-p.x,a.z-p.z)-a.r?T:a);if(Math.hypot(T.x-p.x,T.z-p.z)<9)selectMuni(T)});
+
+/* ---------- time of day ---------- */
+const hr=$('#hr'),hl=$('#hl');let H=15,PLAY=false;
+const ICS={play:'<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'};
+$('#play').innerHTML=ICS.play;
+$('#play').addEventListener('click',()=>{PLAY=!PLAY;$('#play').innerHTML=PLAY?ICS.pause:ICS.play});
+hr.addEventListener('input',()=>{H=+hr.value;PLAY=false;$('#play').innerHTML=ICS.play;applyTime()});
+$('#now').addEventListener('click',()=>{const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Atlantic/Canary',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());H=+f.find(p=>p.type==='hour').value+ +f.find(p=>p.type==='minute').value/60;applyTime()});
+const cA=new THREE.Color(),cB=new THREE.Color();
+let DAY=1;
+function applyTime(){
+ hr.value=H;const hh=Math.floor(H)%24,mm=Math.floor((H%1)*60);hl.textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+ const ang=(H-7.9)/(18.25-7.9)*Math.PI,el=Math.sin(ang);
+ const day=Math.min(1,Math.max(0,(el+.08)/.3));DAY=day;const gold=day*(1-Math.min(1,Math.max(0,el/.35)));
+ sun.position.set(Math.cos(ang)*70,Math.max(8,el*70),38);sun.intensity=2.7*day;
+ sun.color.set(0xfff4e2).lerp(cA.set(0xff9a55),gold*.8);
+ hemi.intensity=.5+.6*day;hemi.color.set(0x24345e).lerp(cA.set(0xcfeeff),day);hemi.groundColor.set(0x0a0f1a).lerp(cA.set(0xe8d2a2),day);
+ moon.intensity=.7*(1-day);
+ seaU.uDay.value=.25+.75*day;
+ lightsMat.opacity=Math.min(1,(1-day)*1.4);BEAMS.forEach(b=>b.material.opacity=.22*(1-day));LH.forEach(l=>l.material.emissiveIntensity=.4+2*(1-day));
+ const top=cA.set(0x0a1630).lerp(cB.set(0x5cbfe8),day),bot=new THREE.Color(0x1a2b52).lerp(new THREE.Color(0xcdeefa),day).lerp(new THREE.Color(0xffb27a),gold*.85);
+ document.body.style.setProperty('--sk1','#'+top.getHexString());document.body.style.setProperty('--sk2','#'+bot.getHexString());
+ $('#stars').style.opacity=Math.max(0,1-day*1.5);
+}
+{const c=document.createElement('canvas');c.width=c.height=420;const g=c.getContext('2d');for(let i=0;i<140;i++){g.fillStyle=`rgba(255,255,255,${.3+Math.random()*.7})`;g.beginPath();g.arc(Math.random()*420,Math.random()*420,Math.random()*1.3+.3,0,7);g.fill()}$('#stars').style.backgroundImage=`url(${c.toDataURL()})`}
+
+/* ---------- loop ---------- */
+const clk=new THREE.Clock();let last=0;
+function loop(){
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,clk.getDelta()),tm=clk.elapsedTime;
+ if(FLY){const k=Math.min(1,(performance.now()-FLY.t0)/FLY.dur),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;ctl.target.lerpVectors(FLY.ft,FLY.tt,e);cam.position.lerpVectors(FLY.fp,FLY.tp,e);if(k>=1)FLY=null}
+ ctl.update();
+ ctl.target.x=Math.max(-45,Math.min(50,ctl.target.x));ctl.target.z=Math.max(-40,Math.min(42,ctl.target.z));ctl.target.y=0;
+ if(PLAY){H=(H+dt*.6)%24;applyTime()}
+ if(!calm||true){
+  seaU.uTime.value=tm;
+  BLADES.forEach((b,i)=>b.rotation.z+=dt*(1.6+i*.1));
+  BEAMS.forEach((b,i)=>b.rotation.y=tm*.9+i);
+  for(const v of VEH){if(!v.m.visible)continue;v.u=(v.u+v.sp*dt*v.dir+1)%1;const p=v.cu.getPointAt(v.u),q=v.cu.getPointAt((v.u+.002*v.dir+1)%1);v.m.position.copy(p);v.m.lookAt(q.x,p.y,q.z);v.m.rotateY(Math.PI/2)}
+  const cx=(Math.sin(tm*.25)+1)/2;CAB.c.position.lerpVectors(CAB.a,CAB.b,cx).y-=.12;
+  for(const b of BOATS){b.a+=b.sp*dt*6;const r=1;let x=Math.cos(b.a),z=Math.sin(b.a);const bx=2+x*(40+b.off),bz=1+z*(33+b.off*.8);b.g.position.set(bx,.02+Math.sin(tm*2+b.off)*.02,bz);b.g.rotation.y=-b.a+(b.sp>0?-Math.PI/2:Math.PI/2)}
+  for(const f of FERRY){f.u=(f.u+dt*.012)%2;const k=f.u<1?f.u:2-f.u;f.g.position.lerpVectors(f.a,f.b,k);f.g.lookAt(f.u<1?f.b:f.a);f.g.rotateY(Math.PI/2)}
+  for(const w of WH){const s=Math.sin(tm*.7+w.ph);w.m.position.set(w.x+Math.sin(tm*.1+w.ph)*2,s*.12-.05,w.z);w.m.visible=s>-.4}
+  for(const k of KITES){k.m.position.set(k.x+Math.sin(tm*.8+k.ph)*.4,1+Math.sin(tm*1.3+k.ph)*.15,k.z);k.m.rotation.set(0,.6,Math.sin(tm+k.ph)*.2)}
+  for(const c of CL){c.g.position.x+=c.sp*dt;if(c.g.position.x>50)c.g.position.x=-45}
+  if(ring.visible)ring.material.opacity=.55+.4*Math.sin(tm*4);
+ }
+ R.render(S,cam);
+ placeLabels();
+}
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard();$('#tours').classList.remove('on')}});
+
+/* go */
+cam.position.set(HOME.p[0],HOME.p[1]*1.9,HOME.p[2]*1.9);ctl.target.set(...HOME.t);
+VEH.forEach(v=>v.m.visible=v.kind==='bus');
+renderUI();applyTime();
+flyTo(HOME.t,HOME.p,2200);
+loop();
+$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),700);
+window.__ok=true;
+}
+</script>
+<script>setTimeout(()=>{if(!window.__ok){const e=document.getElementById('err');if(e){e.style.display='block';document.getElementById('lt').style.display='none'}}},15000)</script>
+</body>
+</html>
