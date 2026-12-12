@@ -29,6 +29,7 @@ button:focus-visible,input:focus-visible,.lb:focus-visible{outline:3px solid var
 .lb.m.sel{background:var(--red);color:#fff}.lb.m.sel::after{border-top-color:var(--red)}.lb.m.sel i{background:#fff}
 .lb.m b{font-weight:600;color:#c9541f}.lb.m.sel b{color:#ffe1c2}
 .lb.p{background:var(--red);color:#fff;padding:3px 8px 3px 3px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.25);font-size:13px}
+.lb.r{background:#2f8f4e;color:#fff;padding:3px 6px;border-radius:4px;border:1.5px solid #fff;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:default}.lb.r.a{background:#2a62c9}
 .lb.p span{width:20px;height:20px;border-radius:4px;background:var(--navy);display:grid;place-items:center;flex:none}
 .lb.p svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2}
 .lb.p.playa{background:#e98a12}.lb.p.sendero{background:#2f8f4e}.lb.p.transporte{background:#00804a}
@@ -60,6 +61,13 @@ button:focus-visible,input:focus-visible,.lb:focus-visible{outline:3px solid var
 #hr{flex:1;accent-color:var(--sun);height:40px}
 #hl{font:700 20px/1 "Barlow Condensed",sans-serif;width:46px;text-align:center}
 #now{height:40px;padding:0 12px;border-radius:10px;background:var(--chip);font-weight:500;white-space:nowrap}
+#nav{position:fixed;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;padding:6px;width:100px}
+#nav button{height:40px;border-radius:10px;display:grid;place-items:center;background:var(--chip)}
+#nav .row{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2}
+#cmp{height:52px!important}#cmp svg{width:40px;height:40px;stroke:none}
+#nav .views{display:grid;gap:4px;margin-top:4px}#nav .views button{font-size:13px;font-weight:500}
+#nav .views button[aria-pressed=true]{background:var(--sea);color:#fff}
 #card{position:fixed;right:14px;top:70px;width:370px;max-height:calc(100% - 170px);overflow:auto;padding:18px 18px 16px;display:none}
 #card.on{display:block}
 #card .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--chip)}
@@ -106,6 +114,7 @@ button:focus-visible,input:focus-visible,.lb:focus-visible{outline:3px solid var
  #brand h1{font-size:30px}#brand p{display:none}
  #q{height:40px;margin-top:6px}
  #tr{right:10px;top:10px}
+ #nav{left:10px;right:10px;top:104px;transform:none;width:auto;padding:4px;flex-direction:row;overflow-x:auto;scrollbar-width:none}#nav .row,#nav .views{display:contents}#nav .zm{display:none}#nav button{height:38px;min-width:40px;flex:none}#cmp{height:38px!important}#cmp svg{width:32px;height:32px}#nav .views button{padding:0 9px;margin:0}
  #dock{left:8px;right:8px;bottom:8px;gap:6px}
  #time{flex:1 1 100%}
  #layers{width:100%}
@@ -134,6 +143,13 @@ button:focus-visible,input:focus-visible,.lb:focus-visible{outline:3px solid var
  <div class="panel"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
 </div>
 
+<nav id="nav" class="panel" aria-label="Cámara">
+ <button id="cmp" data-t="north" title="Norte arriba"><svg viewBox="0 0 40 40"><g id="ndl"><path d="M20 6l6 14H14z" fill="#e23d3d"/><path d="M20 34l-6-14h12z" fill="currentColor" opacity=".35"/><text x="20" y="5.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor">N</text></g></svg></button>
+ <div class="row"><button data-rot="1" data-t="rotL" title="Girar"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.3M4 4v5h5"/></svg></button><button data-rot="-1" data-t="rotR" title="Girar"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.3M20 4v5h-5"/></svg></button></div>
+ <div class="row"><button data-tilt="-1" data-t="tiltU" title="Inclinar"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button data-tilt="1" data-t="tiltD" title="Inclinar"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+ <div class="row zm"><button data-zoom="-1" data-t="zin" title="Acercar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-zoom="1" data-t="zout" title="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+ <div class="views"><button data-view="top" data-i="vTop">Cenital</button><button data-view="iso" data-i="vIso">Isométrica</button><button data-view="ground" data-i="vGround">A ras</button></div>
+</nav>
 <aside id="card" class="panel" aria-live="polite"></aside>
 <div id="tours" class="panel"></div>
 
@@ -166,8 +182,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- i18n ---------- */
 const T={
- es:{sub:'Mapa en miniatura · 31 municipios',search:'Busca un municipio o lugar',now:'Ahora',pop:'habitantes',area:'km²',alt:'m altitud',dens:'hab/km²',must:'Imprescindibles',fiesta:'Fiesta destacada',wxT:'Clima típico de diciembre',wxN:'Valor orientativo por altitud y vertiente. El tiempo real llegará en la próxima versión.',src:'Población aproximada (INE, padrón 2024). Superficie y altitud de la capital municipal.',municipios:'Municipios',lugar:'Lugares',playa:'Playas',sendero:'Senderos',transporte:'Transporte',clima:'Clima',rutas:'Rutas',sunny:'Soleado',clouds:'Nubes y claros',cold:'Frío y despejado',next:'Siguiente',prev:'Anterior',stop:'Salir',stopOf:'Parada',trT:'Transporte público',trP:'Las guaguas de TITSA conectan los 31 municipios y el tranvía une Santa Cruz con La Laguna. En el mapa, las guaguas y tranvías se mueven de forma ilustrativa.',trN:'Horarios y llegadas en tiempo real: <a href="https://titsa.com" target="_blank" rel="noopener">titsa.com</a> · <a href="https://metrotenerife.com" target="_blank" rel="noopener">metrotenerife.com</a>',in:'en',km:'km',dur:'paradas'},
- en:{sub:'Miniature map · 31 municipalities',search:'Search a town or place',now:'Now',pop:'residents',area:'km²',alt:'m altitude',dens:'per km²',must:'Must-sees',fiesta:'Signature festival',wxT:'Typical December weather',wxN:'Indicative value by altitude and slope. Live weather comes in the next version.',src:'Approximate population (INE, 2024 register). Area, and altitude of the town centre.',municipios:'Towns',lugar:'Places',playa:'Beaches',sendero:'Trails',transporte:'Transport',clima:'Weather',rutas:'Routes',sunny:'Sunny',clouds:'Sun and clouds',cold:'Cold and clear',next:'Next',prev:'Back',stop:'Exit',stopOf:'Stop',trT:'Public transport',trP:'TITSA buses (guaguas) link all 31 municipalities and the tram joins Santa Cruz with La Laguna. On the map, buses and trams move for illustration.',trN:'Live times and arrivals: <a href="https://titsa.com" target="_blank" rel="noopener">titsa.com</a> · <a href="https://metrotenerife.com" target="_blank" rel="noopener">metrotenerife.com</a>',in:'in',km:'km',dur:'stops'}
+ es:{sub:'Mapa en miniatura · 31 municipios',search:'Busca un municipio o lugar',now:'Ahora',pop:'habitantes',area:'km²',alt:'m altitud',dens:'hab/km²',must:'Imprescindibles',fiesta:'Fiesta destacada',wxT:'Clima típico de diciembre',wxN:'Valor orientativo por altitud y vertiente. El tiempo real llegará en la próxima versión.',src:'Población aproximada (INE, padrón 2024). Superficie y altitud de la capital municipal.',vTop:'Cenital',vIso:'Isométrica',vGround:'A ras',north:'Norte arriba',rotL:'Girar a la izquierda',rotR:'Girar a la derecha',tiltU:'Menos inclinación',tiltD:'Más inclinación',zin:'Acercar',zout:'Alejar',municipios:'Municipios',carreteras:'Carreteras',lugar:'Lugares',playa:'Playas',sendero:'Senderos',transporte:'Transporte',clima:'Clima',rutas:'Rutas',sunny:'Soleado',clouds:'Nubes y claros',cold:'Frío y despejado',next:'Siguiente',prev:'Anterior',stop:'Salir',stopOf:'Parada',trT:'Transporte público',trP:'Las guaguas de TITSA conectan los 31 municipios y el tranvía une Santa Cruz con La Laguna. En el mapa, las guaguas y tranvías se mueven de forma ilustrativa.',ferry:'Ferris desde Los Cristianos a La Gomera, La Palma y El Hierro, y desde Santa Cruz a Gran Canaria. Los recorridos de las líneas son aproximados.',trN:'Horarios y llegadas en tiempo real: <a href="https://titsa.com" target="_blank" rel="noopener">titsa.com</a> · <a href="https://metrotenerife.com" target="_blank" rel="noopener">metrotenerife.com</a>',in:'en',km:'km',dur:'paradas'},
+ en:{sub:'Miniature map · 31 municipalities',search:'Search a town or place',now:'Now',pop:'residents',area:'km²',alt:'m altitude',dens:'per km²',must:'Must-sees',fiesta:'Signature festival',wxT:'Typical December weather',wxN:'Indicative value by altitude and slope. Live weather comes in the next version.',src:'Approximate population (INE, 2024 register). Area, and altitude of the town centre.',vTop:'Top-down',vIso:'Isometric',vGround:'Ground',north:'North up',rotL:'Rotate left',rotR:'Rotate right',tiltU:'Less tilt',tiltD:'More tilt',zin:'Zoom in',zout:'Zoom out',municipios:'Towns',carreteras:'Roads',lugar:'Places',playa:'Beaches',sendero:'Trails',transporte:'Transport',clima:'Weather',rutas:'Routes',sunny:'Sunny',clouds:'Sun and clouds',cold:'Cold and clear',next:'Next',prev:'Back',stop:'Exit',stopOf:'Stop',trT:'Public transport',trP:'TITSA buses (guaguas) link all 31 municipalities and the tram joins Santa Cruz with La Laguna. On the map, buses and trams move for illustration.',ferry:'Ferries from Los Cristianos to La Gomera, La Palma and El Hierro, and from Santa Cruz to Gran Canaria. Line paths are approximate.',trN:'Live times and arrivals: <a href="https://titsa.com" target="_blank" rel="noopener">titsa.com</a> · <a href="https://metrotenerife.com" target="_blank" rel="noopener">metrotenerife.com</a>',in:'in',km:'km',dur:'stops'}
 };
 let lang='es';try{lang=localStorage.getItem('tf-lang')||'es'}catch(e){}
 const t=k=>T[lang][k]??k;
@@ -242,6 +258,9 @@ const POI=[
 ['inter','transporte','Intercambiador Santa Cruz',28.462,-16.257,['Estación central de guaguas y del tranvía.','Main bus station and tram stop.']],
 ['estsur','transporte','Estación Costa Adeje',28.096,-16.726,['Estación de guaguas del sur turístico.','Bus station for the southern resorts.']],
 ['ptocris','transporte','Puerto de Los Cristianos',28.046,-16.719,['Ferris a La Gomera, La Palma y El Hierro.','Ferries to La Gomera, La Palma and El Hierro.']],
+['ptosc','transporte','Puerto de Santa Cruz',28.470,-16.243,['Ferris a Gran Canaria y cruceros.','Ferries to Gran Canaria and cruise ships.']],
+['pnteide','lugar','Parque Nacional del Teide',28.215,-16.655,['Patrimonio de la Humanidad: Las Cañadas, coladas de lava y el Teide.','World Heritage Site: Las Cañadas caldera, lava flows and Teide.']],
+['corona','lugar','Corona Forestal',28.243,-16.536,['Parque natural de pino canario que rodea Las Cañadas.','Natural park of Canary pine forest ringing Las Cañadas.']],
 ['telef','transporte','Teleférico del Teide',28.255,-16.615,['Sube en unos 8 minutos hasta 3.555 m.','Climbs to 3,555 m in about 8 minutes.']]
 ];
 const TRAILS=[
@@ -254,15 +273,19 @@ const TRAILS=[
 ['s-conde','Roque del Conde',[[28.098,-16.682],[28.104,-16.692],[28.110,-16.703]],['Mesa volcánica con vistas al sur y a La Gomera.','Volcanic table mountain with views of the south and La Gomera.']],
 ['s-teno','Teno Alto · Punta de Teno',[[28.338,-16.880],[28.341,-16.897],[28.342,-16.913]],['Pastos, acantilados y el faro en el fin de la isla.','Pastures, cliffs and the lighthouse at the island’s end.']]
 ];
-const ROADS=[
-[[28.462,-16.257],[28.43,-16.30],[28.40,-16.335],[28.36,-16.383],[28.31,-16.398],[28.25,-16.425],[28.19,-16.448],[28.14,-16.478],[28.09,-16.525],[28.058,-16.57],[28.06,-16.63],[28.065,-16.69],[28.08,-16.718],[28.11,-16.73]],
-[[28.462,-16.257],[28.475,-16.285],[28.485,-16.315],[28.483,-16.36],[28.476,-16.41],[28.455,-16.448],[28.435,-16.475],[28.418,-16.50],[28.405,-16.535],[28.39,-16.58],[28.392,-16.63],[28.375,-16.68],[28.365,-16.712],[28.37,-16.762],[28.366,-16.815],[28.373,-16.858]],
-[[28.365,-16.712],[28.357,-16.775],[28.32,-16.806],[28.296,-16.812],[28.25,-16.79],[28.211,-16.779],[28.16,-16.75],[28.12,-16.728]],
-[[28.39,-16.523],[28.35,-16.545],[28.31,-16.565],[28.27,-16.595],[28.24,-16.615],[28.20,-16.625],[28.158,-16.636],[28.12,-16.578]],
-[[28.485,-16.315],[28.45,-16.37],[28.40,-16.42],[28.35,-16.47],[28.30,-16.51],[28.275,-16.565],[28.27,-16.595]]
-];
-const TRAM=[[28.462,-16.257],[28.468,-16.268],[28.474,-16.282],[28.478,-16.295],[28.484,-16.306],[28.488,-16.313]];
-const LINES=[['110','Santa Cruz – Costa Adeje',['Directa por la autopista del sur','Express via the southern motorway']],['102','Santa Cruz – Puerto de la Cruz',['Por La Laguna y el aeropuerto norte','Via La Laguna and the north airport']],['343','Puerto de la Cruz – Costa Adeje',['Une norte y sur','Links north and south']],['342','Costa Adeje – Teide',['Al Parque Nacional','To the National Park']],['348','Puerto de la Cruz – Teide',['Al Parque Nacional desde el norte','To the National Park from the north']],['L1','Intercambiador – La Trinidad',['Tranvía Santa Cruz – La Laguna','Santa Cruz – La Laguna tram']],['L2','La Cuesta – Tíncer',['Tranvía transversal','Cross-town tram']]];
+// road traces digitised from a reference map (lat,lon); 'a' = motorway, 'r' = island road
+const RJ={"TF-1": [[28.46, -16.2544], [28.448, -16.2725], [28.4373, -16.2868], [28.4223, -16.3045], [28.4008, -16.325], [28.3815, -16.3536], [28.3579, -16.3655], [28.3279, -16.3717], [28.2979, -16.3774], [28.2765, -16.386], [28.2507, -16.3941], [28.2293, -16.4036], [28.2079, -16.4165], [28.1821, -16.4261], [28.1628, -16.4337], [28.1392, -16.4489], [28.1135, -16.4728], [28.0878, -16.5014], [28.0663, -16.5348], [28.05, -16.5634], [28.0423, -16.5968], [28.0398, -16.6349], [28.0423, -16.6731], [28.0483, -16.7007], [28.0621, -16.7255], [28.0792, -16.7375], [28.1006, -16.747], [28.1221, -16.7613], [28.1384, -16.7723], [28.1607, -16.777], [28.1821, -16.778]], "TF-5": [[28.46, -16.2544], [28.478, -16.282], [28.493, -16.3107], [28.4973, -16.344], [28.4943, -16.3774], [28.4789, -16.4084], [28.4617, -16.4418], [28.4428, -16.4704], [28.4274, -16.4943], [28.4145, -16.51], [28.4008, -16.5205], [28.3974, -16.5467], [28.3931, -16.5849], [28.3914, -16.6244]], "TF-5b": [[28.3914, -16.6244], [28.3828, -16.654], [28.3751, -16.6826], [28.3687, -16.7112]], "TF-42": [[28.3687, -16.7112], [28.3687, -16.7398], [28.3717, -16.7661], [28.3708, -16.7923], [28.3687, -16.8161], [28.3644, -16.8519], [28.3622, -16.8734]], "TF-82": [[28.3687, -16.7112], [28.3622, -16.7494], [28.3571, -16.7804], [28.3365, -16.8018], [28.3108, -16.8114], [28.2893, -16.8161], [28.2679, -16.8171], [28.2422, -16.8114], [28.2207, -16.7994], [28.2057, -16.7828], [28.1821, -16.7756]], "TF-24": [[28.4823, -16.3297], [28.4523, -16.3369], [28.4287, -16.3703], [28.4094, -16.4084], [28.3772, -16.4513], [28.3502, -16.4895], [28.3245, -16.5205], [28.3043, -16.5443], [28.2885, -16.5634], [28.2765, -16.5753]], "TF-21": [[28.3888, -16.5262], [28.3665, -16.5396], [28.3386, -16.5562], [28.3086, -16.5706], [28.2765, -16.5753], [28.2507, -16.5944], [28.225, -16.6206], [28.2079, -16.6349], [28.1778, -16.6397], [28.15, -16.6373], [28.1285, -16.6135], [28.1135, -16.5801]], "TF-38": [[28.2079, -16.6659], [28.2229, -16.6874], [28.2216, -16.7208], [28.2186, -16.7565], [28.2079, -16.7804]], "TF-28": [[28.3065, -16.406], [28.2765, -16.4098], [28.2422, -16.4203], [28.2284, -16.4385], [28.2079, -16.4633], [28.1735, -16.4919], [28.1478, -16.51], [28.1264, -16.5252], [28.1135, -16.5586], [28.0964, -16.5968], [28.0899, -16.6397], [28.0886, -16.6802]], "TF-12": [[28.487, -16.314], [28.505, -16.3], [28.52, -16.288], [28.531, -16.279], [28.535, -16.255], [28.54, -16.232], [28.549, -16.21], [28.553, -16.198], [28.56, -16.175], [28.567, -16.157]], "TF-11": [[28.466, -16.246], [28.488, -16.215], [28.505, -16.192], [28.512, -16.18]]};
+const ROADS=[['TF-1','a','TF-1'],['TF-5','a','TF-5'],['TF-5','r','TF-5b'],['TF-42','r','TF-42'],['TF-82','r','TF-82'],['TF-24','r','TF-24'],['TF-21','r','TF-21'],['TF-38','r','TF-38'],['TF-28','r','TF-28'],['TF-12','r','TF-12'],['TF-11','r','TF-11']].map(([n,k,id])=>[n,k,RJ[id]]);
+const T1=RJ['TF-1'],T5=RJ['TF-5'],T21=RJ['TF-21'],T28=RJ['TF-28'];
+// main TITSA lines (approximate paths along the roads) and tram lines
+const LINES=[['110',0x00a65a,'Santa Cruz – Costa Adeje',['Directa por la autopista del sur (TF-1)','Express via the southern motorway (TF-1)'],T1.slice(0,25)],
+['102',0x0f7bd8,'Santa Cruz – Puerto de la Cruz',['Por La Laguna y la autopista del norte (TF-5)','Via La Laguna and the northern motorway (TF-5)'],T5.slice(0,12)],
+['343',0x8e44ad,'Puerto de la Cruz – Costa Adeje',['Une norte y sur por las autopistas','Links north and south via the motorways'],[...T5.slice(0,12)].reverse().concat(T1.slice(1,25))],
+['348',0xf39c12,'Puerto de la Cruz – Teide',['Sube por La Orotava (TF-21) al Parque Nacional','Climbs via La Orotava (TF-21) to the National Park'],[T5[11],...T21.slice(0,7)]],
+['342',0xe5533d,'Costa Adeje – Teide',['Por Vilaflor (TF-21) al Parque Nacional','Via Vilaflor (TF-21) to the National Park'],[T1[24],T1[23],T28[11],[28.12,-16.66],T21[9],T21[8],T21[7],T21[6]]],
+['L1',0xd8333a,'Intercambiador – La Trinidad',['Tranvía Santa Cruz – La Laguna','Santa Cruz – La Laguna tram'],[[28.4625,-16.2550],[28.4665,-16.2580],[28.4700,-16.2640],[28.4690,-16.2720],[28.4710,-16.2800],[28.4740,-16.2860],[28.4790,-16.2950],[28.4830,-16.3030],[28.4870,-16.3110]]],
+['L2',0x2e9e5b,'La Cuesta – Tíncer',['Tranvía transversal','Cross-town tram'],[[28.4707,-16.2840],[28.4650,-16.2880],[28.4600,-16.2910],[28.4555,-16.2935]]]];
+const FERRIES=[[[28.046,-16.719],[28.09,-17.10],['La Gomera · La Palma · El Hierro','La Gomera · La Palma · El Hierro']],[[28.468,-16.243],[28.12,-15.72],['Gran Canaria','Gran Canaria']]];
 const TOURS=[
 ['t1',['Del mar al Teide','From sea to Teide'],['puerto','orotava','p:teide','p:roques','vilaflor']],
 ['t2',['Norte verde','Green north'],['laguna','p:anaga','tacoronte','icod','garachico','p:teno','p:masca']],
@@ -316,7 +339,7 @@ R.outputColorSpace=THREE.SRGBColorSpace;
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.5,600);
 const ctl=new MapControls(cam,cv);
-Object.assign(ctl,{enableDamping:true,dampingFactor:.08,screenSpacePanning:false,minDistance:9,maxDistance:270,maxPolarAngle:1.28,minPolarAngle:.12,zoomSpeed:1.1});
+Object.assign(ctl,{enableDamping:true,dampingFactor:.08,screenSpacePanning:false,minDistance:3,maxDistance:270,maxPolarAngle:1.47,minPolarAngle:.001,zoomSpeed:1.1});
 const HOME=mob&&innerWidth<innerHeight?{t:[3,0,3],p:[-97,153,49]}:{t:[2,0,5],p:[2,74,84]};
 
 const HD=Math.hypot(HOME.p[0]-HOME.t[0],HOME.p[1],HOME.p[2]-HOME.t[2]);
@@ -543,21 +566,29 @@ const CAB=(()=>{const a=at(28.255,-16.615,.05),b=at(28.266,-16.633,.05);const l=
 /* roads, tram, trails */
 const pathPts=(arr,lift=.07,step=.25)=>{const out=[];for(let i=0;i<arr.length-1;i++){const [ax,az]=P(...arr[i]),[bx,bz]=P(...arr[i+1]),n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/step));for(let k=0;k<n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;out.push(new THREE.Vector3(x,Math.max(.04,hAt(x,z))+lift,z))}}const [lx,lz]=P(...arr.at(-1));out.push(new THREE.Vector3(lx,Math.max(.04,hAt(lx,lz))+lift,lz));return out};
 const tube=(pts,r,c)=>{const cu=new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cu,pts.length*2,r,5,false),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.receiveShadow=true;S.add(m);return {m,cu}};
-const RD=ROADS.map(r=>tube(pathPts(r,.05),.07,0x55565e));
-const TRm=tube(pathPts(TRAM,.09,.15),.05,0xd8333a);
+// flat ribbons that hug the terrain on both edges; dash=true skips every other segment
+function ribbon(pts,w,c,lift,dash){const pos=[],idx=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1,nx=-(b.z-a.z)/l*w/2,nz=(b.x-a.x)/l*w/2;
+ pos.push(p.x+nx,Math.max(.03,hAt(p.x+nx,p.z+nz))+lift,p.z+nz,p.x-nx,Math.max(.03,hAt(p.x-nx,p.z-nz))+lift,p.z-nz);if(i<pts.length-1&&(!dash||i%2===0)){const k=i*2;idx.push(k,k+2,k+1,k+1,k+2,k+3)}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.85,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;S.add(m);return m}
+const RD=ROADS.map(([n,k,pts])=>{const pp=pathPts(pts,0,.2);ribbon(pp,k==='a'?.34:.2,k==='a'?0x3d414c:0x5f636d,.05);ribbon(pp,k==='a'?.03:.02,0xf4f1e6,.062,true);if(k==='a'){ribbon(pp.map(v=>v),.36,0xe8e4da,.045)}return {cu:new THREE.CatmullRomCurve3(pathPts(pts,.06,.2)),n,k}});
+const LINEG=new THREE.Group();S.add(LINEG);
+const LN=LINES.map(l=>{const lift=l[0][0]==='L'?.1:.3,pts=pathPts(l[4],lift,.15),cu=new THREE.CatmullRomCurve3(pts),m=new THREE.Mesh(new THREE.TubeGeometry(cu,pts.length*2,l[0][0]==='L'?.06:.065,5,false),new THREE.MeshStandardMaterial({color:l[1],roughness:.6,emissive:l[1],emissiveIntensity:.25}));(l[0][0]==='L'?S:LINEG).add(m);return {cu:new THREE.CatmullRomCurve3(pathPts(l[4],.05,.15)),l}});
+LINEG.visible=false;
+const FERRYL=FERRIES.map(([a,b])=>{const [ax,az]=P(...a),[bx,bz]=P(...b);const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(ax,.05,az),new THREE.Vector3(bx,.05,bz)]);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xffffff,dashSize:.8,gapSize:.6,transparent:true,opacity:.85}));l.computeLineDistances();LINEG.add(l);return [ax,az,bx,bz]});
+for(const [a,b] of [[[28.0405,-16.5875],[28.0510,-16.5530]],[[28.4890,-16.3600],[28.4740,-16.3240]]]){const [ax,az]=P(...a),[bx,bz]=P(...b),len=Math.hypot(bx-ax,bz-az),y=Math.max(hAt(ax,az),hAt(bx,bz))+.02;const rw=new THREE.Mesh(new THREE.BoxGeometry(len,.04,.32),std(0x3c3f46));rw.position.set((ax+bx)/2,y,(az+bz)/2);rw.rotation.y=-Math.atan2(bz-az,bx-ax);const st=new THREE.Mesh(new THREE.BoxGeometry(len*.9,.045,.025),std(0xffffff));rw.add(st);rw.receiveShadow=true;S.add(rw)}
 const TRL=TRAILS.map(tr=>tube(pathPts(tr[2],.08,.12),.05,0xff7a1a));
 /* vehicles */
 const VEH=[];
 const busG=new THREE.BoxGeometry(.32,.14,.14).translate(0,.07,0);
-RD.forEach((r,i)=>{for(let k=0;k<(mob?2:3);k++){const m=new THREE.Mesh(busG,std(0x00a65a));m.castShadow=true;S.add(m);VEH.push({m,cu:r.cu,u:rnd(),sp:.008+rnd()*.006,dir:k%2?1:-1,kind:'bus'})}});
-for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.4,.13,.12).translate(0,.065,0),std(0xffffff));const s=new THREE.Mesh(new THREE.BoxGeometry(.41,.04,.125).translate(0,.04,0),std(0xd8333a));m.add(s);S.add(m);VEH.push({m,cu:TRm.cu,u:k*.5,sp:.03,dir:1,kind:'tram'})}
+LN.forEach(({cu,l})=>{const tram=l[0][0]==='L',len=cu.getLength();for(let k=0;k<(tram?2:mob?2:3);k++){let m;if(tram){m=new THREE.Mesh(new THREE.BoxGeometry(.4,.13,.12).translate(0,.065,0),std(0xffffff));m.add(new THREE.Mesh(new THREE.BoxGeometry(.41,.04,.125).translate(0,.04,0),std(l[1])))}else m=new THREE.Mesh(busG,std(0x00a65a));m.castShadow=true;S.add(m);VEH.push({m,cu,u:rnd(),sp:(tram?.5:1.4)/len,dir:k%2?1:-1,kind:tram?'tram':'bus'})}});
 /* boats */
 const BOATS=[];
 const sailG=(()=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,.42);s.lineTo(.26,0);s.lineTo(0,0);return new THREE.ShapeGeometry(s)})();
 for(let k=0;k<(mob?8:13);k++){const g=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(.4,.08,.14).translate(0,.04,0),std(0xffffff));const sl=new THREE.Mesh(sailG,new THREE.MeshStandardMaterial({color:[0xffffff,0xffffff,0xe23d3d,0xffc83d][k%4],side:THREE.DoubleSide}));sl.position.set(-.08,.08,0);g.add(hull,sl);g.traverse(o=>o.castShadow=true);S.add(g);
  const a=rnd()*6.283;BOATS.push({g,a,r:1,sp:(.004+rnd()*.004)*(k%2?1:-1),off:1.5+rnd()*4})}
 const FERRY=[];
-for(const [la,lo,ex,ez] of [[28.046,-16.719,-60,24],[28.466,-16.240,60,-6]]){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(1.1,.22,.32).translate(0,.11,0),std(0xffffff));const st=new THREE.Mesh(new THREE.BoxGeometry(1.12,.06,.33).translate(0,.06,0),std(0x1a5fb4));const c=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.26).translate(-.05,.3,0),std(0xffffff));g.add(h,st,c);g.traverse(o=>o.castShadow=true);S.add(g);const [x,z]=P(la,lo);FERRY.push({g,a:new THREE.Vector3(x,0,z),b:new THREE.Vector3(ex,0,ez),u:rnd()})}
+for(const [la,lo,ex,ez] of FERRYL.map((f,i)=>[...FERRIES[i][0],f[2],f[3]])){const g=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(1.1,.22,.32).translate(0,.11,0),std(0xffffff));const st=new THREE.Mesh(new THREE.BoxGeometry(1.12,.06,.33).translate(0,.06,0),std(0x1a5fb4));const c=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.26).translate(-.05,.3,0),std(0xffffff));g.add(h,st,c);g.traverse(o=>o.castShadow=true);S.add(g);const [x,z]=P(la,lo);FERRY.push({g,a:new THREE.Vector3(x,0,z),b:new THREE.Vector3(ex,0,ez),u:rnd()})}
 /* whales & kites */
 const WH=[];for(const [la,lo] of [[28.22,-16.88],[28.15,-16.86]]){const m=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),std(0x2d3b48));m.scale.set(2.2,.6,.8);const [x,z]=P(la,lo);S.add(m);WH.push({m,x,z,ph:rnd()*6})}
 const KITES=[];[0xe23d3d,0x2f8fd8,0xffc83d].forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.25,.05,4,12,Math.PI),std(c,{side:THREE.DoubleSide}));const [x,z]=P(28.040-i*.006,-16.528+i*.008);m.position.set(x,1,z);S.add(m);KITES.push({m,x,z,ph:i*2})});
@@ -572,22 +603,25 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,48).rotateX(Math.PI/2)
 /* ---------- labels ---------- */
 const ICON={lugar:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',playa:'<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v9"/>',sendero:'<path d="M5 20l4-8 3 3 3-7 4 12"/>',transporte:'<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3"/>'};
 const LB=[],lay=$('#labels');
-function addLabel(o){const el=document.createElement(o.kind==='m'?'button':'button');el.className='lb '+(o.kind==='m'?'m':'p '+o.kind)+(o.big?' big':'');el.type='button';lay.appendChild(el);o.el=el;el.addEventListener('click',e=>{e.stopPropagation();o.click()});LB.push(o);return o}
+function addLabel(o){const el=document.createElement(o.kind==='m'?'button':'button');el.className='lb '+(o.kind==='m'?'m':o.kind==='road'?'r '+o.r.k:'p '+o.kind)+(o.big?' big':'');el.type='button';lay.appendChild(el);o.el=el;el.addEventListener('click',e=>{e.stopPropagation();o.click()});LB.push(o);return o}
 const muniLabels=TOWN.map(T=>addLabel({kind:'m',big:T.m[4]>40000,pri:T.id==='santacruz'?4e5:T.id==='laguna'?3e5:T.m[4],pos:new THREE.Vector3(T.x,hAt(T.x,T.z)+.6,T.z),T,click:()=>selectMuni(T)}));
 const poiLabels=POI.map(p=>{const [x,z]=P(p[3],p[4]);return addLabel({kind:p[1],pri:p[0]==='teide'?1e6:p[1]==='lugar'?3000:1000,pos:new THREE.Vector3(x,Math.max(.1,hAt(x,z))+(p[0]==='teide'?.9:.5),z),p,click:()=>selectPoi(p)})});
 const trailLabels=TRAILS.map((tr,i)=>{const pt=TRL[i].cu.getPoint(.5);return addLabel({kind:'sendero',pri:900,pos:pt.clone().add(new THREE.Vector3(0,.4,0)),p:['t'+i,'sendero',tr[1],0,0,tr[3]],click:()=>selectPoi(['t'+i,'sendero',tr[1],tr[2][0][0],tr[2][0][1],tr[3]])})});
-const ON={municipios:true,lugar:true,playa:false,sendero:false,transporte:false,clima:false};
+const roadLabels=RD.filter((r,i)=>ROADS.findIndex(x=>x[0]===r.n)===i).map(r=>{const pt=r.cu.getPoint(r.n==='TF-1'?.42:.45);return addLabel({kind:'road',pri:r.k==='a'?2500:800,pos:pt.clone().add(new THREE.Vector3(0,.25,0)),p:[r.n,'road',r.n],r,click:()=>{}})});
+const ferryLabels=FERRYL.map(([ax,az,bx,bz],i)=>addLabel({kind:'transporte',pri:700,pos:new THREE.Vector3(ax+(bx-ax)*.72,.4,az+(bz-az)*.72),p:['f'+i,'transporte',(lang==='es'?'Ferri a ':'Ferry to ')+L(FERRIES[i][2]),0,0,['','']],click:()=>showTransport()}));
+const ON={municipios:true,carreteras:true,lugar:true,playa:false,sendero:false,transporte:false,clima:false};
 const svg=k=>`<span><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
 function wx(alt,x,z){const n=wetAt(x,z)>.5,tt=Math.round(22.5-6.3*alt/1000-(n?1.5:0));return {tt,k:alt>1800?'cold':n?'clouds':'sunny'}}
-function renderLabels(){for(const o of LB){const e=o.el;if(o.kind==='m'){const w=wx(o.T.m[6],o.T.x,o.T.z);e.innerHTML=`<i></i>${esc(o.T.m[1].replace('San Cristóbal de ',''))}${ON.clima?` <b>${w.tt}°</b>`:''}`}else e.innerHTML=svg(o.kind)+esc(o.p[2])+(ON.clima&&o.p[0]==='teide'?' · 4°':'');e.setAttribute('aria-label',o.kind==='m'?o.T.m[1]:o.p[2]);o.w=e.offsetWidth;o.h=e.offsetHeight}}
+function renderLabels(){ferryLabels.forEach((o,i)=>o.p[2]=(lang==='es'?'Ferri a ':'Ferry to ')+L(FERRIES[i][2]));for(const o of LB){const e=o.el;if(o.kind==='road'){e.textContent=o.p[2];o.w=e.offsetWidth;o.h=e.offsetHeight;continue}if(o.kind==='m'){const w=wx(o.T.m[6],o.T.x,o.T.z);e.innerHTML=`<i></i>${esc(o.T.m[1].replace('San Cristóbal de ',''))}${ON.clima?` <b>${w.tt}°</b>`:''}`}else e.innerHTML=svg(o.kind)+esc(o.p[2])+(ON.clima&&o.p[0]==='teide'?' · 4°':'');e.setAttribute('aria-label',o.kind==='m'?o.T.m[1]:o.p[2]);o.w=e.offsetWidth;o.h=e.offsetHeight}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const v3=new THREE.Vector3();
 function placeLabels(){
  const W=innerWidth,H=innerHeight,dc=cam.position.distanceTo(ctl.target),placed=[];
- const vis=o=>o.kind==='m'?ON.municipios&&(o.big||dc<HD*1.08||o.T===SEL):o.kind==='sendero'&&o.p[0][0]==='t'?ON.sendero:ON[o.kind]&&(o.kind!=='playa'||dc<110);
+ const vis=o=>o.kind==='road'?ON.carreteras&&(o.r.k==='a'||dc<HD*.75):o.kind==='m'?ON.municipios&&(o.big||dc<HD*1.08||o.T===SEL):o.kind==='sendero'&&o.p[0][0]==='t'?ON.sendero:ON[o.kind]&&(o.kind!=='playa'||dc<110);
  const order=LB.filter(vis).sort((a,b)=>(b===SELO)-(a===SELO)||b.pri-a.pri);
  for(const o of LB)o._s=false;
- for(const o of order){v3.copy(o.pos).project(cam);if(v3.z>1)continue;const x=(v3.x*.5+.5)*W,y=(-v3.y*.5+.5)*H;if(x<-50||x>W+50||y<0||y>H+40)continue;
+ const low=camState().ph>1.15;
+ for(const o of order){if(low&&o!==SELO&&o.pos.distanceTo(cam.position)>(o.kind==='m'&&o.big?24:13))continue;v3.copy(o.pos).project(cam);if(v3.z>1)continue;const x=(v3.x*.5+.5)*W,y=(-v3.y*.5+.5)*H;if(x<-50||x>W+50||y<0||y>H+40)continue;
   const hit=r=>placed.some(q=>r[0]<q[2]+3&&r[2]>q[0]-3&&r[1]<q[3]+2&&r[3]>q[1]-2);
   const C=[[x-o.w/2,y-o.h-6,0],[x-o.w/2,y+6,1],[x-o.w+14,y-o.h-6,2],[x-14,y-o.h-6,2],[x-o.w-8,y-o.h/2-3,2],[x+8,y-o.h/2-3,2]];
   let c=C.find(c=>o===SELO||!hit([c[0],c[1],c[0]+o.w,c[1]+o.h+6]));if(!c)continue;
@@ -597,17 +631,18 @@ function placeLabels(){
 }
 
 /* ---------- UI ---------- */
-const LAYERS=[['municipios','<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/>'],['lugar',ICON.lugar],['playa',ICON.playa],['sendero',ICON.sendero],['transporte',ICON.transporte],['clima','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>']];
+const LAYERS=[['municipios','<circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/>'],['carreteras','<path d="M8 3L5 21M16 3l3 18M12 4v3M12 10v4M12 17v3"/>'],['lugar',ICON.lugar],['playa',ICON.playa],['sendero',ICON.sendero],['transporte',ICON.transporte],['clima','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>']];
 function renderUI(){
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  $('#q').placeholder=t('search');
+ document.querySelectorAll('#nav [data-t]').forEach(b=>{b.title=t(b.dataset.t);b.setAttribute('aria-label',t(b.dataset.t))});
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
  $('#layers').innerHTML=LAYERS.map(([k,i])=>`<button class="ch" data-l="${k}" aria-pressed="${ON[k]}"><svg viewBox="0 0 24 24">${i}</svg>${t(k)}</button>`).join('')+`<button class="ch tour" id="tourB"><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4 6 8 6M6 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>${t('rutas')}</button>`;
  $('#tours').innerHTML=TOURS.map(tr=>`<button data-t="${tr[0]}"><b>${L(tr[1])}</b><small>${tr[2].length} ${t('dur')}</small></button>`).join('');
  renderLabels();if(CUR)CUR();
 }
-$('#layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tourB'){$('#tours').classList.toggle('on');return}const k=b.dataset.l;ON[k]=!ON[k];b.setAttribute('aria-pressed',ON[k]);VEH.forEach(v=>v.m.visible=ON.transporte||v.kind==='bus');if(k==='transporte'&&ON[k])showTransport();renderLabels()});
+$('#layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tourB'){$('#tours').classList.toggle('on');return}const k=b.dataset.l;ON[k]=!ON[k];b.setAttribute('aria-pressed',ON[k]);VEH.forEach(v=>v.m.visible=ON.transporte||v.kind==='bus');LINEG.visible=ON.transporte;if(k==='transporte'&&ON[k])showTransport();renderLabels()});
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('tf-lang',lang)}catch(e){}renderUI()}));
 $('#tours').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){$('#tours').classList.remove('on');startTour(TOURS.find(x=>x[0]===b.dataset.t))}});
 
@@ -649,19 +684,30 @@ function selectPoi(p){
  CUR=()=>openCard(`<span class="tag">${t(p[1])} · ${esc(near.m[1])}</span><h2>${esc(p[2])}</h2>${p[0]==='teide'&&true?`<div class="wx">${WXI.cold}<div><b>4°</b> ${t('cold')}<small>${t('wxT')}</small></div></div>`:''}<p>${esc(L(p[5]))}</p>`);
  CUR();
 }
-function showTransport(){SEL=SELO=null;ring.visible=false;fly(-2,2,90);CUR=()=>openCard(`<span class="tag">TITSA · Metrotenerife</span><h2>${t('trT')}</h2><p>${t('trP')}</p><ul class="lines">${LINES.map(l=>`<li><b class="${l[0][0]==='L'?'tr':''}">${l[0]}</b><div>${esc(l[1])}<br><small style="color:var(--mute)">${esc(L(l[2]))}</small></div></li>`).join('')}</ul><p class="note">${t('trN')}</p>`);CUR()}
+function showTransport(){SEL=SELO=null;ring.visible=false;fly(-2,2,90);CUR=()=>openCard(`<span class="tag">TITSA · Metrotenerife</span><h2>${t('trT')}</h2><p>${t('trP')}</p><ul class="lines">${LINES.map(l=>`<li><b style="background:#${new THREE.Color(l[1]).getHexString()}">${l[0]}</b><div>${esc(l[2])}<br><small style="color:var(--mute)">${esc(L(l[3]))}</small></div></li>`).join('')}</ul><p>${t('ferry')}</p><p class="note">${t('trN')}</p>`);CUR()}
 /* tours */
 function startTour(tr){TOUR={tr,i:0};showStop()}
 function showStop(){const k=TOUR.tr[2][TOUR.i];if(k.startsWith('p:'))selectPoi(POI.find(p=>p[0]===k.slice(2)));else selectMuni(TOWN.find(T=>T.id===k))}
 function tourStep(d){TOUR.i=(TOUR.i+d+TOUR.tr[2].length)%TOUR.tr[2].length;showStop()}
 function endTour(silent){if(!TOUR)return;TOUR=null;if(!silent&&CUR)CUR()}
 
-/* camera fly */
-let FLY=null;
-function fly(x,z,d,dur=1300){const tg=new THREE.Vector3(x,0,z),dir=cam.position.clone().sub(ctl.target).normalize();if(dir.y<.45){dir.y=.6;dir.normalize()}FLY={t0:performance.now(),dur:calm?1:dur,ft:ctl.target.clone(),fp:cam.position.clone(),tt:tg,tp:tg.clone().add(dir.multiplyScalar(d))}}
-function flyTo(t,p,dur){FLY={t0:performance.now(),dur:calm?1:dur,ft:ctl.target.clone(),fp:cam.position.clone(),tt:new THREE.Vector3(...t),tp:new THREE.Vector3(...p)}}
+/* camera: smooth orbit tweens (target, azimuth, tilt, distance) */
+const sph=new THREE.Spherical(),tv=new THREE.Vector3();let TW=null;
+function camState(){tv.copy(cam.position).sub(ctl.target);sph.setFromVector3(tv);return {t:ctl.target.clone(),th:sph.theta,ph:sph.phi,r:sph.radius}}
+function orbitTo(o,dur=1100){const a=camState(),b={t:o.t||a.t.clone(),th:o.th??a.th,ph:Math.max(.001,Math.min(1.47,o.ph??a.ph)),r:Math.max(3,Math.min(270,o.r??a.r))};b.th=a.th+Math.atan2(Math.sin(b.th-a.th),Math.cos(b.th-a.th));TW={a,b,t0:performance.now(),dur:calm?1:dur};VIEW=o.view||null;markView()}
+function stepTW(){const k=Math.min(1,(performance.now()-TW.t0)/TW.dur),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,a=TW.a,b=TW.b;
+ ctl.target.lerpVectors(a.t,b.t,e);sph.set(a.r+(b.r-a.r)*e,a.ph+(b.ph-a.ph)*e,a.th+(b.th-a.th)*e);cam.position.setFromSpherical(sph).add(ctl.target);if(k>=1)TW=null}
+function fly(x,z,d,dur=1300){const c=camState();orbitTo({t:new THREE.Vector3(x,0,z),r:d,ph:Math.min(c.ph,1.05)},dur)}
+function flyTo(t,p,dur){tv.set(p[0]-t[0],p[1]-t[1],p[2]-t[2]);sph.setFromVector3(tv);orbitTo({t:new THREE.Vector3(...t),th:sph.theta,ph:sph.phi,r:sph.radius},dur)}
+let VIEW=null;const markView=()=>document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===VIEW));
+const VIEWS={top:()=>({th:0,ph:.001,r:Math.max(40,camState().r)}),iso:()=>({th:Math.PI/4,ph:.92,r:Math.max(30,camState().r)}),ground:()=>({ph:1.42,r:Math.min(10,camState().r)})};
+const nav=(k,v)=>{const c=camState();if(k==='rot')orbitTo({th:c.th+v*Math.PI/4},550);else if(k==='tilt')orbitTo({ph:c.ph+v*.22},450);else if(k==='zoom')orbitTo({r:c.r*(v<0?.65:1/.65)},450);else if(k==='view')orbitTo({...VIEWS[v](),view:v},1200);else if(k==='north')orbitTo({th:0},700)};
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cmp')nav('north');else for(const k of ['rot','tilt','zoom','view'])if(b.dataset[k]!==undefined)nav(k,b.dataset[k]==='top'||b.dataset[k]==='iso'||b.dataset[k]==='ground'?b.dataset[k]:+b.dataset[k])});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea')||e.metaKey||e.ctrlKey)return;const K={q:['rot',1],e:['rot',-1],r:['tilt',-1],f:['tilt',1],'+':['zoom',-1],'=':['zoom',-1],'-':['zoom',1],n:['north'],'1':['view','top'],'2':['view','iso'],'3':['view','ground']}[e.key.toLowerCase()];if(K){nav(...K);e.preventDefault()}});
+ctl.listenToKeyEvents(window);
 $('#home').addEventListener('click',()=>{closeCard();flyTo(HOME.t,HOME.p,1200)});
-ctl.addEventListener('start',()=>{FLY=null});
+ctl.addEventListener('start',()=>{TW=null;if(VIEW){VIEW=null;markView()}});
+const ndl=$('#ndl');
 
 /* picking terrain */
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
@@ -716,8 +762,10 @@ const clk=new THREE.Clock();let last=0;
 function loop(){
  requestAnimationFrame(loop);
  const dt=Math.min(.05,clk.getDelta()),tm=clk.elapsedTime;
- if(FLY){const k=Math.min(1,(performance.now()-FLY.t0)/FLY.dur),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;ctl.target.lerpVectors(FLY.ft,FLY.tt,e);cam.position.lerpVectors(FLY.fp,FLY.tp,e);if(k>=1)FLY=null}
+ if(TW)stepTW();
  ctl.update();
+ {const gy=Math.max(0,hAt(cam.position.x,cam.position.z))+.45;if(cam.position.y<gy)cam.position.y=gy}
+ {const c=camState();ndl.setAttribute('transform',`rotate(${(c.th*180/Math.PI).toFixed(1)} 20 20)`)}
  ctl.target.x=Math.max(-45,Math.min(50,ctl.target.x));ctl.target.z=Math.max(-40,Math.min(42,ctl.target.z));ctl.target.y=0;
  if(PLAY){H=(H+dt*.6)%24;applyTime()}
  if(!calm||true){
