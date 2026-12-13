@@ -42,7 +42,7 @@ window.site = (() => {
     document.body.classList.toggle('on-dark', dark.size > 0);
   };
   $$('[data-dark]').forEach((el, k) => ScrollTrigger.create({ trigger: el, start: 'top 6%', end: 'bottom 6%', onToggle: s => setDark(k, s.isActive) }));
-  const footer = on => { document.body.classList.toggle('in-footer', on); setDark('footer', on); };
+  const footer = on => document.body.classList.toggle('in-footer', on); // the header keeps its difference blend over the footer, like the footer text
   ScrollTrigger.create({ trigger: '.main', start: 'bottom 6%', // enter/leave-back: at max scroll a range would read as left
     onEnter: () => footer(true), onLeaveBack: () => footer(false) });
 

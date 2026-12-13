@@ -227,7 +227,7 @@ body.in-footer .counter { opacity: 0; }
 .studio-more { grid-column: 7 / span 5; justify-self: start; margin-top: 3vh; font-size: var(--nav); text-transform: uppercase; border-bottom: 1px solid; }
 
 /* ---------- Footer (reveal) ---------- */
-.footer { --peach: #e7a27c; position: fixed; inset: auto 0 0 0; height: 100svh; z-index: 1; overflow: hidden; color: var(--peach); background: #0b0b0b; }
+.footer { position: fixed; inset: auto 0 0 0; height: 100svh; z-index: 1; overflow: hidden; color: #fff; background: #0b0b0b; }
 .footer-bg { position: absolute; inset: 0; overflow: hidden; }
 /* the clip is already blurred when encoded; the CSS blur smooths it at full size */
 .footer-video { width: 100%; height: 100%; object-fit: cover; filter: blur(40px) saturate(1.6) brightness(1.12); transform: scale(1.15); }
@@ -239,14 +239,15 @@ body:not(.in-footer) .footer-tint { animation-play-state: paused; }
 .footer-tint::after { content: ''; position: absolute; inset: -20%; mix-blend-mode: screen; background: radial-gradient(40% 45% at 30% 35%, rgba(255, 120, 90, .55), transparent 70%), radial-gradient(35% 40% at 75% 70%, rgba(80, 170, 255, .45), transparent 70%); animation: footer-glow 14s ease-in-out infinite alternate; }
 body:not(.in-footer) .footer-tint::after { animation-play-state: paused; }
 @keyframes footer-glow { to { transform: translate(8%, -6%) scale(1.15); } }
-.footer-inner { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 11vw var(--gr) 3vh var(--gx); }
+/* white + difference, like the reference: the text takes the inverse of the colour behind it (peach on blue, cyan on red) */
+.footer-inner { mix-blend-mode: difference; position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 11vw var(--gr) 3vh var(--gx); }
 .footer-top { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--pad); row-gap: 14px; }
 .footer-top .label { grid-column: 1 / span 3; color: inherit; }
 .footer-mail { grid-column: 4 / span 9; font: 300 clamp(32px, 5.6vw, 110px)/.95 var(--font); letter-spacing: -.04em; transition: font-weight .3s; }
 .footer-mail:hover { font-style: italic; }
 .footer-claim { grid-column: 4 / span 6; opacity: .8; }
 .footer-name { position: relative; margin: auto 0 0 -.04em; font: 300 16.2vw/.9 var(--font); letter-spacing: -.05em; white-space: nowrap; }
-.footer-name em { font: italic 400 1.12em/.8 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; color: #f3cdb6; }
+.footer-name em { font: italic 400 1.12em/.8 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; }
 .footer-bottom { display: flex; justify-content: space-between; gap: var(--pad); padding-top: 5vh; font-size: var(--nav); text-transform: uppercase; }
 .footer-role span { opacity: .5; padding: 0 6px; }
 
