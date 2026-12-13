@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyectos · MASDEMENOS Design</title>
+  <meta name="description" content="Dirección de arte, identidad visual y comunicación desde Tenerife, Islas Canarias. Proyectos de MASDEMENOS Design.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="assets/iso-white.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#work">Ir a los proyectos</a>
+
+  <!-- Intro / page transition (black + blur), as in the reference -->
+  <div class="transition" aria-hidden="true"><div class="transition-blur"></div></div>
+
+  <header class="nav">
+    <div class="view-switch" role="group" aria-label="Vista de proyectos">
+      <button class="view-btn is-active" data-view="editorial" aria-pressed="true">Vista editorial</button>
+      <button class="view-btn" data-view="grid" aria-pressed="false">Vista grid</button>
+    </div>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#top" data-scramble>Inicio</a>
+      <a href="#work" data-scramble>Proyectos</a>
+      <a href="#estudio" data-scramble>Estudio</a>
+      <a href="#contacto" data-scramble>Contacto</a>
+    </nav>
+  </header>
+
+  <!-- Fixed side marks (reference: “A” / “Я”) -->
+  <div class="side-mark side-mark--left" aria-hidden="true">
+    <svg viewBox="0 0 115.026 46.057"><polygon points="0 23.029 0 46.057 23.028 46.057 23.028 23.029"/><polygon points="23.028 0 45.902 0 69.008 23.028 69.047 46.057 46.018 46.057 23.028 23.028"/><polygon points="69.008 0 91.882 0 114.987 23.028 115.026 46.057 91.998 46.057 69.008 23.028"/></svg>
+  </div>
+  <div class="side-mark side-mark--right" aria-hidden="true"><span>±</span></div>
+
+  <!-- Hover info panel (reference: work-description-info) -->
+  <aside class="work-info" aria-live="polite">
+    <p class="work-info_title"></p>
+    <p class="work-info_text"></p>
+  </aside>
+
+  <div class="cursor-label" aria-hidden="true"><span>→ Ver proyecto</span></div>
+
+  <main id="top" class="main">
+    <section class="work-head">
+      <h1 class="work-title" aria-label="Proyectos"><span class="work-title_text">P_16</span></h1>
+      <p class="work-intro">Dirección de arte, identidad visual y comunicación desde Tenerife, Islas Canarias. Estrategia, diseño y exploración visual para marcas, eventos y campañas.</p>
+    </section>
+
+    <section id="work" class="work" aria-label="Proyectos">
+      <div class="view-blur" aria-hidden="true"></div>
+      <div class="work-list"></div>
+    </section>
+
+    <section id="estudio" class="studio">
+      <p class="label">(Estudio)</p>
+      <p class="studio-text" data-words>Soy Ayoze Felipe, director de arte y diseñador independiente. Casi dos décadas dando forma a identidades, campañas e historias visuales. Ayudo a ordenar ideas, encontrar lo esencial y convertirlo en una identidad clara, reconocible y preparada para crecer.</p>
+
+      <div class="studio-grid">
+        <figure class="studio-portrait">
+          <img src="assets/img/retrato-v.webp" width="941" height="941" alt="Retrato de Ayoze Felipe, MASDEMENOS Design" loading="lazy">
+        </figure>
+        <div class="services">
+          <p class="label">(Servicios)</p>
+          <ul class="services-list">
+            <li><span class="idx">01</span><span class="name">Estrategia e identidad</span><span class="desc">Crear tu marca o transformar la que ya tienes.</span></li>
+            <li><span class="idx">02</span><span class="name">Dirección de arte y diseño</span><span class="desc">Dar forma a lo que tu marca quiere contar.</span></li>
+            <li><span class="idx">03</span><span class="name">Consultoría y acompañamiento</span><span class="desc">Resolver una duda o contar con criterio continuo.</span></li>
+            <li><span class="idx">04</span><span class="name">Eventos y campañas</span><span class="desc">Una imagen reconocible, del cartel al recinto.</span></li>
+          </ul>
+          <p class="method">Método EVOLUTION™ — Detectar · Definir · Construir · Activar · Evolucionar</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contacto" class="footer">
+    <div class="footer-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <p class="label">(Hablemos)</p>
+        <a class="footer-mail" href="mailto:info@masdemenos.com">info@masdemenos.com</a>
+        <p class="footer-claim">Cada transformación empieza con una conversación.</p>
+      </div>
+      <p class="footer-word"><span class="sans">masdemenos</span><span class="serif">design</span></p>
+      <div class="footer-bottom">
+        <p>Tenerife <span class="local-time">--:--</span></p>
+        <p class="footer-role">Dirección de arte <span>/</span> Identidad visual</p>
+        <a href="#top" class="back-top" data-scramble>↑ Volver arriba</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project case overlay -->
+  <div class="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
+    <div class="case-scroll" data-lenis-prevent>
+      <div class="case-bar">
+        <span class="case-num"></span>
+        <button class="case-close" data-scramble>Cerrar ✕</button>
+      </div>
+      <h2 id="case-title" class="case-title"></h2>
+      <div class="case-meta">
+        <p class="case-cat"></p>
+        <p class="case-sub"></p>
+        <p class="case-desc"></p>
+      </div>
+      <div class="case-gallery"></div>
+      <div class="case-foot">
+        <a class="case-link" target="_blank" rel="noopener">Ver caso completo ↗</a>
+        <button class="case-next">Siguiente proyecto →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.3.11/dist/lenis.min.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
