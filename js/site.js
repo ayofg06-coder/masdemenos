@@ -42,8 +42,7 @@ window.site = (() => {
     document.body.classList.toggle('on-dark', dark.size > 0);
   };
   $$('[data-dark]').forEach((el, k) => ScrollTrigger.create({ trigger: el, start: 'top 6%', end: 'bottom 6%', onToggle: s => setDark(k, s.isActive) }));
-  let glitchLoop = null; // set once the footer name is split (motion only)
-  const footer = on => { document.body.classList.toggle('in-footer', on); setDark('footer', on); glitchLoop?.(on); };
+  const footer = on => { document.body.classList.toggle('in-footer', on); setDark('footer', on); };
   ScrollTrigger.create({ trigger: '.main', start: 'bottom 6%', // enter/leave-back: at max scroll a range would read as left
     onEnter: () => footer(true), onLeaveBack: () => footer(false) });
 
@@ -76,34 +75,11 @@ window.site = (() => {
     $$('main .label').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true,
       onEnter: () => scramble(el, el.textContent, 1) }));
     // Footer reveal: content rises from under the page, the name settles letter by letter, the video zooms out
-    const nameHTML = $('.footer-name').innerHTML; // unsplit copy for the glitch layers
     const name = split('.footer-name', { type: 'chars' });
     gsap.timeline({ scrollTrigger: { trigger: '.main', start: 'bottom bottom', end: 'bottom top', scrub: true } })
       .fromTo('.footer-inner', { yPercent: -30, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: 'none' })
       .fromTo(name.chars, { yPercent: 60, filter: 'blur(12px)' }, { yPercent: 0, filter: 'blur(0px)', stagger: 0.03, ease: 'none' }, 0)
       .fromTo('.footer-video', { scale: 1.6 }, { scale: 1.15, ease: 'none' }, 0);
-
-    // Glitch: red/cyan copies of the name flash in random slices, the name and video jolt
-    const nm = $('.footer-name'), R = gsap.utils.random;
-    const ghosts = ['g1', 'g2'].map(c => {
-      const g = document.createElement('span');
-      g.className = `footer-ghost ${c}`; g.setAttribute('aria-hidden', 'true'); g.innerHTML = nameHTML;
-      return nm.appendChild(g);
-    });
-    const slice = () => { const top = R(0, 85, 1); return `inset(${top}% 0 ${Math.max(0, 100 - top - R(6, 30, 1))}% 0)`; };
-    const glitch = () => {
-      const tl = gsap.timeline();
-      for (let i = 0; i < 7; i++) tl
-        .set(ghosts[0], { opacity: 1, x: R(-40, 40), clipPath: slice() }, i * 0.045)
-        .set(ghosts[1], { opacity: 1, x: R(-40, 40), clipPath: slice() }, i * 0.045)
-        .set(nm, { x: R(-8, 8), skewX: R(-10, 10) }, i * 0.045)
-        .set('.footer-bg', { x: R(-24, 24) }, i * 0.045);
-      tl.set(ghosts, { opacity: 0 }, 0.33).set([nm, '.footer-bg'], { x: 0, skewX: 0 }, 0.33);
-    };
-    let next;
-    glitchLoop = on => { next?.kill(); if (on) (function loop() { glitch(); next = gsap.delayedCall(R(2.2, 4.5), loop); })(); };
-    if (document.body.classList.contains('in-footer')) glitchLoop(true);
-    if (fine) nm.addEventListener('mouseenter', glitch);
   });
 
   return { $, $$, motion, fine, mobile, split, scramble, scrollTo, go, lenis, setDark, riseLines };

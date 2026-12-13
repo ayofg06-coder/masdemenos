@@ -43,9 +43,7 @@ const server = http.createServer((req, res) => {
   await page.goto(url + 'sobre-mi.html', { waitUntil: 'load' }); await page.waitForTimeout(2500);
   assert.strictEqual(await page.locator('.ab-projects a').count(), 14);
   assert.strictEqual(await page.locator('.ab-projects a').first().getAttribute('href'), 'index.html#agromet');
-  const nameText = await page.locator('.footer-name').evaluate(el => [...el.childNodes].filter(n => !n.classList?.contains('footer-ghost')).map(n => n.textContent).join(''));
-  assert.strictEqual(nameText.replace(/\s+/g, ' ').trim(), 'Ayoze Felipe');
-  assert.strictEqual(await page.locator('.footer-name .footer-ghost[aria-hidden="true"]').count(), 2, 'glitch layers');
+  assert.strictEqual((await page.locator('.footer-name').textContent()).replace(/\s+/g, ' ').trim(), 'Ayoze Felipe');
   assert.ok(+(await page.locator('.transition').evaluate(el => el.getBoundingClientRect().bottom)) <= 0, 'intro curtain still down');
 
   assert.deepStrictEqual(errors, []);
