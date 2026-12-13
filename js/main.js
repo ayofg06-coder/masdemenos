@@ -10,7 +10,7 @@
 
   const pad3 = n => String(n).padStart(3, '0');
   const img = (n, cls = '', alt = '', w, h) =>
-    `<img class="${cls}" src="assets/img/${n}.webp" srcset="assets/thumb/${n}.webp 720w, assets/img/${n}.webp 1800w" sizes="(max-width: 900px) 90vw, 50vw"${w ? ` width="${w}" height="${h}"` : ''} alt="${alt}" loading="lazy" decoding="async">`;
+    `<img class="${cls}" src="assets/img/${n}.webp" srcset="assets/thumb/${n}.webp 720w, assets/img/${n}.webp 1800w" sizes="(max-width: 900px) 100vw, 75vw"${w ? ` width="${w}" height="${h}"` : ''} alt="${alt}" loading="lazy" decoding="async">`;
   const vid = (n, attrs = '') => `<video src="assets/video/${n}.mp4" muted loop playsinline preload="none" ${attrs}></video>`;
 
   /* ---------- Render cards (editorial + grid share the same nodes) ---------- */
@@ -61,8 +61,8 @@
     el.addEventListener('mouseenter', () => scramble(el, t));
   });
 
-  /* ---------- Header colour: white over the red hero, the method block and the footer ---------- */
-  const dark = new Set(['hero']);
+  /* ---------- Header colour: white over the method block and the footer ---------- */
+  const dark = new Set();
   const setDark = (k, on) => {
     on ? dark.add(k) : dark.delete(k);
     document.body.classList.toggle('on-dark', dark.size > 0);
@@ -236,7 +236,6 @@
 
   if (!motion) {
     gsap.set('.transition', { autoAlpha: 0 });
-    ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom 6%', onToggle: s => setDark('hero', s.isActive) });
     if (deep > -1) openCase(deep);
     return;
   }
@@ -255,7 +254,7 @@
     const tag = split('.hero-tag > span', { type: 'lines', mask: 'lines' });
     gsap.timeline({ defaults: { ease: 'expo.out' } })
       .to('.transition', { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, 0.1)
-      .from('.hero-red', { scale: 1.25, duration: 2.4 }, 0.3)
+      .from('.hero-video', { scale: 1.2, duration: 2.4 }, 0.3)
       .from(msd.chars, { yPercent: 110, duration: 1.5, stagger: 0.07 }, 0.65)
       .from(mns.chars, { yPercent: 110, duration: 1.5, stagger: 0.07 }, 0.85)
       .from('.hero .h-bar', { scaleX: 0, transformOrigin: 'left', duration: 1 }, 1.3)
@@ -267,23 +266,16 @@
         scramble($('.counter-total'), $('.counter-total').textContent, 0.9, '0123456789');
       }, 0.8);
 
-    // Hero scroll story (PDF p1 → p2): the red texture wipes upwards revealing the light blob; each text
-    // turns black as the edge passes it, MNS_ drops to its own line. Pinned and scrubbed.
-    const heroTl = gsap.timeline({
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=130%', pin: true, scrub: 1, refreshPriority: 1, // pin spacing first
-        onUpdate: s => { // the wipe edge (0 = top of the screen) decides the colour of the header and the counter
-          const edge = 1 - Math.min(1, s.progress * heroTl.duration());
-          setDark('hero', edge > 0.05);
-          document.body.classList.toggle('counter-light', edge > 0.05 && edge < $('.counter').getBoundingClientRect().bottom / innerHeight);
-        } }
-    })
-      .fromTo('.hero-red', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'none' }, 0)
-      .to('.hero-red img', { scale: 1.15, yPercent: -6, duration: 1, ease: 'none' }, 0)
-      .to('.hero-tag', { color: '#0b0b0b', duration: 0.12, ease: 'none' }, 0.08)
-      .to('.hero-title', { color: '#0b0b0b', duration: 0.2, ease: 'none' }, 0.4)
-      .fromTo('.hero-light img', { scale: 0.75, filter: 'blur(24px)' }, { scale: 1, filter: 'blur(0px)', duration: 1.1, ease: 'power2.out' }, 0.1)
-      .to('.hero .h-mns', { x: '2vw', y: () => innerHeight * (mobile() ? 0.16 : 0.27), duration: 1, ease: 'power3.inOut' }, 0.2)
-      .to({}, { duration: 0.35 });
+    // Hero scroll story: the video plays with the scroll (the figure turns to face you) while MNS_ drops
+    // to its own line, as in PDF p2. Pinned and scrubbed; the video is all-keyframe so seeking stays smooth.
+    const hv = $('.hero-video'), play = { t: 0 };
+    hv.pause();
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=200%', pin: true, scrub: 0.6, refreshPriority: 1 } }) // pin spacing first
+      .to(play, { t: 1, duration: 1, ease: 'none', onUpdate: () => { if (hv.duration) hv.currentTime = play.t * (hv.duration - 0.05); } }, 0)
+      .fromTo('.hero-video', { scale: 1.08 }, { scale: 1, duration: 1, ease: 'none' }, 0)
+      .to('.hero .h-mns', { x: '2vw', y: () => innerHeight * (mobile() ? 0.1 : 0.27), duration: 0.7, ease: 'power3.inOut' }, 0.15)
+      .to('.hero-tag', { yPercent: -40, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.65)
+      .to({}, { duration: 0.15 });
 
     // Big heads (PRYCTS /014, SRVCS /004): letters rise, the number counts up and slides in, slow parallax
     $$('.big-head').forEach(h => {
