@@ -1,12 +1,6 @@
 (() => {
   const P = window.PROJECTS;
-  const $ = (s, c = document) => c.querySelector(s);
-  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = matchMedia('(pointer: fine)').matches;
-  const mobile = () => innerWidth <= 900;
-  gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
-  const split = (t, o) => SplitText.create(t, { charsClass: 'char', linesClass: 'line', wordsClass: 'word', ...o });
+  const { $, $$, motion, fine, mobile, split, scramble, go, lenis, riseLines } = window.site;
 
   const pad3 = n => String(n).padStart(3, '0');
   const img = (n, cls = '', alt = '', w, h) =>
@@ -35,42 +29,6 @@
   workNum.dataset.count = P.length;
   workNum.textContent = `/${pad3(P.length)}`;
   $('.counter-total').textContent = pad3(P.length);
-
-  /* ---------- Smooth scroll (Lenis, reference settings) ---------- */
-  const lenis = motion ? new Lenis({ lerp: 0.1, wheelMultiplier: 0.7 }) : null;
-  if (lenis) {
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-  const scrollTo = (target, opts = {}) =>
-    lenis ? lenis.scrollTo(target, { duration: 1.6, ...opts }) : (typeof target === 'number' ? window.scrollTo(0, target) : $(target).scrollIntoView());
-
-  $$('.nav-links a, .logo, .back-top').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    const id = a.getAttribute('href');
-    if (id === '#contacto') scrollTo(document.documentElement.scrollHeight);
-    else scrollTo(id === '#top' ? 0 : id);
-  }));
-
-  /* ---------- Scramble (hover on nav/buttons, counters, labels) ---------- */
-  const scramble = (el, text, duration = 0.6, chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') =>
-    motion ? gsap.to(el, { duration, scrambleText: { text, chars, speed: 0.6 }, overwrite: true }) : (el.textContent = text);
-  $$('[data-scramble]').forEach(el => {
-    const t = el.textContent;
-    el.addEventListener('mouseenter', () => scramble(el, t));
-  });
-
-  /* ---------- Header colour: white over the method block and the footer ---------- */
-  const dark = new Set();
-  const setDark = (k, on) => {
-    on ? dark.add(k) : dark.delete(k);
-    document.body.classList.toggle('on-dark', dark.size > 0);
-  };
-  $$('[data-dark]').forEach((el, k) => ScrollTrigger.create({ trigger: el, start: 'top 6%', end: 'bottom 6%', onToggle: s => setDark(k, s.isActive) }));
-  const footer = on => { setDark('footer', on); document.body.classList.toggle('in-footer', on); };
-  ScrollTrigger.create({ trigger: '.main', start: 'bottom 6%', // enter/leave-back: at max scroll a range would read as left
-    onEnter: () => footer(true), onLeaveBack: () => footer(false) });
 
   /* ---------- Project counter 001/014 follows the card in view ---------- */
   const now = $('.counter-now');
@@ -219,34 +177,19 @@
     }
   });
 
-  /* ---------- Local time (Tenerife) ---------- */
-  const fmt = new Intl.DateTimeFormat('es-ES', { timeZone: 'Atlantic/Canary', hour: '2-digit', minute: '2-digit' });
-  const tick = () => { $('.local-time').textContent = fmt.format(new Date()); };
-  tick(); setInterval(tick, 15000);
-
-  /* ---------- Animated favicon (two frames, like the reference) ---------- */
-  const iso = c => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -40 127 127"><rect x="-6" y="-40" width="127" height="127" rx="20" fill="${c[0]}"/><g fill="${c[1]}"><polygon points="0 23 0 46 23 46 23 23"/><polygon points="23 0 46 0 69 23 69 46 46 46 23 23"/><polygon points="69 0 92 0 115 23 115 46 92 46 69 23"/></g></svg>`)}`;
-  const frames = [iso(['#0b0b0b', '#f2f4f1']), iso(['#e02029', '#f2f4f1'])];
-  const fav = $('link[rel="icon"]');
-  let fi = 0;
-  setInterval(() => { fav.href = frames[fi ^= 1]; }, 900);
-
   /* ---------- Deep link ---------- */
   const deep = P.findIndex(p => `#${p.slug}` === location.hash);
 
+  // Arriving from the other page with a section hash (#work, #servicios…)
+  const toHash = () => deep < 0 && location.hash.length > 1 && $(location.hash) && go(location.hash, { immediate: true });
+
   if (!motion) {
-    gsap.set('.transition', { autoAlpha: 0 });
     if (deep > -1) openCase(deep);
+    toHash();
     return;
   }
 
   /* ---------- Motion ---------- */
-  // Text lines rise out of a mask when they scroll into view (re-split on resize)
-  const riseLines = sel => $$(sel).forEach(el => split(el, {
-    type: 'lines', mask: 'lines', autoSplit: true,
-    onSplit: s => gsap.from(s.lines, { yPercent: 105, duration: 1.2, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } })
-  }));
-
   document.fonts.ready.then(() => {
     // Intro: black curtain lifts, MSD / MNS rise letter by letter, cursor bar draws in
     const msd = split('.hero .h-msd', { type: 'chars', mask: 'chars' });
@@ -304,10 +247,6 @@
         scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
-    // Section labels scramble in, like the reference's UI text
-    $$('main .label').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true,
-      onEnter: () => scramble(el, el.textContent, 1) }));
-
     // Services + method: rules draw left→right, names and descriptions rise line by line
     $$('.services-list li, .method-steps li').forEach(li => gsap.from(li, { '--line': 0, duration: 1.4, ease: 'expo.inOut',
       scrollTrigger: { trigger: li, start: 'top 90%' } }));
@@ -328,12 +267,6 @@
       .fromTo('.studio-portrait', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6 })
       .fromTo('.studio-portrait img', { scale: 1.3 }, { scale: 1, duration: 2 }, 0);
 
-    // Footer reveal: content rises from under the page, MSDMNS_ settles, texture zooms out
-    gsap.timeline({ scrollTrigger: { trigger: '.main', start: 'bottom bottom', end: 'bottom top', scrub: true } })
-      .fromTo('.footer-inner', { yPercent: -30, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: 'none' })
-      .fromTo('.footer-word > span', { yPercent: 70 }, { yPercent: 0, stagger: 0.1, ease: 'none' }, 0)
-      .fromTo('.footer-bg img', { scale: 1.3 }, { scale: 1, ease: 'none' }, 0);
-
     // Preload preview videos only once their card is near
     $$('.card-preview video').forEach(v => ScrollTrigger.create({ trigger: v, start: 'top 150%', once: true, onEnter: () => { v.preload = 'auto'; } }));
 
@@ -342,5 +275,6 @@
     ScrollTrigger.refresh();
     addEventListener('load', () => { ScrollTrigger.refresh(); hi(di); });
     if (deep > -1) openCase(deep);
+    toHash();
   });
 })();

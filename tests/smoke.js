@@ -39,6 +39,13 @@ const server = http.createServer((req, res) => {
   await page.keyboard.press('Escape'); await page.waitForTimeout(1300);
   assert.strictEqual(await page.locator('.case').isHidden(), true);
 
+  // About page: project index built from the data, same footer with the name, rows link to cases
+  await page.goto(url + 'sobre-mi.html', { waitUntil: 'load' }); await page.waitForTimeout(2500);
+  assert.strictEqual(await page.locator('.ab-projects a').count(), 14);
+  assert.strictEqual(await page.locator('.ab-projects a').first().getAttribute('href'), 'index.html#agromet');
+  assert.strictEqual((await page.locator('.footer-name').textContent()).replace(/\s+/g, ' ').trim(), 'Ayoze Felipe');
+  assert.ok(+(await page.locator('.transition').evaluate(el => el.getBoundingClientRect().bottom)) <= 0, 'intro curtain still down');
+
   assert.deepStrictEqual(errors, []);
   console.log('smoke ok');
   await browser.close(); server.close();
