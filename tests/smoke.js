@@ -2,7 +2,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
@@ -20,17 +20,20 @@ const server = http.createServer((req, res) => {
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForTimeout(3000);
 
-  assert.strictEqual(await page.locator('.card').count(), 16);
+  assert.strictEqual(await page.locator('.card').count(), 14);
+  assert.ok(await page.evaluate(() => document.fonts.check('500 20px Plain') && document.fonts.check('100 20px Plain')), 'Plain not loaded');
+  assert.strictEqual(await page.locator('.counter').textContent(), '001/014');
   for (const a of await page.locator('.nav-links a').all())
     assert.ok(+(await a.evaluate(el => getComputedStyle(el).opacity)) > 0.9, 'nav link hidden');
 
-  await page.click('text=Vista grid'); await page.waitForTimeout(1800);
+  await page.click('.view-btn'); await page.waitForTimeout(1800);
   assert.ok(await page.locator('.work.is-grid').count());
-  await page.click('text=Vista editorial'); await page.waitForTimeout(1800);
+  await page.click('.view-btn'); await page.waitForTimeout(1800);
+  assert.strictEqual(await page.locator('.work.is-grid').count(), 0);
 
   await page.locator('.card-link').nth(2).click(); await page.waitForTimeout(1500);
   assert.strictEqual(await page.locator('.case').isVisible(), true);
-  assert.strictEqual(await page.evaluate(() => location.hash), '#agromet');
+  assert.strictEqual(await page.evaluate(() => location.hash), '#festival-emec');
   await page.mouse.move(700, 500); await page.mouse.wheel(0, 1500); await page.waitForTimeout(800);
   assert.ok(await page.locator('.case-scroll').evaluate(el => el.scrollTop) > 0, 'case overlay does not scroll');
   await page.keyboard.press('Escape'); await page.waitForTimeout(1300);
