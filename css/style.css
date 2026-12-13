@@ -5,6 +5,8 @@
 @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-RegularItalic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+/* Instrument Serif (OFL): modern serif italic for the surname in the footer */
+@font-face { font-family: 'Instrument Serif'; src: url(../assets/fonts/InstrumentSerif-Italic.woff2) format('woff2'); font-style: italic; font-display: swap; }
 
 :root {
   --bg: #f2f4f1;
@@ -225,19 +227,29 @@ body.in-footer .counter { opacity: 0; }
 .studio-more { grid-column: 7 / span 5; justify-self: start; margin-top: 3vh; font-size: var(--nav); text-transform: uppercase; border-bottom: 1px solid; }
 
 /* ---------- Footer (reveal) ---------- */
-.footer { position: fixed; inset: auto 0 0 0; height: 100svh; z-index: 1; overflow: hidden; color: #fff; background: #e6e6e4; }
+.footer { --peach: #e7a27c; position: fixed; inset: auto 0 0 0; height: 100svh; z-index: 1; overflow: hidden; color: var(--peach); background: #0b0b0b; }
 .footer-bg { position: absolute; inset: 0; overflow: hidden; }
 /* the clip is already blurred when encoded; the CSS blur smooths it at full size */
 .footer-video { width: 100%; height: 100%; object-fit: cover; filter: blur(40px) saturate(1.3); transform: scale(1.15); }
-/* white + difference over the blurred video, like the reference footer */
-.footer-inner { mix-blend-mode: difference; position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 11vw var(--gr) 3vh var(--gx); }
+/* colour wash over the light video: multiply turns its grey into black → red → blue, the figure stays dark */
+.footer-tint { position: absolute; inset: 0; mix-blend-mode: multiply; background: #1d77b0; animation: footer-tint 18s linear infinite; }
+body:not(.in-footer) .footer-tint { animation-play-state: paused; }
+@keyframes footer-tint { 0%, 100% { background: #161616; } 33% { background: #c3161f; } 66% { background: #1d77b0; } }
+/* faint scanlines, like a screen */
+.footer-bg::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); pointer-events: none; }
+.footer-inner { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 11vw var(--gr) 3vh var(--gx); }
 .footer-top { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--pad); row-gap: 14px; }
-.footer-top .label { grid-column: 1 / span 3; color: #fff; }
+.footer-top .label { grid-column: 1 / span 3; color: inherit; }
 .footer-mail { grid-column: 4 / span 9; font: 300 clamp(32px, 5.6vw, 110px)/.95 var(--font); letter-spacing: -.04em; transition: font-weight .3s; }
 .footer-mail:hover { font-style: italic; }
 .footer-claim { grid-column: 4 / span 6; opacity: .8; }
-.footer-name { margin: auto 0 0 -.05em; font: 500 13.6vw/.9 var(--font); letter-spacing: -.055em; white-space: nowrap; }
-.footer-name em { font-weight: 300; }
+.footer-name { position: relative; margin: auto 0 0 -.04em; font: 300 16.2vw/.9 var(--font); letter-spacing: -.05em; white-space: nowrap; }
+.footer-name em { font: italic 400 1.12em/.8 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; color: #f3cdb6; }
+/* glitch copies (made by site.js): red / cyan slices that flash over the name */
+.footer-ghost { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+.footer-ghost em { color: inherit; }
+.footer-ghost.g1 { color: #ff2638; }
+.footer-ghost.g2 { color: #19c6ff; }
 .footer-bottom { display: flex; justify-content: space-between; gap: var(--pad); padding-top: 5vh; font-size: var(--nav); text-transform: uppercase; }
 .footer-role span { opacity: .5; padding: 0 6px; }
 
@@ -350,6 +362,7 @@ body.in-footer .counter { opacity: 0; }
   .footer-top > * { grid-column: 1 / -1 !important; }
   .footer-bottom { flex-wrap: wrap; }
   .footer-role { display: none; }
+  .footer-name { font-size: 29vw; line-height: .86; white-space: normal; }
   .case-bar { padding-top: 20px; }
   .case-meta > * { grid-column: 1 / -1 !important; margin-bottom: 12px; }
   .case-gallery { row-gap: 6vh; }
@@ -360,5 +373,6 @@ body.in-footer .counter { opacity: 0; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .h-bar { animation: none; }
   .studio-text .w, .ab-words .w { opacity: 1; }
+  .footer-tint { animation: none; }
 }
 .services .big-head { min-height: 80svh; }
