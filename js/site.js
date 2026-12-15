@@ -84,6 +84,11 @@ window.site = (() => {
   ScrollTrigger.create({ trigger: '.main', start: 'bottom 6%', refreshPriority: -1, // enter/leave-back: at max scroll a range would read as left
     onEnter: () => footer(true), onLeaveBack: () => footer(false) });
 
+  /* ---------- Footer video: only plays while the footer is showing ---------- */
+  const fv = $('.footer-video');
+  if (fv && motion) ScrollTrigger.create({ trigger: '.main', start: 'bottom bottom', refreshPriority: -1, // enter/leave-back: max scroll counts as leaving a range
+    onEnter: () => { fv.preload = 'auto'; fv.play().catch(() => {}); }, onLeaveBack: () => fv.pause() });
+
   /* ---------- Local time (Tenerife) ---------- */
   const fmt = new Intl.DateTimeFormat('es-ES', { timeZone: 'Atlantic/Canary', hour: '2-digit', minute: '2-digit' });
   const tick = () => $$('.local-time').forEach(t => { t.textContent = fmt.format(new Date()); });
@@ -127,12 +132,12 @@ window.site = (() => {
     // Small labels and section numbers scramble in, like the reference's UI text
     $$('main .label, main .tag, main .sec-num').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, refreshPriority: -1,
       onEnter: () => scramble(el, el.textContent, 1, el.classList.contains('sec-num') ? '0123456789' : undefined) }));
-    // Footer reveal: content rises from under the page, the photo comes into focus, the name settles letter by letter
+    // Footer reveal: content rises from under the page, the name settles letter by letter, the video zooms out
     const name = split('.footer-name', { type: 'chars' });
     gsap.timeline({ scrollTrigger: { trigger: '.main', start: 'bottom bottom', end: 'bottom top', scrub: true, refreshPriority: -1 } })
       .fromTo('.footer-inner', { yPercent: -30, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: 'none' })
       .fromTo(name.chars, { yPercent: 60, filter: 'blur(12px)' }, { yPercent: 0, filter: 'blur(0px)', stagger: 0.03, ease: 'none' }, 0)
-      .fromTo('.footer-img', { scale: 1.35, filter: 'blur(24px)' }, { scale: 1, filter: 'blur(0px)', ease: 'none' }, 0);
+      .fromTo('.footer-video', { scale: 1.6 }, { scale: 1.15, ease: 'none' }, 0);
   });
 
   return { $, $$, motion, fine, mobile, split, scramble, scrollTo, go, lenis, setDark, riseLines, enter, walk };

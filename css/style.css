@@ -4,8 +4,9 @@
 @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-RegularItalic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
-/* Instrument Serif (OFL): modern serif italic for the surname in the footer */
-@font-face { font-family: 'Instrument Serif'; src: url(../assets/fonts/InstrumentSerif-Italic.woff2) format('woff2'); font-style: italic; font-display: swap; }
+@font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-UltraLight.woff2) format('woff2'); font-weight: 200; font-display: swap; }
+/* Newsreader 72pt ExtraLight Italic (OFL): light modern serif italic for the surname in the footer */
+@font-face { font-family: 'Newsreader'; src: url(../assets/fonts/Newsreader-ExtraLightItalic.woff2) format('woff2'); font-weight: 200; font-style: italic; font-display: swap; }
 
 :root {
   --bg: #f2f4f1;
@@ -201,9 +202,18 @@ body.in-footer .counter { opacity: 0; }
 
 
 /* ---------- Footer (reveal, PDF p8) ---------- */
-.footer { position: fixed; inset: auto 0 0 0; height: 100svh; z-index: 1; overflow: hidden; color: #fff; background: #050505; }
+.footer { position: fixed; inset: auto 0 0 0; height: 100svh; z-index: 1; overflow: hidden; color: #fff; background: #0b0b0b; }
 .footer-bg { position: absolute; inset: 0; overflow: hidden; }
-.footer-img { width: 100%; height: 100%; object-fit: cover; }
+/* the clip is already blurred when encoded; the CSS blur smooths it at full size */
+.footer-video { width: 100%; height: 100%; object-fit: cover; filter: blur(40px) saturate(1.6) brightness(1.12); transform: scale(1.15); }
+/* colour wash over the light video: multiply turns its grey into black → red → blue, the figure stays dark */
+.footer-tint { position: absolute; inset: 0; mix-blend-mode: multiply; background: #1d77b0; animation: footer-tint 18s linear infinite; }
+body:not(.in-footer) .footer-tint { animation-play-state: paused; }
+@keyframes footer-tint { 0%, 100% { background: #120d14; } 33% { background: #ff1428; } 66% { background: #0a6cff; } }
+/* soft light that drifts over the colour, so it glows instead of looking flat */
+.footer-tint::after { content: ''; position: absolute; inset: -20%; mix-blend-mode: screen; background: radial-gradient(40% 45% at 30% 35%, rgba(255, 120, 90, .55), transparent 70%), radial-gradient(35% 40% at 75% 70%, rgba(80, 170, 255, .45), transparent 70%); animation: footer-glow 14s ease-in-out infinite alternate; }
+body:not(.in-footer) .footer-tint::after { animation-play-state: paused; }
+@keyframes footer-glow { to { transform: translate(8%, -6%) scale(1.15); } }
 /* white + difference, like the reference: the text takes the inverse of what is behind it */
 .footer-inner { mix-blend-mode: difference; position: relative; height: 100%; display: flex; flex-direction: column; padding: 11vw var(--gr) 3vh var(--gx); }
 .footer-top { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -213,8 +223,8 @@ body.in-footer .counter { opacity: 0; }
 .footer-col a { transition: opacity .3s; }
 .footer-col a:hover { opacity: .6; }
 .footer-cta { justify-self: end; }
-.footer-name { position: relative; margin: 0 0 0 -.04em; font: 300 16.2vw/.9 var(--font); letter-spacing: -.05em; white-space: nowrap; }
-.footer-name em { font: italic 400 1.12em/.8 'Instrument Serif', Georgia, serif; letter-spacing: -.01em; }
+.footer-name { position: relative; margin: 0 0 0 -.04em; font: 200 16vw/.9 var(--font); letter-spacing: -.05em; white-space: nowrap; }
+.footer-name em { font: italic 200 1.12em/.8 'Newsreader', Georgia, serif; letter-spacing: -.01em; }
 .footer-bottom { display: flex; justify-content: space-between; gap: var(--pad); padding-top: 3vh; font-size: var(--nav); text-transform: uppercase; opacity: .8; }
 .footer-role span { opacity: .5; padding: 0 6px; }
 
@@ -334,5 +344,6 @@ body.in-footer .counter { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .h-bar { animation: none; }
+  .footer-tint, .footer-tint::after { animation: none; }
   .ab-words .w { opacity: 1; }
 }
