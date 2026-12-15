@@ -1,6 +1,6 @@
 (() => {
   const P = window.PROJECTS;
-  const { $, $$, motion, fine, mobile, split, scramble, go, lenis, riseLines } = window.site;
+  const { $, $$, motion, fine, split, scramble, go, lenis, enter, walk } = window.site;
 
   const pad3 = n => String(n).padStart(3, '0');
   const img = (n, cls = '', alt = '', w, h) =>
@@ -35,21 +35,7 @@
   cards.forEach((card, i) => ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%',
     onToggle: s => s.isActive && now.textContent !== pad3(i + 1) && scramble(now, pad3(i + 1), 0.5, '0123456789') }));
 
-  /* ---------- Disciplines: the black bar walks the list (decorative, as in the PDF) ---------- */
-  const disc = $('.disciplines'), items = $$('li', disc);
-  let di = 2, hovering = false;
-  const hi = k => {
-    di = k;
-    items.forEach((li, j) => li.classList.toggle('is-on', j === k));
-    disc.style.setProperty('--y', `${items[k].offsetTop}px`);
-  };
-  hi(di);
-  items.forEach((li, j) => {
-    li.addEventListener('mouseenter', () => { hovering = true; hi(j); });
-    li.addEventListener('mouseleave', () => { hovering = false; });
-  });
-  if (motion) setInterval(() => !hovering && hi((di + 1) % items.length), 1800);
-  addEventListener('resize', () => hi(di));
+  const items = walk($('.disciplines'));
 
   /* ---------- Hover info panel + cursor label ---------- */
   const infoT = $('.work-info_title'), infoD = $('.work-info_text'), label = $('.cursor-label');
@@ -87,14 +73,14 @@
     $('span', viewBtn).textContent = grid ? '+' : '−';
     if (!motion) { work.classList.toggle('is-grid', grid); ScrollTrigger.refresh(); return $('#work').scrollIntoView(); }
     gsap.timeline()
-      .to(blur, { backdropFilter: 'blur(16px)', webkitBackdropFilter: 'blur(16px)', duration: 0.45, ease: 'power2.in' })
+      .to(blur, { backdropFilter: 'blur(16px)', duration: 0.45, ease: 'power2.in' })
       .to(cards, { opacity: 0, duration: 0.3 }, '<')
       .add(() => {
         work.classList.toggle('is-grid', grid);
         ScrollTrigger.refresh();
         lenis.scrollTo('#work', { immediate: true });
       })
-      .to(blur, { backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)', duration: 0.8, ease: 'power2.out' })
+      .to(blur, { backdropFilter: 'blur(0px)', duration: 0.8, ease: 'power2.out' })
       .fromTo(cards, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.03, ease: 'expo.out', clearProps: 'transform' }, '<');
   });
 
@@ -191,50 +177,22 @@
 
   /* ---------- Motion ---------- */
   document.fonts.ready.then(() => {
-    // Intro: black curtain lifts, MSD / MNS rise letter by letter, cursor bar draws in
-    const msd = split('.hero .h-msd', { type: 'chars', mask: 'chars' });
-    const mns = split('.hero .h-mns', { type: 'chars', mask: 'chars' });
-    const tag = split('.hero-tag > span', { type: 'lines', mask: 'lines' });
-    gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .to('.transition', { yPercent: -100, duration: 1.2, ease: 'expo.inOut' }, 0.1)
-      .from('.hero-video', { scale: 1.2, duration: 2.4 }, 0.3)
-      .from(msd.chars, { yPercent: 110, duration: 1.5, stagger: 0.07 }, 0.65)
-      .from(mns.chars, { yPercent: 110, duration: 1.5, stagger: 0.07 }, 0.85)
-      .from('.hero .h-bar', { scaleX: 0, transformOrigin: 'left', duration: 1 }, 1.3)
-      .from(tag.lines, { yPercent: 110, duration: 1.3, stagger: 0.1 }, 1)
-      .from('.logo', { opacity: 0, y: -12, duration: 1.2 }, 0.8)
+    // Arrival: curtain and blur clear, PRYCTS rises letter by letter, /014 counts up, the list drops in
+    const h = $('.prj-head'), word = split($('.bt-word', h), { type: 'chars', mask: 'chars' });
+    const num = $('.bt-num', h), n = +num.dataset.count, o = { v: 0 };
+    enter()
+      .from(word.chars, { yPercent: 110, duration: 1.4, stagger: 0.06, ease: 'expo.out' }, 0.5)
+      .from(num, { xPercent: 18, opacity: 0, duration: 1.6, ease: 'expo.out' }, 0.8)
+      .to(o, { v: n, duration: 1.6, ease: 'power3.out', onUpdate: () => { num.textContent = `/${pad3(Math.round(o.v))}`; } }, 0.8)
+      .from(items, { yPercent: 100, opacity: 0, duration: 1, stagger: 0.07, ease: 'expo.out' }, 1)
       .add(() => {
-        $$('.nav-links a').forEach(el => scramble(el, el.textContent, 0.9));
         scramble(now, now.textContent, 0.9, '0123456789');
         scramble($('.counter-total'), $('.counter-total').textContent, 0.9, '0123456789');
       }, 0.8);
-
-    // Hero scroll story: the video plays with the scroll (the figure turns to face you) while MNS_ drops
-    // to its own line, as in PDF p2. Pinned and scrubbed; the video is all-keyframe so seeking stays smooth.
-    const hv = $('.hero-video'), play = { t: 0 };
-    hv.pause();
-    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=200%', pin: true, scrub: 0.6, refreshPriority: 1 } }) // pin spacing first
-      .to(play, { t: 1, duration: 1, ease: 'none', onUpdate: () => { if (hv.duration) hv.currentTime = play.t * (hv.duration - 0.05); } }, 0)
-      .fromTo('.hero-video', { scale: 1.08 }, { scale: 1, duration: 1, ease: 'none' }, 0)
-      .to('.hero .h-mns', { x: '2vw', y: () => innerHeight * (mobile() ? 0.1 : 0.27), duration: 0.7, ease: 'power3.inOut' }, 0.15)
-      .to('.hero-tag', { yPercent: -40, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.65)
-      .to({}, { duration: 0.15 });
-
-    // Big heads (PRYCTS /014, SRVCS /004): letters rise, the number counts up and slides in, slow parallax
-    $$('.big-head').forEach(h => {
-      const word = split($('.bt-word', h), { type: 'chars', mask: 'chars' });
-      const num = $('.bt-num', h), n = +num.dataset.count, o = { v: 0 };
-      gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: h, start: 'top 55%' } })
-        .from(word.chars, { yPercent: 110, duration: 1.4, stagger: 0.06 })
-        .from(num, { xPercent: 18, opacity: 0, duration: 1.6 }, 0.25)
-        .to(o, { v: n, duration: 1.6, ease: 'power3.out', onUpdate: () => { num.textContent = `/${pad3(Math.round(o.v))}`; } }, 0.25);
-      gsap.fromTo($('.bt-word', h), { xPercent: 0 }, { xPercent: -5, ease: 'none',
-        scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.fromTo(num, { yPercent: 0 }, { yPercent: -25, ease: 'none',
-        scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: true } });
-    });
-    gsap.from(items, { yPercent: 100, opacity: 0, duration: 1, stagger: 0.07, ease: 'expo.out',
-      scrollTrigger: { trigger: disc, start: 'top 90%' } });
+    gsap.fromTo($('.bt-word', h), { xPercent: 0 }, { xPercent: -5, ease: 'none',
+      scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.fromTo(num, { yPercent: 0 }, { yPercent: -25, ease: 'none',
+      scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: true } });
 
     // Cards: clip reveal from the bottom + image settle, then gentle parallax
     cards.forEach(card => {
@@ -247,33 +205,11 @@
         scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
-    // Services + method: rules draw left→right, names and descriptions rise line by line
-    $$('.services-list li, .method-steps li').forEach(li => gsap.from(li, { '--line': 0, duration: 1.4, ease: 'expo.inOut',
-      scrollTrigger: { trigger: li, start: 'top 90%' } }));
-    riseLines('.services-list .name, .services-list .desc, [data-lines]');
-    gsap.from('.services-list .idx', { opacity: 0, x: -20, duration: 1, stagger: 0.1, ease: 'expo.out',
-      scrollTrigger: { trigger: '.services-list', start: 'top 85%' } });
-    const mt = split('.method-title', { type: 'words', mask: 'words' });
-    gsap.from(mt.words, { yPercent: 110, duration: 1.4, stagger: 0.12, ease: 'expo.out',
-      scrollTrigger: { trigger: '.method-title', start: 'top 80%' } });
-    gsap.from('.method-steps li', { y: 40, opacity: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out',
-      scrollTrigger: { trigger: '.method-steps', start: 'top 85%' } });
-
-    // About: words light up while scrolling, portrait opens
-    const words = split('[data-words]', { type: 'words', wordsClass: 'w' });
-    gsap.to(words.words, { opacity: 1, stagger: 0.1, ease: 'none',
-      scrollTrigger: { trigger: '.studio-text', start: 'top 80%', end: 'bottom 45%', scrub: true } });
-    gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: '.studio-portrait', start: 'top 85%' } })
-      .fromTo('.studio-portrait', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6 })
-      .fromTo('.studio-portrait img', { scale: 1.3 }, { scale: 1, duration: 2 }, 0);
-
     // Preload preview videos only once their card is near
     $$('.card-preview video').forEach(v => ScrollTrigger.create({ trigger: v, start: 'top 150%', once: true, onEnter: () => { v.preload = 'auto'; } }));
 
-    // triggers made before the hero pin must be measured after it
-    ScrollTrigger.sort();
     ScrollTrigger.refresh();
-    addEventListener('load', () => { ScrollTrigger.refresh(); hi(di); });
+    addEventListener('load', () => ScrollTrigger.refresh());
     if (deep > -1) openCase(deep);
     toHash();
   });

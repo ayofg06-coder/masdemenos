@@ -4,7 +4,7 @@
 
   // Project index from the same data as the home; each row opens its case there (#slug deep link)
   $('.ab-projects').innerHTML = window.PROJECTS.map((p, i) =>
-    `<li><a href="index.html#${p.slug}" data-img="${p.cover[0]}"><span class="idx">P_${String(i + 1).padStart(2, '0')}</span><span class="name">${p.title}</span><span class="desc">${p.cat}</span></a></li>`).join('');
+    `<li><a href="proyectos.html#${p.slug}" data-img="${p.cover[0]}"><span class="idx">P_${String(i + 1).padStart(2, '0')}</span><span class="name">${p.title}</span><span class="desc">${p.cat}</span></a></li>`).join('');
 
   // Hover preview follows the cursor (mouse only)
   const pv = $('.ab-preview'), pvImg = $('img', pv);

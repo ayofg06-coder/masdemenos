@@ -1,0 +1,157 @@
+/* Home (PDF WEB-MASDEMENOS-2027): intro, hero 001→002, PRYCTS, featured, SRVCS, stats */
+.home { --bg: #fff; --blue: #0033a0; --red2: #ea002a; }
+
+/* ---------- Intro (boards 1-2). Shown only when the head script adds .intro-on ---------- */
+.intro { display: none; position: fixed; inset: 0; z-index: 95; overflow: hidden; color: #fff; }
+/* failsafe: never cover the page if the scripts did not load */
+.intro-on .intro { display: block; animation: intro-failsafe 0s 15s forwards; }
+@keyframes intro-failsafe { to { visibility: hidden; } }
+.intro-red, .intro-blue, .intro-box { position: absolute; inset: 0; }
+.intro-red { display: grid; place-items: center; background: var(--red2); }
+.intro-blue { background: var(--blue); clip-path: inset(100% 0 0 0); }
+.intro-box { background: #151818; clip-path: inset(50% 50% 50% 50%); }
+.intro-iso { width: max(28vw, 180px); fill: #fff; overflow: visible; }
+.intro-iso polygon { opacity: 0; }
+.intro-word { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: max(2.9vw, 26px); white-space: nowrap; opacity: 0; }
+.intro-word span { color: #cccdcd; }
+.intro-mark { position: absolute; top: 50%; transform: translateY(-50%); font: 300 clamp(20px, 2vw, 38px)/1 var(--font); opacity: 0; }
+.intro-mark:first-of-type { left: 4.2vw; }
+.intro-mark:last-of-type { right: 4.2vw; }
+
+/* ---------- Hero (boards 4 → 3) ---------- */
+.hero { position: relative; height: 100svh; overflow: hidden; background: #06080b; }
+.hero-layer { position: absolute; inset: 0; overflow: hidden; }
+.hero-light { background: #eeeff3; }
+/* the strokes image has a white ground: multiply keeps the board colour and darkens the black copy below them */
+.hero-strokes { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.hero-dark { background: #06080b; clip-path: inset(0% 0% 0% 0%); }
+.hero-media { position: absolute; inset: 0; }
+.hero-astro { width: 100%; height: 100%; object-fit: cover; }
+.hero-copy { position: absolute; inset: 0; color: #fff; pointer-events: none; }
+.hero-light .hero-copy { color: var(--fg); }
+.hero-num { position: absolute; right: var(--gr); top: 11.4vw; font: 300 clamp(18px, 2.35vw, 46px)/1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hero-title { position: absolute; left: var(--gx); top: 36%; margin: 0 0 0 -.05em; font: 500 18.6vw/.8 var(--font); letter-spacing: -.065em; white-space: nowrap; }
+.hh-mns { position: relative; top: .8em; display: inline-block; font-weight: 300; letter-spacing: -.06em; }
+.hero-tag { position: absolute; left: var(--gx); bottom: 10vh; font: 400 clamp(17px, 2.2vw, 42px)/1.02 var(--font); letter-spacing: -.03em; }
+.hero-tag em { font-style: italic; }
+
+/* ---------- PRYCTS /003 (board 5) ---------- */
+.home-prj { padding-top: 26vh; }
+.big-sec { position: absolute; right: var(--gr); top: 11.4vw; }
+
+/* ---------- Featured: full-screen cards that stack ---------- */
+.feat-card { position: relative; height: 100svh; overflow: hidden; background: #0b0b0b; color: #fff; }
+.feat-card:first-child { background: var(--bg); } /* the first one opens from the white page */
+.feat-link { display: block; height: 100%; }
+.feat-inner { position: absolute; inset: 0; overflow: hidden; }
+.feat-media { position: absolute; inset: 0; overflow: hidden; }
+.feat-img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+.feat-link:hover .feat-img { transform: scale(1.04); }
+.feat-shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.feat-info {
+  position: absolute; inset: 0; display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto auto; align-items: end; column-gap: var(--pad);
+  padding: 14vh var(--gr) 6vh var(--gx); background: linear-gradient(rgba(0, 0, 0, .18), transparent 30%, transparent 55%, rgba(0, 0, 0, .5));
+}
+.feat-top { grid-column: 1 / -1; align-self: start; display: flex; justify-content: space-between; }
+.feat-num { font: 300 clamp(18px, 2.35vw, 46px)/1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.feat-title { grid-column: 1; margin: 0; max-width: 11em; font: 500 clamp(44px, 7.4vw, 150px)/.88 var(--font); letter-spacing: -.05em; }
+.feat-cat { grid-column: 1; margin-top: 2.2vh; font-size: var(--nav); text-transform: uppercase; letter-spacing: .02em; }
+.feat-cta { grid-column: 2; grid-row: 3; font-size: var(--nav); text-transform: uppercase; letter-spacing: .02em; padding-bottom: 4px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .6s var(--ease); }
+.feat-link:hover .feat-cta, .feat-link:focus-visible .feat-cta { background-size: 100% 1px; }
+
+/* ---------- All projects (14) + marquee of covers ---------- */
+.all { padding: 24vh 0 20vh; }
+.all-link { display: block; }
+.all-head { display: flex; align-items: flex-end; gap: 2vw; padding: 0 var(--gr) 7vh var(--gx); }
+.all-head .tag { padding-bottom: .9vw; white-space: nowrap; }
+.all-text {
+  font: 500 clamp(40px, 7.4vw, 150px)/.9 var(--font); letter-spacing: -.05em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 .05em no-repeat; transition: background-size .9s var(--ease);
+}
+.all-link:hover .all-text, .all-link:focus-visible .all-text { background-size: 100% .05em; }
+.all-count { align-self: flex-start; margin-left: -1.2vw; font: 300 clamp(14px, 2.2vw, 44px)/1 var(--font); }
+.all-arrow { margin-left: auto; font: 300 clamp(40px, 7.4vw, 150px)/.9 var(--font); transition: transform .7s var(--ease); }
+.all-link:hover .all-arrow { transform: translateX(1.4vw); }
+.marquee { display: block; overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee 80s linear infinite; }
+.marquee-track img { height: clamp(150px, 20vw, 360px); width: auto; margin-right: 1.2vw; filter: grayscale(1); transition: filter .6s; }
+.all-link:hover .marquee-track img { filter: none; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- SRVCS /004 (board 6) ---------- */
+.srv { position: relative; background: var(--blue); color: #000; }
+.srv-inner { position: relative; height: 100svh; overflow: hidden; }
+.srv-tag { position: absolute; left: var(--gx); top: 15vh; }
+.srv-title { position: absolute; left: var(--gx); top: 17.5vh; margin: 0 0 0 -.06em; font: 500 19vw/.78 var(--font); letter-spacing: -.07em; }
+.srv-mark { position: absolute; right: var(--gr); top: 15vh; display: grid; gap: 2.2vh; justify-items: start; }
+.srv-mark .wordmark { color: #fff; }
+.srv-mark .sec-num { opacity: .55; margin-left: 1.6vw; }
+.srv-list { position: absolute; left: var(--gx); top: 50vh; display: grid; gap: 4.4vh; }
+.srv-list li { display: grid; grid-template-columns: 21vw 16vw; align-items: start; transition: color .6s var(--ease); }
+.srv-idx { grid-column: 1; font-size: clamp(11px, .9vw, 17px); line-height: 1.2; }
+.srv-name { grid-column: 1; font: 400 clamp(16px, 1.75vw, 34px)/1 var(--font); letter-spacing: -.02em; transition: font-weight .3s; }
+.srv-desc { grid-column: 2; grid-row: 2; max-width: 13em; font-size: clamp(9px, .74vw, 14px); line-height: 1.15; text-transform: uppercase; }
+.srv-list li.is-on { color: #fff; }
+.srv-list li.is-on .srv-name { font-weight: 500; }
+.srv-graph { position: absolute; left: 61.4vw; top: 47vh; width: 31.7vw; height: auto; overflow: visible; }
+.srv-graph > rect, .srv-graph > path { fill: none; stroke: #000; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+/* diagonals draw with dashes on pathLength 1, which non-scaling-stroke would break */
+.srv-graph .up, .srv-graph .dn { fill: none; stroke: #000; stroke-width: .8; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.srv-graph .sq { fill: #000; opacity: 0; }
+/* no-JS: the PDF's first state, / ■ \ */
+.srv-cell:nth-of-type(1) .up, .srv-cell:nth-of-type(3) .dn { stroke-dashoffset: 0; }
+.srv-cell:nth-of-type(2) .sq { opacity: 1; }
+.srv-num { position: absolute; right: var(--gr); bottom: 6vh; font: 300 18.5vw/.75 var(--font); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+
+/* ---------- Stats (board 7) ---------- */
+.stats { position: relative; min-height: 100svh; padding: 12vh var(--gr) 9vh var(--gx); overflow: hidden; }
+.st-quote { margin: 4vh 0 0 -.04em; font: 400 6.6vw/1 var(--font); letter-spacing: -.05em; }
+.st-ii { display: inline-block; overflow: hidden; vertical-align: bottom; white-space: nowrap; }
+.st-nums { display: grid; grid-template-columns: 14vw 14.6vw 19vw auto; width: 68vw; margin-top: 10vh; }
+.st-nums li { display: grid; gap: 1.8vh; align-content: start; }
+.st-n { font: 300 8.8vw/.8 var(--font); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.st-l { font-size: clamp(10px, .8vw, 15px); line-height: 1.1; text-transform: uppercase; }
+.st-mark, .st-tag { position: absolute; bottom: 9vh; }
+.st-mark { left: var(--gx); }
+.st-tag { left: 58vw; }
+.st-vert { position: absolute; right: 8.6vw; top: 6vh; margin: 0; }
+.st-vert span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); font: 500 19.6vw/.78 var(--font); letter-spacing: -.06em; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .intro-mark:first-of-type { left: 6px; }
+  .intro-mark:last-of-type { right: 6px; }
+  .hero-num { top: 112px; font-size: 22px; }
+  .hero-title { top: 40%; font-size: 19.2vw; }
+  .hero-tag { bottom: 7vh; font-size: 19px; }
+  .hero-strokes { left: -45vw; top: 50%; width: 190vw; max-width: none; height: auto; margin-top: -53vw; }
+  .home-prj { padding-top: 16vh; }
+  .big-sec { top: 112px; }
+  .feat-info { padding-top: 130px; grid-template-columns: 1fr; }
+  .feat-cta { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 3vh; }
+  .all { padding: 14vh 0 12vh; }
+  .all-head { flex-wrap: wrap; row-gap: 2vh; }
+  .all-head .tag { width: 100%; padding: 0; }
+  .all-arrow { display: none; }
+  .srv-inner { height: auto; padding: 130px var(--gr) 10vh var(--gx); display: grid; gap: 5vh; }
+  .srv-inner > * { position: static !important; }
+  .srv-title { font-size: 25vw; margin-top: -2vh; }
+  .srv-mark { grid-row: 1; display: flex; justify-content: space-between; align-items: baseline; width: 100%; }
+  .srv-list { gap: 4vh; }
+  .srv-list li { grid-template-columns: 1fr 1fr; column-gap: var(--pad); }
+  .srv-name { font-size: 20px; }
+  .srv-desc { font-size: 11px; }
+  .srv-graph { width: 100%; }
+  .srv-num { justify-self: end; font-size: 30vw; }
+  .stats { padding-top: 110px; display: grid; gap: 4vh; }
+  .stats > * { position: static !important; }
+  .st-quote { font-size: 13vw; }
+  .st-nums { width: auto; grid-template-columns: 1fr 1fr; row-gap: 5vh; margin-top: 2vh; }
+  .st-n { font-size: 19vw; }
+  .st-l { font-size: 11px; }
+  .st-tag { justify-self: end; margin-top: -4vh; }
+  .st-vert span { writing-mode: horizontal-tb; transform: none; font-size: 29vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}

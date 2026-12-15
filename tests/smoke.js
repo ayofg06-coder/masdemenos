@@ -17,11 +17,29 @@ const server = http.createServer((req, res) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  // Home: the intro plays on the first visit, then the hero, featured cards, services and stats
   await page.goto(url, { waitUntil: 'load' });
-  await page.waitForTimeout(3000);
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('intro-on')), 'intro not armed');
+  await page.waitForTimeout(7500);
+  assert.strictEqual(await page.locator('.intro').evaluate(el => getComputedStyle(el).visibility), 'hidden', 'intro still covering');
+  assert.strictEqual(await page.locator('.feat-card').count(), 3);
+  assert.strictEqual(await page.locator('.all-count').textContent(), '(14)');
+  assert.strictEqual(await page.locator('.marquee-track img').count(), 28);
+  for (const a of await page.locator('.nav-links a').all())
+    assert.ok(+(await a.evaluate(el => getComputedStyle(el).opacity)) > 0.9, 'home nav link hidden');
+  // services are pinned: scrolling through them moves the active one and keeps the header white
+  const srv = await page.locator('#servicios').evaluate(el => el.getBoundingClientRect().top + scrollY);
+  await page.evaluate(y => window.site.lenis.scrollTo(y + innerHeight * 1.2, { immediate: true }), srv); await page.waitForTimeout(800);
+  assert.ok(await page.locator('.srv-list li.is-on').evaluate(li => [...li.parentNode.children].indexOf(li)) > 0, 'services do not advance');
+  assert.ok(await page.evaluate(() => document.body.classList.contains('on-dark')), 'header not white over services');
+  await page.reload({ waitUntil: 'load' });
+  assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('intro-on'))), 'intro replays in the same session');
 
+  // Projects page
+  await page.goto(url + 'proyectos.html', { waitUntil: 'load' });
+  await page.waitForTimeout(3000);
   assert.strictEqual(await page.locator('.card').count(), 14);
-  assert.ok(await page.evaluate(() => document.fonts.check('500 20px Plain') && document.fonts.check('100 20px Plain')), 'Plain not loaded');
+  assert.ok(await page.evaluate(() => document.fonts.check('500 20px Plain') && document.fonts.check('300 20px Plain')), 'Plain not loaded');
   assert.strictEqual(await page.locator('.counter').textContent(), '001/014');
   for (const a of await page.locator('.nav-links a').all())
     assert.ok(+(await a.evaluate(el => getComputedStyle(el).opacity)) > 0.9, 'nav link hidden');
@@ -42,7 +60,7 @@ const server = http.createServer((req, res) => {
   // About page: project index built from the data, same footer with the name, rows link to cases
   await page.goto(url + 'sobre-mi.html', { waitUntil: 'load' }); await page.waitForTimeout(2500);
   assert.strictEqual(await page.locator('.ab-projects a').count(), 14);
-  assert.strictEqual(await page.locator('.ab-projects a').first().getAttribute('href'), 'index.html#agromet');
+  assert.strictEqual(await page.locator('.ab-projects a').first().getAttribute('href'), 'proyectos.html#agromet');
   assert.strictEqual((await page.locator('.footer-name').textContent()).replace(/\s+/g, ' ').trim(), 'Ayoze Felipe');
   assert.ok(+(await page.locator('.transition').evaluate(el => el.getBoundingClientRect().bottom)) <= 0, 'intro curtain still down');
 
