@@ -220,7 +220,7 @@ body:not(.in-footer) .footer-tint::after { animation-play-state: paused; }
 .footer-mid { display: grid; grid-template-columns: 1fr 2.2fr 1.6fr 1fr; align-items: start; gap: var(--pad); margin: auto 0 0; padding-bottom: 6vh; font-size: var(--nav); text-transform: uppercase; }
 .footer-iso { width: clamp(48px, 3.6vw, 72px); fill: currentColor; }
 .footer-col { display: grid; gap: .3em; }
-.footer-col a { transition: opacity .3s; }
+.footer-col a { justify-self: start; transition: opacity .3s; }
 .footer-col a:hover { opacity: .6; }
 .footer-cta { justify-self: end; }
 .footer-name { position: relative; margin: 0 0 0 -.04em; font: 200 16vw/.9 var(--font); letter-spacing: -.05em; white-space: nowrap; }
