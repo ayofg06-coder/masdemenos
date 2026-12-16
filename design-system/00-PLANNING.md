@@ -1,6 +1,6 @@
 # MASDEMENOS Design · Sistema de diseño — Planning
 
-Versión 0.2 · 16/12/2026 · Estado: borrador para validar
+Versión 0.3 · 16/12/2026 · Estado: Fase 1 en curso (Figma + guía web)
 
 **Material de partida** (carpeta de Drive `ID-MASDEMENOS-2026`):
 - `ID-MASDEMENOS-2026.pdf`: manual de marca, 75 láminas de 1920 × 1080.
@@ -28,14 +28,15 @@ Versión 0.2 · 16/12/2026 · Estado: borrador para validar
 ## 2. Fundamentos de marca (según el manual)
 
 ### Color
-| Nombre | HEX | Concepto | Atributos |
-|---|---|---|---|
-| **Black MDM** | `#222423` | — | Sofisticación, elegancia, armonía |
-| **Electric Blue** | `#00369C` | Océano | Seguridad, cercanía, empatía |
-| **Red Lava** | `#C8002D` | Lava | Vida, pasión, energía |
-| Blanco / gris claro | `#FFFFFF` / ≈ `#EEEFF3` | Fondo | Aire, claridad |
+| Nombre | HEX pantalla (sRGB) | HEX del manual (Adobe RGB) | Concepto | Atributos |
+|---|---|---|---|---|
+| **Black MDM** | `#1B1F1E` | `#222423` | — | Sofisticación, elegancia, armonía |
+| **Electric Blue** | `#0033A0` | `#00369C` | Océano (Pantone 286 C) | Seguridad, cercanía, empatía |
+| **Red Lava** | `#EA002A` | `#C8002D` | Lava | Vida, pasión, energía |
+| Blanco / Niebla | `#FFFFFF` / `#EEEFF3` | — | Fondo | Aire, claridad |
 
-- Cada color tiene una escala de 4 tintas en el manual. Hay que extraer sus valores exactos del `.ai`.
+- **Los HEX del manual están en Adobe RGB (1998)**, el perfil del `.ai`. Convertidos a sRGB dan exactamente los valores que se ven en el PDF (comprobado al píxel). En web y redes se usan los valores sRGB; los del manual dan colores apagados.
+- Cada color tiene 4 tintas (80, 60, 40, 20), medidas del PDF y recogidas en `tokens/tokens.json`.
 - El `.ai` usa tintas Pantone: 185 C, 286 C, Black C, Neutral Black C, Cool Gray 4 C y otras. Hay que asignar cada Pantone a su color, para impresión y merchandising.
 - **Narrativa cromática:** azul y rojo representan el océano y la lava, es decir, Canarias. Los dos juntos son la marca "en evolución".
 
@@ -72,9 +73,9 @@ Apparel Display es una versión **DEMO de Fontspring**, sin licencia comercial: 
 
 | Elemento | Manual | Web actual | Decisión propuesta |
 |---|---|---|---|
-| Negro | `#222423` | `#0b0b0b` | Seguir el manual |
-| Rojo | `#C8002D` | `#ea002a`, `#e02029`, `#ff1428` | Seguir el manual; el resto, solo como luz o brillo en imagen |
-| Azul | `#00369C` | `#0033a0` | Seguir el manual |
+| Negro | `#1B1F1E` (sRGB) | `#0b0b0b` | Pasar a `#1B1F1E` |
+| Rojo | `#EA002A` (sRGB) | `#ea002a` y además `#e02029`, `#ff1428` | Dejar solo `#EA002A` |
+| Azul | `#0033A0` (sRGB) | `#0033a0` | Ya es correcto |
 | Texto corrido | Montserrat | Plain | Montserrat para párrafos y CTA |
 | Apellido | Serif cursiva | Newsreader (OFL) | Confirmar si Newsreader es la definitiva |
 | Pie de lámina | "MASDEMENOS \| 2025" | — | Pasar a 2026 |
@@ -130,12 +131,12 @@ Las zonas seguras exactas se comprobarán con las especificaciones vigentes de c
 
 | Fase | Contenido | Entregable |
 |---|---|---|
-| **0 · Auditoría** ✔ casi cerrada | Material revisado; diferencias con la web (sección 3) | Decisiones de la sección 8 |
-| **1 · Fundamentos** | Tintas exactas, Pantone/CMYK, contraste WCAG AA, escala tipográfica Plain + Montserrat, retícula modular, área de seguridad y tamaños mínimos del logo, usos incorrectos, guía de foto, curvas y duraciones de motion | `01-fundamentos/` |
-| **2 · Tokens** | `tokens.json` → CSS (y Figma) | `tokens/` |
-| **3 · Elementos y patrones** | Isotipo y firma, claims, ±, numeración, módulos, trazo-gradiente, portada, cita, dato, lista, antes/después, CTA, subtítulos | Biblioteca de componentes |
+| **0 · Auditoría** ✔ | Material revisado; diferencias con la web (sección 3) | Decisiones de la sección 8 |
+| **1 · Fundamentos** ◐ color, tipografía, superficies, logo hechos | Tintas exactas, Pantone/CMYK, contraste WCAG AA, escala tipográfica Plain + Montserrat, retícula modular, área de seguridad y tamaños mínimos del logo, usos incorrectos, guía de foto, curvas y duraciones de motion | `01-fundamentos/` |
+| **2 · Tokens** ✔ | `tokens.json` → CSS (y Figma) | `tokens/` |
+| **3 · Elementos y patrones** ◐ elementos hechos, faltan patrones | Isotipo y firma, claims, ±, numeración, módulos, trazo-gradiente, portada, cita, dato, lista, antes/después, CTA, subtítulos | Biblioteca de componentes |
 | **4 · Plantillas** | Instagram, LinkedIn, TikTok, newsletter | `plantillas/` |
-| **5 · Guía viva** | La web como "manual de marca vivo", como pide la lámina 10 | `guia/` |
+| **5 · Guía viva** ◐ base hecha | La web como "manual de marca vivo", como pide la lámina 10 | `guia/` |
 | **6 · Gobernanza** | Versiones del sistema y revisión trimestral (Brand Guardian™ aplicado a la propia marca) | Registro de cambios |
 
 ## 7. Estructura de carpetas
@@ -143,18 +144,29 @@ Las zonas seguras exactas se comprobarán con las especificaciones vigentes de c
 ```
 design-system/
   00-PLANNING.md
-  01-fundamentos/      logo, color, tipografía, retícula, fotografía, motion, voz
-  tokens/tokens.json
-  assets/              logos exportados del .ai, fuentes del sistema, fotos de referencia
-  plantillas/          instagram/, tiktok/, linkedin/, newsletter/
-  guia/                documentación navegable
+  tokens/tokens.json   fuente única de verdad
+  tokens/build.py      genera tokens/tokens.css
+  assets/logo/         isotipo y logotipo en SVG
+  assets/fonts/        Plain (Light, Regular, Medium, Bold) en WOFF2
+  guia/index.html      guía web (manual vivo)
+  plantillas/          (Fase 4)
 ```
 
-## 8. Decisiones abiertas
+## 8. Estado y decisiones
 
-1. **Herramienta de producción:** Figma (librería editable), Canva (producción rápida), HTML (guía web y plantillas exportables desde código) o una combinación.
-2. **Colores del manual en la web:** ¿se cambian ya, o al terminar la Fase 1?
-3. **Serif del apellido:** ¿Newsreader es la definitiva, o hay otra en el `.ai`?
-4. **Licencia de Plain:** ¿cubre web, redes y vídeo? Montserrat no da problema, porque es OFL.
-5. **Primer canal** para las plantillas: Instagram, LinkedIn o TikTok.
-6. **Logos vectoriales:** exportar los SVG desde el `.ai`. Puedo intentarlo desde aquí, o puedes subirlos tú.
+**Decidido:** Figma para la librería y las plantillas, más una guía web como manual vivo.
+
+**Figma** · archivo "MASDEMENOS · Design System" (https://www.figma.com/design/E9c4tuSHWnAoLnUtelGhBu)
+- **Variables:** Primitivos (17 colores), Superficie (20: fondo, texto, secundario y acento para negro, azul, rojo, blanco y niebla), Layout (9) y Tipografía (`font/display`, `font/text`).
+- **Estilos de texto:** 13, de Display/XL a CTA.
+- **Componentes:** Logo (isotipo u horizontal × 4 colores), Firma MSDMNS_, Signo ±, Claim, Numeración, Etiqueta ± y Módulo de retícula.
+- **Láminas:** Portada, Color, Superficies, Tipografía y Logo.
+- **Límites del plan Starter:** 3 páginas y 1 modo por colección. Por eso las superficies son grupos de variables y no modos. Con Professional se pueden pasar a modos.
+- **Plain no existe en el Figma de la nube.** Los títulos usan la variable `font/display`, que ahora vale "Inter". En tu Figma de escritorio, con Plain instalada, cambia ese valor a "Plain" y se actualizan todos los estilos.
+
+**Pendiente de tu respuesta**
+1. **Colores de la web:** ¿aplico ya el negro `#1B1F1E` y quito los rojos sobrantes?
+2. **Serif del apellido:** ¿Newsreader es la definitiva, o hay otra en el `.ai`?
+3. **Licencia de Plain:** ¿cubre web, redes y vídeo? Montserrat no da problema, porque es OFL.
+4. **Primer canal** para las plantillas: Instagram, LinkedIn o TikTok.
+5. **Logos que faltan en vectorial:** la versión vertical, la outline y la M redondeada solo están en el `.ai`. Hay que exportarlas a SVG.

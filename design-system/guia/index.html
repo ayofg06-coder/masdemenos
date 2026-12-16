@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MASDEMENOS · Sistema de diseño</title>
+  <link rel="icon" href="../assets/logo/iso-white.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../tokens/tokens.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,800;1,300&display=swap">
+  <style>
+    @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Light.woff2) format('woff2'); font-weight: 300; font-display: swap; }
+    @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Plain'; src: url(../assets/fonts/Plain-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+    * { box-sizing: border-box; margin: 0; }
+    body { font: 400 16px/1.5 var(--font-text); color: var(--color-black-100); background: var(--color-white); -webkit-font-smoothing: antialiased; }
+    :focus-visible { outline: 2px solid var(--color-blue-100); outline-offset: 3px; }
+    section { padding: 96px 5vw 96px 9.4vw; border-top: 1px solid var(--color-black-20); }
+    .head { display: flex; gap: 24px; align-items: baseline; margin-bottom: 48px; font: 400 40px/1.05 var(--font-display); letter-spacing: -.01em; }
+    .head span { font-weight: 300; color: var(--color-black-60); }
+    .note { max-width: 62ch; color: var(--color-black-60); font-size: 14px; margin-top: 24px; }
+    .label { font: 600 12px/1.2 var(--font-text); letter-spacing: .08em; text-transform: uppercase; }
+    .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .five { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .mark { display: inline-block; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+    .iso { --src: url(../assets/logo/iso-white.svg); aspect-ratio: 115 / 46; }
+    .logo { --src: url(../assets/logo/logo-white.svg); aspect-ratio: 149 / 30.5; }
+    .firma b { font-weight: 700; } .firma { font: 400 clamp(40px, 6vw, 88px)/.9 var(--font-display); letter-spacing: -.03em; }
+    .claim { font: italic 300 18px/1.2 var(--font-text); }
+
+    /* Portada */
+    .cover { min-height: 100vh; display: grid; align-content: center; position: relative; background: var(--surface-negro-bg); color: var(--surface-negro-text); border: 0; }
+    .cover .firma { font-size: clamp(64px, 16vw, 320px); }
+    .cover .claim { color: var(--surface-negro-muted); margin: 24px 0 0 .3em; }
+    .cover .label { position: absolute; top: 72px; left: 9.4vw; color: var(--surface-negro-muted); }
+    .cover .side { position: absolute; top: 50%; font: 300 32px/1 var(--font-display); }
+    .cover .iso { position: absolute; right: 5vw; bottom: 54px; width: 96px; }
+
+    /* Color */
+    .brand { display: grid; grid-template-rows: 280px 88px; }
+    .brand .base { padding: 24px; color: var(--color-white); }
+    .brand .base p:first-child { font: 400 28px/1.1 var(--font-display); }
+    .brand .tints { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .tints div { display: grid; place-items: end start; padding: 8px; font-size: 11px; }
+
+    /* Superficies */
+    .surf { padding: 32px; min-height: 360px; display: grid; gap: 16px; align-content: start; background: var(--bg); color: var(--text); border: 1px solid var(--color-black-20); }
+    .surf .label, .surf .claim { color: var(--muted); }
+    .surf .firma { font-size: 48px; }
+    .surf i { display: block; width: 54px; height: 54px; background: var(--accent); }
+
+    /* Tipografía */
+    .type-row { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--color-black-20); overflow: hidden; }
+    .type-row small { color: var(--color-black-60); font-size: 12px; }
+    .type-row p { white-space: nowrap; }
+
+    /* Logo y elementos */
+    .tile { aspect-ratio: 1; display: grid; place-items: center; }
+    .tile .iso { width: 45%; }
+    .tag { display: inline-flex; gap: 40px; align-items: center; padding: 28px 40px; background: var(--color-black-100); color: var(--color-white); }
+    .tag span { font: 300 32px/1 var(--font-display); }
+    .mods { display: flex; gap: 0; }
+    .mod { width: 108px; height: 108px; border: 1.5px solid var(--color-black-100); margin-left: -1.5px; }
+    .mod.full { background: var(--color-black-100); }
+    .mod.diag { background: linear-gradient(45deg, transparent calc(50% - 1px), var(--color-black-100) 50%, transparent calc(50% + 1px)); }
+    .mod.cross { background: linear-gradient(45deg, transparent calc(50% - 1px), var(--color-black-100) 50%, transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), var(--color-black-100) 50%, transparent calc(50% + 1px)); }
+    footer { padding: 54px 5vw 54px 9.4vw; display: flex; justify-content: space-between; color: var(--color-black-60); }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <p class="label">Sistema de diseño · v0.1</p>
+    <span class="side" style="left:4vw" aria-hidden="true">+</span><span class="side" style="right:4vw" aria-hidden="true">−</span>
+    <h1 class="firma"><b>MSD</b>MNS_</h1>
+    <p class="claim">(dar forma a lo que importa)</p>
+    <span class="mark iso" role="img" aria-label="Isotipo masdemenos"></span>
+  </section>
+
+  <section id="color">
+    <h2 class="head"><span>01</span>Color</h2>
+    <div class="grid" id="brands"></div>
+    <div class="grid" style="margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+      <div><div style="height:88px;background:var(--color-white);border:1px solid var(--color-black-20)"></div><p>Blanco · #FFFFFF</p></div>
+      <div><div style="height:88px;background:var(--color-mist)"></div><p>Niebla · #EEEFF3</p></div>
+    </div>
+    <p class="note">Valores para pantalla (sRGB). Los HEX del manual (#222423, #00369C, #C8002D) están en Adobe RGB (1998): usarlos tal cual en web o redes da colores apagados. Para imprenta se usan los Pantone del archivo .ai.</p>
+  </section>
+
+  <section id="superficies">
+    <h2 class="head"><span>02</span>Superficies</h2>
+    <div class="grid five" id="surfaces"></div>
+    <p class="note">Un fondo y un solo acento por pieza. Rojo y azul nunca a partes iguales en la misma superficie.</p>
+  </section>
+
+  <section id="tipografia">
+    <h2 class="head"><span>03</span>Tipografía</h2>
+    <p class="note" style="margin:0 0 32px">Plain para títulos y capitulares; Montserrat para párrafo y llamadas a la acción. Tamaños del maestro de redes de 1080 px, aquí al 50 %.</p>
+    <div id="types"></div>
+  </section>
+
+  <section id="logo">
+    <h2 class="head"><span>04</span>Logo</h2>
+    <div class="grid five" id="logos"></div>
+    <div style="margin-top:48px;display:flex;gap:64px;flex-wrap:wrap;align-items:center">
+      <span class="mark logo" style="width:390px;outline:1px dashed var(--color-red-100);outline-offset:29px;margin:29px" role="img" aria-label="Logotipo masdemenos design"></span>
+      <p class="note" style="margin:0">Área de seguridad: 1 módulo (el cuadrado del isotipo) libre por los cuatro lados. Tamaño mínimo en pantalla (propuesta): isotipo 24 px, logotipo horizontal 120 px.</p>
+    </div>
+  </section>
+
+  <section id="elementos">
+    <h2 class="head"><span>05</span>Elementos gráficos</h2>
+    <div style="display:grid;gap:48px">
+      <div><p class="label">Firma</p><p class="firma"><b>MSD</b>MNS_</p><p class="claim">(dar forma a lo que importa)</p></div>
+      <div><p class="label">Numeración</p><p style="font:300 40px/1 var(--font-display);letter-spacing:-.02em">001/27 &nbsp; /003</p></div>
+      <div><p class="label" style="margin-bottom:12px">Etiqueta ±</p><span class="tag"><span>+</span><b class="label">MSDMNS_</b><span>−</span></span></div>
+      <div><p class="label" style="margin-bottom:12px">Módulos de retícula</p><div class="mods"><i class="mod"></i><i class="mod full"></i><i class="mod diag"></i><i class="mod cross"></i></div></div>
+    </div>
+  </section>
+
+  <footer class="label"><span>Desde Tenerife, abierto al mundo</span><span>MASDEMENOS | 2026</span></footer>
+
+  <script>
+    const brands = [['black', 'Black MDM', '#1B1F1E', 'Sofisticación · elegancia · armonía'], ['blue', 'Electric Blue', '#0033A0', 'Océano · Pantone 286 C'], ['red', 'Red Lava', '#EA002A', 'Lava · vida, pasión, energía']];
+    document.getElementById('brands').innerHTML = brands.map(([k, n, hex, d]) => `
+      <div class="brand"><div class="base" style="background:var(--color-${k}-100)"><p>${n}</p><p>${hex}</p><p style="font-size:13px;margin-top:8px">${d}</p></div>
+      <div class="tints">${[80, 60, 40, 20].map(t => `<div style="background:var(--color-${k}-${t});color:var(--color-${t > 50 ? 'white' : 'black-100'})">${t}</div>`).join('')}</div></div>`).join('');
+
+    const surfaces = ['negro', 'azul', 'rojo', 'blanco', 'niebla'];
+    document.getElementById('surfaces').innerHTML = surfaces.map(s => `
+      <div class="surf" style="${['bg', 'text', 'muted', 'accent'].map(r => `--${r}:var(--surface-${s}-${r})`).join(';')}">
+        <p class="label">${s}</p><p class="firma"><b>MSD</b><br>MNS_</p><p class="claim">(dar forma a lo que importa)</p><i></i></div>`).join('');
+
+    const samples = { 'display-xl': 'MSDMNS_', 'display-l': 'libera tus ideas.', 'display-m': 'PRYCTS /003', 'title-l': 'Dar forma a lo que importa', 'title-m': 'Diseñar es evolucionar', 'number': '001/27', 'body-l': 'No vendo un logo: vendo una evolución.', 'body-m': 'Construyo sistemas visuales sostenibles, no piezas sueltas.', 'body-s': 'Desde Tenerife, abierto al mundo.', 'claim': '(dar forma a lo que importa)', 'label': 'Identidad · branding · motion', 'cta': 'Hablemos' };
+    const v = (k, p) => `var(--typography-${k}-${p})`;
+    document.getElementById('types').innerHTML = Object.entries(samples).map(([k, s]) => `
+      <div class="type-row"><small>${k}<br>${getComputedStyle(document.documentElement).getPropertyValue(`--typography-${k}-fontSize`)}</small>
+      <p style="font-family:${v(k, 'fontFamily')};font-weight:${v(k, 'fontWeight')};font-size:calc(${v(k, 'fontSize')} / 2);line-height:${v(k, 'lineHeight')};letter-spacing:${v(k, 'letterSpacing')};${['label', 'cta'].includes(k) ? 'text-transform:uppercase;' : ''}${k === 'claim' ? 'font-style:italic;' : ''}">${s}</p></div>`).join('');
+
+    const logos = [['negro', 'Blanco'], ['azul', 'Blanco'], ['rojo', 'Blanco'], ['blanco', 'Negro'], ['niebla', 'Azul']];
+    document.getElementById('logos').innerHTML = logos.map(([s, c]) => `
+      <figure><div class="tile" style="background:var(--surface-${s}-bg);color:var(--color-${{ Blanco: 'white', Negro: 'black-100', Azul: 'blue-100' }[c]});${s === 'blanco' ? 'border:1px solid var(--color-black-20)' : ''}">
+      <span class="mark iso" role="img" aria-label="Isotipo ${c.toLowerCase()} sobre ${s}"></span></div><figcaption class="note" style="margin-top:8px">${s} → ${c.toLowerCase()}</figcaption></figure>`).join('');
+  </script>
+</body>
+</html>
