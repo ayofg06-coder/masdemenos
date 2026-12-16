@@ -72,14 +72,14 @@
       media.addEventListener('mouseleave', () => gsap.to(label, { opacity: 0, duration: 0.25 }));
       media.addEventListener('mousemove', e => { lx(e.clientX); ly(e.clientY); });
     });
-    // Illustrations: the drawing follows the cursor
+    // Illustrations: the drawing follows the cursor (overwrite: a quick pass must not let the show tween outlast the hide)
     const pv = $('.art-preview'), pvImg = $('img', pv);
     gsap.set(pv, { xPercent: -50, yPercent: -50 });
     const x = gsap.quickTo(pv, 'x', { duration: 0.6, ease: 'expo.out' }), y = gsap.quickTo(pv, 'y', { duration: 0.6, ease: 'expo.out' });
     addEventListener('pointermove', e => { x(e.clientX); y(e.clientY); });
     $$('.art-list a').forEach(a => {
-      a.addEventListener('mouseenter', () => { pvImg.src = `assets/thumb/tienda-art-${a.dataset.art}.webp`; gsap.to(pv, { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.5, ease: 'expo.out' }); });
-      a.addEventListener('mouseleave', () => gsap.to(pv, { autoAlpha: 0, scale: 0.8, rotate: -6, duration: 0.4, ease: 'expo.out' }));
+      a.addEventListener('mouseenter', () => { pvImg.src = `assets/thumb/tienda-art-${a.dataset.art}.webp`; gsap.to(pv, { autoAlpha: 1, scale: 1, rotate: 0, duration: 0.5, ease: 'expo.out', overwrite: true }); });
+      a.addEventListener('mouseleave', () => gsap.to(pv, { autoAlpha: 0, scale: 0.8, rotate: -6, duration: 0.4, ease: 'expo.out', overwrite: true }));
     });
   }
 

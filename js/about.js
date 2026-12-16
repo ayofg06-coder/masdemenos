@@ -13,8 +13,8 @@
     const x = gsap.quickTo(pv, 'x', { duration: 0.6, ease: 'expo.out' }), y = gsap.quickTo(pv, 'y', { duration: 0.6, ease: 'expo.out' });
     addEventListener('pointermove', e => { x(e.clientX); y(e.clientY); });
     $$('.ab-projects a').forEach(a => {
-      a.addEventListener('mouseenter', () => { pvImg.src = `assets/thumb/${a.dataset.img}.webp`; gsap.to(pv, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' }); });
-      a.addEventListener('mouseleave', () => gsap.to(pv, { autoAlpha: 0, scale: 0.8, duration: 0.4, ease: 'expo.out' }));
+      a.addEventListener('mouseenter', () => { pvImg.src = `assets/thumb/${a.dataset.img}.webp`; gsap.to(pv, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out', overwrite: true }); });
+      a.addEventListener('mouseleave', () => gsap.to(pv, { autoAlpha: 0, scale: 0.8, duration: 0.4, ease: 'expo.out', overwrite: true }));
     });
   }
 
