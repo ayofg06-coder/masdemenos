@@ -1,11 +1,11 @@
-// Layout self-check for anaga-trail.html: node anaga-trail.check.cjs
+// Layout self-check for senderos-tenerife.html: node senderos-tenerife.check.cjs
 const { chromium } = require('playwright');
 const assert = require('assert');
-const url = 'file://' + require('path').join(__dirname, 'anaga-trail.html');
+const url = 'file://' + require('path').join(__dirname, 'senderos-tenerife.html');
 
 const spec = { // [x, y, w, h] in 1440×900 frame units
   '.logo': [15, 14, 41, 38], '.user': [62, 14, null, 38], '.chips': [15, 198, null, 32],
-  '#search': [15, 462, 359, 137], '#poi': [15, 612, 358, 215], '#photo': [383, 612, 336, 215],
+  '#ficha': [15, 244, 359, 206], '#search': [15, 462, 359, 137], '#poi': [15, 612, 358, 215], '#photo': [383, 612, 336, 215],
   '#alt': [728, 612, 387, 215], '#weather': [1126, 12, 303, 380], '#trail': [1126, 402, 303, 425],
 };
 
@@ -18,13 +18,22 @@ const spec = { // [x, y, w, h] in 1440×900 frame units
       const r = await p.locator(sel).boundingBox();
       [r.x, r.y, r.width, r.height].forEach((v, i) => want[i] != null && assert(Math.abs(v / s - want[i]) < 1, `${sel}[${i}] ${v / s} != ${want[i]} @${s}x`));
     }
-    const t = await p.locator('.title').boundingBox();
-    assert(t.x + t.width < 1120 * s, `title runs into weather card: ${(t.x + t.width) / s}`);
+    for (const [i, name, dist, facts] of [[1, 'Chamorga – Roque Bermejo', '9,8 km', 15], [2, 'Siete Cañadas', '16,6 km', 16]]) {
+      await p.click(`.rt:nth-child(${i})`);
+      assert.equal(await p.textContent('#name'), name);
+      assert.equal(await p.textContent('#s0'), dist);
+      assert.equal(await p.locator('#facts dt').count(), facts);
+      assert.equal(await p.getAttribute(`.rt:nth-child(${i})`, 'aria-pressed'), 'true');
+      const t = await p.locator('.title').boundingBox();
+      assert(t.x + t.width < 1120 * s, `${name}: title runs into weather card: ${(t.x + t.width) / s}`);
+      for (const sel of ['.stat .big', '.legend', '.tabs']) // nothing spills out of its box
+        for (const e of await p.locator(sel).all()) assert(await e.evaluate(n => n.scrollWidth <= n.clientWidth + 1), `${name}: ${sel} overflows`);
+    }
     await p.close();
   }
   const m = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await m.goto(url);
-  const order = ['#search', '#poi', '#photo', '#alt', '#weather', '#trail'];
+  const order = ['#search', '#ficha', '#poi', '#photo', '#alt', '#weather', '#trail'];
   let y = 844 * .62 - 1;
   for (const sel of order) {
     const r = await m.locator(sel).boundingBox();

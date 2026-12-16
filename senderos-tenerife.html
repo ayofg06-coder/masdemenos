@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía de senderos de Tenerife</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --u:max(100vw/1440,100vh/900);
+  /* palette sampled from the Tenerife logo: navy → blue → sky → turquoise */
+  --glass:rgba(242,252,252,.94);--panel:#E1F2F5;--ink:#0B1270;
+  --navy:#000888;--royal:#1020A8;--blue:#0070C8;--sky:#0098D8;--turq:#18C8D0;--turq-l:#A9E7EA;--mist:#8DA2C4;
+  --sans:"Inter Tight",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{overflow:hidden;background:var(--ink);color:var(--ink);font:400 14px/1.3 var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;border:0;background:none;padding:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.mono{font-family:var(--mono);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f{fill:currentColor;stroke:none}
+
+/* 1440×900 frame that covers the viewport; tan(atan2(len,1px)) turns --u into a unitless scale */
+.frame{position:absolute;left:50%;top:50%;width:1440px;height:900px;translate:-50% -50%;scale:tan(atan2(var(--u),1px))}
+.frame>*,.head>*{position:absolute}
+.head{display:contents}
+
+.scene{inset:0;overflow:hidden}
+.scene img{display:block;width:100%;height:100%;object-fit:cover}
+
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card{border-radius:16px;padding:14px}
+.panel{background:var(--panel);border-radius:12px}
+.lbl{display:block;font-size:11.5px;line-height:15px}
+.lbl::before{content:"::";letter-spacing:-.2em;margin-right:.4em}
+
+/* header */
+.logo{left:15px;top:14px;width:41px;height:38px;border-radius:12px;display:grid;place-items:center}
+.logo .i{width:20px;height:20px;stroke-width:2.2}
+.bar{left:62px;top:14px;display:flex;gap:8px}
+.user{height:38px;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 13px 0 12px}
+.user b{font-weight:400;font-size:18px}
+.ring{width:11px;height:11px;border-radius:50%;border:2px solid var(--turq)}
+.routes{height:38px;border-radius:12px;display:flex;gap:4px;padding:4px}
+.rt{padding:0 12px;border-radius:8px;font-size:11px}
+.rt[aria-pressed=true]{background:var(--turq-l)}
+.crumb{left:15px;top:73px;display:flex;gap:16px;color:#fff;font:500 12.6px/1 var(--mono);text-shadow:0 1px 3px rgba(0,0,0,.5),0 0 12px rgba(0,0,0,.25)}
+.crumb a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:4px}
+.crumb .i{width:13px;height:13px;stroke-width:2.2}
+.title{left:20px;top:86px;color:#fff;font:300 96px/1 var(--sans);letter-spacing:-.045em;white-space:nowrap;text-shadow:0 1px 14px rgba(0,0,0,.22)}
+.chips{left:15px;top:198px;display:flex;gap:8px}
+.chip{height:32px;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;border-radius:9px;background:rgba(226,246,249,.92);font-size:14px}
+.chip>.i{color:var(--sky);width:18px;height:18px}
+.disc{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sky);color:#fff}
+.disc .i{width:12px;height:12px}
+
+/* technical data */
+#ficha{left:15px;top:244px;width:359px;height:206px;display:flex;flex-direction:column;gap:8px}
+.scroll{flex:1;min-height:0;overflow:auto;padding:0 6px 20px 0;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);scrollbar-width:thin;scrollbar-color:var(--turq) transparent}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;line-height:1.35}
+.facts dt{font:500 10px/17px var(--mono);text-transform:uppercase;letter-spacing:.06em;opacity:.6}
+.facts dd{margin:0}
+.desc{font-size:12.5px;line-height:1.45;margin-top:10px}
+.src{display:block;margin-top:8px;font-size:10px;color:var(--blue);text-transform:none}
+
+/* search */
+#search{left:15px;top:462px;width:359px;height:137px;display:flex;flex-direction:column}
+.hey{font-size:25px;line-height:1.1;letter-spacing:-.02em}
+.loc{font-size:14.5px;margin-top:4px;opacity:.72}
+.field{margin-top:auto;height:37px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:9px}
+.field input{flex:1;min-width:0;font-size:12px;outline:none}
+.field input::placeholder{color:var(--ink);opacity:.7}
+
+/* points of interest */
+#poi{left:15px;top:612px;width:358px;height:215px;overflow:hidden}
+#poi .lbl{position:relative}
+.map{position:absolute;inset:0;width:100%;height:100%}
+
+/* photo */
+#photo{left:383px;top:612px;width:336px;height:215px;border-radius:16px;overflow:hidden;background:var(--panel)}
+#photo img{display:block;width:100%;height:100%;object-fit:cover}
+.pbar{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px}
+.play{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:scale .25s}
+.play:hover{scale:1.08}
+.count{height:30px;display:flex;align-items:center;gap:6px;padding:0 11px;border-radius:9px;background:var(--turq-l);font-size:14px}
+
+/* altitude */
+#alt{left:728px;top:612px;width:387px;height:215px;display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;align-items:center}
+.legend{display:flex;gap:10px;font-size:10.5px;white-space:nowrap}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.chart{flex:1;width:100%;min-height:0;margin:6px 0 5px}
+.chart text{font:500 9.5px var(--mono);fill:var(--ink);opacity:.6}
+.tabs{height:38px;display:flex;gap:4px;padding:4px;border-radius:11px}
+.tab{flex:auto;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;font-size:10.5px}
+.tab .i{width:13px;height:13px}
+.tab[aria-pressed=true]{background:var(--turq-l)}
+
+/* weather */
+#weather{left:1126px;top:12px;width:303px;height:380px;display:flex;flex-direction:column;gap:10px}
+.gauge{position:relative;height:242px;flex:none}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%}
+.pill{position:absolute;top:14px;left:50%;translate:-50% 0;height:24px;padding:0 10px;border-radius:12px;display:flex;align-items:center;font-size:10.5px;background:var(--glass)}
+.temp{position:absolute;left:0;right:0;top:92px;text-align:center;font:300 74px/1 var(--sans);letter-spacing:-.04em}
+.scale{position:absolute;left:0;right:0;top:186px;display:flex;justify-content:space-between;padding:0 30px;font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+.tile{padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .top{display:flex;align-items:center;gap:8px;font-size:10.5px}
+.disc.lt{background:var(--turq-l);color:var(--ink)}
+.val{font-size:18.5px}
+
+/* trail info */
+#trail{left:1126px;top:402px;width:303px;height:425px;display:flex;flex-direction:column;gap:8px}
+.stat{height:118px;flex:none;display:flex;align-items:center;gap:16px;padding:0 18px}
+.sq{width:52px;height:52px;border-radius:12px;background:rgba(24,200,208,.2);color:var(--royal);display:grid;place-items:center}
+.sq .i{width:24px;height:24px}
+.big{font:300 36px/1 var(--sans);letter-spacing:-.03em;white-space:nowrap}
+.cap{font-size:10.5px;margin-top:7px;opacity:.7}
+
+.draw{stroke-dasharray:1}
+
+@media (max-width:820px){
+  body{overflow:auto;height:auto}
+  .frame{position:relative;left:auto;top:auto;translate:none;scale:none;width:auto;height:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .frame>*,.head>*{position:relative;left:auto;top:auto}
+  .scene{position:absolute;inset:0 0 auto;height:62svh}
+  .scene::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--ink))}
+  .head{display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;min-height:calc(62svh - 14px)}
+  .bar{display:contents}
+  .chip{height:auto;min-height:32px;padding-block:5px}
+  .crumb,.title,.chips{flex-basis:100%}
+  .crumb{flex-wrap:wrap;gap:6px 16px;line-height:1.3}
+  .title{font-size:clamp(46px,13vw,64px);white-space:normal;line-height:.98}
+  .chips{flex-wrap:wrap}
+  #search,#ficha,#poi,#photo,#alt,#weather,#trail{left:auto;top:auto;width:auto}
+  #ficha{height:auto}
+  .scroll{overflow:visible;padding-bottom:0;-webkit-mask-image:none;mask-image:none}
+  .tabs{gap:2px}
+  .tab{padding:0 3px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-asterisk" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8"/><path d="M16 4h4v4"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path class="f" d="M2.5 19.5 9 8.5l4 6.2 2.3-3.4 6.2 8.2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3.5 3.5L15 14l5 4"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5l2.5-2 2.5 2"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></symbol>
+  <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M5 17a7 7 0 0 1 14 0M2 20h20M12 4v4M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-gain" viewBox="0 0 24 24"><path d="M3 19h18M5 15l4.5-5 3 3L19 6"/><path d="M15 6h4v4"/></symbol>
+</svg>
+
+<main class="frame">
+  <div class="scene" aria-hidden="true"><img id="plate" alt=""></div>
+
+  <header class="head">
+    <div class="logo glass" aria-label="Inicio de la guía de senderos"><svg class="i"><use href="#i-asterisk"/></svg></div>
+    <div class="bar">
+      <div class="user glass"><span class="mono" style="letter-spacing:-.2em">::</span><b>Mira Holt</b><span class="ring" title="En línea"></span></div>
+      <div class="routes glass mono" role="group" aria-label="Elegir ruta" id="routes"></div>
+    </div>
+    <nav class="crumb" aria-label="Ruta de navegación">
+      <a href="#"><svg class="i"><use href="#i-back"/></svg>Volver a Explorar</a>
+      <span id="crumb"></span>
+    </nav>
+    <h1 class="title" id="name"></h1>
+    <div class="chips mono">
+      <span class="chip"><span class="disc"><svg class="i"><use href="#i-loop"/></svg></span><span id="chip1"></span></span>
+      <span class="chip"><svg class="i"><use href="#i-mountain"/></svg><span id="chip2"></span></span>
+    </div>
+  </header>
+
+  <section id="search" class="card glass" aria-label="Buscar">
+    <p class="hey">¡Hola, Mira!</p>
+    <p class="loc"><span id="loc"></span> ˄</p>
+    <label class="field panel mono">
+      <input type="search" placeholder="Busca lo que quieras" aria-label="Busca lo que quieras">
+      <svg class="i"><use href="#i-search"/></svg>
+    </label>
+  </section>
+
+  <section id="ficha" class="card glass" aria-label="Ficha técnica">
+    <span class="lbl mono">Ficha técnica</span>
+    <div class="scroll" tabindex="0" aria-label="Ficha técnica, desplazable">
+      <dl class="facts" id="facts"></dl>
+      <p class="desc" id="desc"></p>
+      <a class="src mono" id="src" target="_blank" rel="noopener"></a>
+    </div>
+  </section>
+
+  <section id="poi" class="card glass" aria-label="Puntos de interés">
+    <svg class="map" viewBox="0 0 358 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path id="contours" fill="none" stroke="#BFDCE3" stroke-width="1"/>
+      <path id="route" class="draw" pathLength="1" fill="none" stroke="#000888" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="pin-start"><path fill="#1020A8" d="M0 0C-3-6-11-11-11-20A11 11 0 1 1 11-20C11-11 3-6 0 0Z"/><path fill="#fff" d="M-6-16-2-23 1-19 2.5-21 6-16Z"/><title></title></g>
+      <g id="pin-top"><path fill="#18C8D0" d="M0 0C-3-6-11-11-11-20A11 11 0 1 1 11-20C11-11 3-6 0 0Z"/><circle cy="-20" r="4" fill="#fff"/><title></title></g>
+    </svg>
+    <span class="lbl mono">Puntos de interés</span>
+  </section>
+
+  <section id="photo" aria-label="Fotos del sendero">
+    <img id="pic" alt="">
+    <div class="pbar">
+      <button class="play" aria-label="Reproducir vídeo del sendero"><svg class="i"><use href="#i-play"/></svg></button>
+      <span class="count"><svg class="i"><use href="#i-photo"/></svg><span id="count"></span></span>
+    </div>
+  </section>
+
+  <section id="alt" class="card glass" aria-label="Perfil de altitud">
+    <div class="row mono">
+      <span class="lbl">Altitud</span>
+      <span class="legend">Desnivel total <span><i style="background:var(--turq)"></i>Recorrido</span><span><i style="background:var(--mist)"></i>Restante</span></span>
+    </div>
+    <svg class="chart" id="chart" viewBox="0 0 359 124" role="img">
+      <line x1="0" x2="359" y1="104" y2="104" stroke="#0B1270" stroke-opacity=".25"/>
+      <path id="descent" fill="none" stroke="#8DA2C4" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="hike" class="draw" pathLength="1" fill="none" stroke="#000888" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="dots" fill="#18C8D0"></g>
+      <circle id="split" r="5" fill="#18C8D0" stroke="#fff" stroke-width="2"><title></title></circle>
+      <text x="0" y="10" id="ytop"></text><text x="359" y="120" text-anchor="end" id="ybase"></text>
+      <text x="0" y="120">0 km</text><text y="120" text-anchor="middle" id="xsplit"></text>
+    </svg>
+    <div class="tabs panel mono" role="group" aria-label="Vista del gráfico">
+      <button class="tab" aria-pressed="false">Pendientes</button>
+      <button class="tab" aria-pressed="true"><svg class="i"><use href="#i-mountain"/></svg>Altitud</button>
+      <button class="tab" aria-pressed="false"><svg class="i"><use href="#i-snow"/></svg>Estaciones</button>
+      <button class="tab" aria-pressed="false">Tipos</button>
+    </div>
+  </section>
+
+  <section id="weather" class="card glass" aria-label="Tiempo">
+    <span class="lbl mono">Tiempo</span>
+    <div class="gauge panel">
+      <svg viewBox="0 0 275 242" aria-hidden="true">
+        <defs><linearGradient id="arc" x1="45" x2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D6EEF3"/><stop offset=".55" stop-color="#18C8D0"/><stop offset="1" stop-color="#0070C8"/></linearGradient></defs>
+        <path d="M45.5 160A92 92 0 0 1 229.5 160" fill="none" stroke="url(#arc)" stroke-width="24" stroke-linecap="round"/>
+        <path id="prog" class="draw" pathLength="1" d="M45.5 160A92 92 0 0 1 229.5 160" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45.5" cy="160" r="8" fill="#fff"/><circle cx="229.5" cy="160" r="8" fill="#fff"/>
+      </svg>
+      <span class="pill mono">Todo el sendero</span>
+      <div class="temp"><span id="t"></span>°</div>
+      <div class="scale mono"><span id="tmin"></span><span id="sky"></span><span id="tmax"></span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile panel"><span class="top mono"><span class="disc"><svg class="i"><use href="#i-wind"/></svg></span>Viento</span><span class="val mono" id="wind"></span></div>
+      <div class="tile panel"><span class="top mono"><span class="disc lt"><svg class="i"><use href="#i-sunset"/></svg></span>Atardecer</span><span class="val mono" id="sunset"></span></div>
+    </div>
+  </section>
+
+  <section id="trail" class="card glass" aria-label="Info del sendero">
+    <span class="lbl mono">Info del sendero</span>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-route"/></svg></span><div><p class="big" id="s0"></p><p class="cap mono">Distancia</p></div></div>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-clock"/></svg></span><div><p class="big" id="s1"></p><p class="cap mono">Duración</p></div></div>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-gain"/></svg></span><div><p class="big" id="s2"></p><p class="cap mono">Desnivel positivo</p></div></div>
+  </section>
+</main>
+
+<script>
+const IMG = 'https://www.webtenerife.com/-/media/files/';
+// map/chart geometry: generated from each route's GPX track (see commit message)
+const GEOM = {"chamorga":{"route":"M36.9 193.2 45.9 192.1 50.0 182.0 60.1 173.7 68.0 169.3 71.3 165.5 70.6 150.6 73.2 142.8 85.5 135.2 96.6 125.5 103.5 114.6 109.8 104.3 111.5 101.8 120.5 98.9 129.2 93.1 133.3 88.4 146.6 86.8 155.4 77.8 161.4 71.8 165.0 71.2 172.6 76.9 178.7 81.8 185.0 86.8 193.4 86.8 202.8 82.2 213.0 78.3 215.5 72.9 218.9 68.5 223.1 61.3 232.5 55.0 239.5 51.7 249.0 48.2 254.9 47.7 258.7 47.9 261.3 56.3 265.8 59.8 268.7 60.6 275.9 66.9 277.2 71.4 285.0 72.6 290.7 78.2 284.2 83.5 286.7 90.5 296.7 93.0 302.1 87.5 313.3 74.0 317.3 66.9 320.6 66.6 318.3 69.6 311.8 74.2 300.4 85.3 295.9 91.1 278.1 93.9 258.3 89.5 249.7 95.8 252.0 100.1 242.5 102.9 237.4 108.7 237.9 117.1 228.7 124.7 223.1 134.1 218.0 138.3 211.0 135.5 201.6 132.6 193.8 136.1 189.0 135.1 183.3 135.9 175.0 135.1 165.4 128.9 156.8 129.7 148.9 132.9 145.8 140.7 145.8 147.4 143.7 153.1 135.5 153.6 126.1 155.2 118.6 163.1 113.3 170.7 104.8 175.8 98.6 184.2 88.0 190.4 81.2 187.4 68.0 184.3 55.1 186.0 44.0 197.0 37.9 194.3","start":[36.9,193.2],"peak":[102.0,118.3],"hike":"M4.0 41.4 14.3 37.2 24.6 31.3 34.9 31.5 45.2 26.0 55.4 22.7","desc":"M55.4 22.7 65.7 25.3 76.0 31.9 86.3 36.2 96.6 41.3 106.9 50.2 117.2 58.9 127.5 64.8 137.8 71.6 148.1 78.5 158.3 86.4 168.6 89.7 178.9 92.1 189.2 94.6 199.5 98.0 209.8 94.8 220.1 91.3 230.4 86.6 240.7 81.1 251.0 76.4 261.2 72.4 271.5 67.3 281.8 65.9 292.1 62.6 302.4 57.0 312.7 54.2 323.0 49.7 333.3 48.2 343.6 43.3 353.8 41.6 355.0 41.7","split":[55.4,22.7],"low":[194.5,99.2],"high":[51.7,22.2],"end":[355.0,41.7]},"siete":{"route":"M215.0 47.0 215.3 48.6 215.0 50.3 215.1 50.5 217.2 50.8 217.9 51.4 218.7 52.2 220.4 52.6 222.3 53.9 223.5 55.4 224.1 57.2 224.4 59.0 224.2 59.7 223.2 61.3 223.0 62.7 223.9 64.8 223.0 69.0 222.6 70.4 222.9 72.4 223.3 73.7 224.1 74.0 224.5 74.3 225.1 75.3 225.2 76.5 226.4 77.4 226.8 78.3 227.1 80.2 228.1 80.6 228.3 81.4 229.9 85.1 230.9 86.4 232.8 88.6 235.7 92.2 237.7 95.5 239.3 97.8 240.3 101.8 240.2 102.6 240.1 103.6 238.3 108.5 237.4 111.4 235.4 112.3 234.5 114.4 234.5 117.0 234.7 120.8 234.4 122.7 234.6 124.7 233.6 130.7 231.7 135.3 231.0 137.0 229.0 139.9 226.8 142.7 224.7 143.5 222.9 144.3 221.7 145.6 220.5 147.2 215.3 150.1 212.6 152.1 210.1 153.6 201.4 156.7 194.5 158.4 192.6 160.3 191.0 161.5 189.9 161.6 188.6 162.9 187.6 164.4 187.4 164.8 187.3 165.5 187.0 167.0 186.7 167.7 186.6 168.2 186.4 168.5 185.1 170.8 182.2 173.0 181.4 173.7 176.6 176.7 175.6 176.9 175.4 178.6 174.8 179.6 171.9 182.8 167.5 187.7 163.8 189.9 159.8 191.7 157.5 192.0 155.5 191.7 153.8 191.6 151.2 191.6 150.6 190.6 148.3 189.9 145.9 190.3 144.0 190.2 141.6 187.5 140.3 188.1 139.3 189.4 138.6 190.3 137.8 190.1 136.6 189.0 134.7 189.0 133.0 188.4 131.3 187.4 130.7 187.5 130.8 189.4 132.1 189.9 132.6 189.5 133.3 189.5 132.9 191.1 132.8 192.2 128.8 193.0 125.7 193.8 125.4 194.0 125.6 194.6 126.2 194.9 127.1 195.2 127.2 195.4 126.9 196.0 126.5 196.6 126.3 197.0 125.9 197.0 125.6 196.8 125.5 196.5 125.4 196.4 125.4 195.9 125.3 195.7 125.1 195.0 124.4 194.0 124.2 193.7 123.4 193.4 121.0 193.2 119.8 193.2 118.9 193.3 118.7 192.9 118.2 192.3 118.1 191.5 117.9 191.4 117.7 191.1","start":[215.0,47.0],"peak":[133.0,188.4],"hike":"M4.0 83.4 14.7 76.8 25.4 72.5 36.1 67.5 46.8 68.6 57.5 69.7 68.2 71.7 78.9 71.7 89.6 71.4","desc":"M89.6 71.4 100.3 75.3 111.0 80.3 121.7 85.0 132.4 86.5 143.2 86.8 153.9 86.3 164.6 77.8 175.3 74.4 186.0 69.5 196.7 67.7 207.4 70.7 218.1 71.4 228.8 50.8 239.5 39.6 250.2 39.4 260.9 39.7 271.6 40.4 282.3 30.9 293.0 29.0 303.7 26.9 314.4 27.1 325.1 40.4 335.8 49.0 346.5 51.8 355.0 48.3","split":[89.6,71.4],"low":[141.5,86.8],"high":[309.2,24.3],"end":[355.0,48.3]}};
+const ROUTES = [{
+  key: 'chamorga', tab: 'Chamorga – Roque Bermejo', name: 'Chamorga – Roque Bermejo',
+  crumb: 'España / Tenerife / Parque Rural de Anaga /', loc: 'Santa Cruz de Tenerife, España',
+  chips: ['Circular · PR-TF 6.1 + 6', 'Acantilados y faro de Anaga'],
+  plate: IMG + 'que-hacer/naturaleza/senderismo/senderos/relatedmultimedias/pr-tf-5-chamorga-igueste-san-andres-gal03.jpg',
+  pic: IMG + 'que-visitar/otros-espacios-naturales/roques-anaga/roques-anaga-fc.jpg', picPos: '50% 50%',
+  picAlt: 'Roques de Anaga frente a la costa norte del macizo de Anaga', photos: '22 fotos',
+  stats: ['9,8 km', '3 h', '680 m'],
+  weather: { t: 19, min: 14, max: 22, sky: 'Soleado', wind: '22 km/h', sunset: '18:11' },
+  chart: { top: '665 m', base: '0 m', split: '1,25 km', splitTitle: 'Tafada · 665 m',
+    dots: [['low', 'Roque Bermejo · 27 m'], ['end', 'Chamorga · llegada']],
+    aria: 'Perfil de altitud: sale de Chamorga a 508 m, sube a Tafada (665 m), baja hasta 27 m en Roque Bermejo y regresa a Chamorga' },
+  pins: ['Chamorga · salida', 'Tafada · 665 m'],
+  facts: [['Inicio', 'Chamorga (junto al Bar Casa Álvaro)'], ['Fin', 'Chamorga'], ['Tipo', 'Circular'], ['Dificultad', 'Sin clasificar'],
+    ['Distancia', '9,8 km'], ['Duración', '3 h'], ['Altura máx.', '665 m'], ['Altura mín.', '27 m'],
+    ['Desnivel +', '680 m'], ['Desnivel −', '680 m'], ['Senderos', 'PR-TF 6.1 (variante de Tafada) · PR-TF 6'],
+    ['Puntos de paso', 'Tafada (1,4 km) · Roque Pilón · Paso de la Burra · Casas de Tafada · Mirador de la Asomada · Faro de Anaga (3,2 km) · Roque Bermejo'],
+    ['Espacio protegido', 'Parque Rural de Anaga'], ['Acceso', 'Carretera TF-123 (PK 12) · guagua TITSA'], ['Emergencias', '112']],
+  desc: 'Sale de Chamorga por la variante de Tafada y sube al caserío abandonado de Tafada, con miradores sobre el Barranco de Chamorga y los Roques de Anaga. Baja por el Paso de la Burra hasta el Faro de Anaga y el caserío costero de Roque Bermejo, con su playa y embarcadero, y vuelve a Chamorga por el fondo del barranco.',
+  src: ['Fuente: rutasdetenerife.com · altitudes y desniveles del track GPX', 'https://rutasdetenerife.com/senderos/circular-charmorga-tafada-faro-anaga-roque-bermejo'],
+}, {
+  key: 'siete', tab: 'Siete Cañadas', name: 'Siete Cañadas',
+  crumb: 'España / Tenerife / Parque Nacional del Teide /', loc: 'La Orotava, España',
+  chips: ['Lineal · Sendero 4 · Dificultad media', 'Caldera de Las Cañadas'],
+  plate: IMG + 'que-hacer/naturaleza/senderismo/senderos/relatedmultimedias/4-siete-canadas-parque-nacional-teide-gal03.jpg',
+  pic: IMG + 'que-hacer/naturaleza/senderismo/senderos/relatedmultimedias/4-siete-canadas-parque-nacional-teide-gal02.jpg', picPos: '62% 50%',
+  picAlt: 'Senderista en una pista de tierra bajo las paredes rocosas de Las Cañadas del Teide', photos: '4 fotos',
+  stats: ['16,6 km', '4 h 30 m', '585 m'],
+  weather: { t: 18, min: 13, max: 23, sky: 'Despejado', wind: '15 km/h', sunset: '18:12' },
+  chart: { top: '2.221 m', base: '2.000 m', split: '4 km', splitTitle: 'Km 4 · 2.089 m',
+    dots: [['low', 'Punto más bajo · 2.059 m'], ['high', 'Altura máxima · 2.221 m'], ['end', 'Cañada Blanca · llegada']],
+    aria: 'Perfil de altitud: sale de El Portillo a unos 2.060 m, baja a 2.059 m, sube hasta 2.221 m y termina en Cañada Blanca' },
+  pins: ['El Portillo · salida', 'Altura máxima · 2.221 m'],
+  facts: [['Inicio', 'Centro de Visitantes de El Portillo'], ['Fin', 'Centro de Visitantes de Cañada Blanca'], ['Tipo', 'Lineal'], ['Dificultad', 'Media'],
+    ['Distancia', '16,6 km'], ['Duración', '4 h 30 m'], ['Altura máx.', '2.221 m'], ['Altura mín.', '2.059 m'],
+    ['Desnivel +', '585 m'], ['Desnivel −', '505 m'], ['Homologación', 'No homologado'],
+    ['Conexiones', '1. La Fortaleza · 2. Arenas Negras · 5. Degollada de Guajara · 16. Sanatorio · GR-131 (La Caldera – El Portillo y El Portillo – Degollada de Guajara)'],
+    ['Espacio protegido', 'Parque Nacional del Teide'], ['Autorización', 'No necesaria'], ['Entidad gestora', 'Parque Nacional del Teide'], ['Emergencias', '112']],
+  desc: 'Tramo del antiguo Camino de Chasna, que unía el norte y el sur de la isla desde época prehispánica. Recorre la base de la pared oriental de la Caldera de Las Cañadas: tajinaste picante (flor azul en junio) al principio, coladas basálticas negras y materiales claros junto a la Cañada de Diego Hernández, tajinastes rojos en los escarpes y, al final, El Capricho. Hay restos de refugios de pastores y vistas del Teide en todo el camino. Hay paradas de guagua en El Portillo y en el Parador Nacional; consulta los horarios antes.',
+  src: ['Fuente: webtenerife.com · perfil calculado del GPX', 'https://www.webtenerife.com/que-hacer/naturaleza/senderismo/senderos/siete-canadas/'],
+}];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const txt = (id, v) => { $('#' + id).textContent = v; };
+const ease = 'cubic-bezier(.2,.7,.2,1)';
+const run = (sel, kf, delay, dur = 700, step = 120) =>
+  $$(sel).forEach((e, i) => e.animate(kf, { duration: dur, delay: delay + i * step, easing: ease, fill: 'backwards' }));
+
+// 16 wavy contour lines for the map card
+let d = '';
+for (let i = 0; i < 16; i++) {
+  d += 'M';
+  for (let x = -10; x <= 370; x += 6) d += `${x} ${(10 + i * 13 + 6 * Math.sin(x / 40 + i * .55) + 3.5 * Math.sin(x / 15 - i * .4)).toFixed(1)} `;
+}
+$('#contours').setAttribute('d', d);
+
+let cur;
+function render(r, animate) {
+  const g = GEOM[r.key], w = r.weather;
+  cur = r;
+  document.title = `${r.name} · Guía de senderos de Tenerife`;
+  $$('.rt').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === r.key));
+  txt('name', r.name); txt('crumb', r.crumb); txt('loc', r.loc); txt('chip1', r.chips[0]); txt('chip2', r.chips[1]);
+  $('#plate').src = r.plate;
+  Object.assign($('#pic'), { src: r.pic, alt: r.picAlt }).style.objectPosition = r.picPos;
+  txt('count', r.photos);
+  r.stats.forEach((v, i) => txt('s' + i, v));
+  $('#facts').replaceChildren(...r.facts.flatMap(([k, v]) => [el('dt', k), el('dd', v)]));
+  txt('desc', r.desc);
+  Object.assign($('#src'), { textContent: r.src[0], href: r.src[1] });
+
+  $('#route').setAttribute('d', g.route);
+  [['#pin-start', g.start, r.pins[0]], ['#pin-top', g.peak, r.pins[1]]].forEach(([s, p, t]) => {
+    $(s).setAttribute('transform', `translate(${p[0]} ${p[1]})`);
+    $(s + ' title').textContent = t;
+  });
+  const c = r.chart;
+  $('#chart').setAttribute('aria-label', c.aria);
+  $('#hike').setAttribute('d', g.hike); $('#descent').setAttribute('d', g.desc);
+  $('#split').setAttribute('cx', g.split[0]); $('#split').setAttribute('cy', g.split[1]); $('#split title').textContent = c.splitTitle;
+  $('#dots').replaceChildren(...c.dots.map(([k, t]) => {
+    const e = svgEl('circle', { cx: g[k][0], cy: g[k][1], r: 3.5 });
+    e.append(svgEl('title')); e.firstChild.textContent = t;
+    return e;
+  }));
+  txt('ytop', c.top); txt('ybase', c.base); txt('xsplit', c.split); $('#xsplit').setAttribute('x', g.split[0]);
+
+  const off = 1 - (w.t - w.min) / (w.max - w.min);
+  $('#prog').style.strokeDashoffset = off;
+  txt('t', w.t); txt('tmin', w.min + '°'); txt('tmax', '. ' + w.max + '°'); txt('sky', w.sky); txt('wind', w.wind); txt('sunset', w.sunset);
+  if (animate) draw(animate, off, w.t);
+}
+
+// gauge arc, map route and hiked line draw on; the temperature counts up
+function draw(d0, off, t) {
+  run('#prog', { strokeDashoffset: [1, off] }, d0, 1200);
+  run('#route', { strokeDashoffset: [1, 0] }, d0 + 200, 1200);
+  run('#hike', { strokeDashoffset: [1, 0] }, d0 + 500, 1000);
+  const n = $('#t'), t0 = performance.now() + d0;
+  const tick = now => {
+    const k = Math.min(Math.max((now - t0) / 1200, 0), 1);
+    n.textContent = Math.round(t * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  n.textContent = 0;
+  requestAnimationFrame(tick);
+}
+
+$('#routes').append(...ROUTES.map(r => {
+  const b = Object.assign(el('button', r.tab), { className: 'rt' });
+  b.dataset.key = r.key;
+  b.onclick = () => {
+    if (r === cur) return;
+    render(r, !reduce && 1);
+    if (!reduce) $$('#plate, #pic').forEach(i => i.decode().catch(() => {}).then(() => i.animate({ opacity: [0, 1] }, { duration: 600, easing: ease })));
+  };
+  return b;
+}));
+
+const tabs = $$('.tab');
+tabs.forEach(t => t.onclick = () => tabs.forEach(o => o.setAttribute('aria-pressed', o === t)));
+
+render(ROUTES[0], !reduce && 1300);
+if (!reduce) {
+  // entrance: one timeline of delayed Web Animations, ~2.8s end to end
+  const from = t => ({ opacity: [0, 1], translate: [t, '0 0'] });
+  run('.logo, .bar', from('0 -14px'), 0, 500, 80);
+  run('.crumb', { opacity: [0, 1] }, 200, 600);
+  run('.title', { opacity: [0, 1], filter: ['blur(10px)', 'blur(0)'], translate: ['0 24px', '0 0'] }, 250, 900);
+  run('.chip', from('0 10px'), 650, 500, 100);
+  run('#weather, #trail', from('48px 0'), 700, 800, 150);
+  run('#ficha', from('0 24px'), 850, 700);
+  run('#search, #poi, #photo, #alt', from('0 40px'), 1000, 800, 120);
+}
+</script>
+</body>
+</html>
