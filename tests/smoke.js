@@ -64,6 +64,20 @@ const server = http.createServer((req, res) => {
   assert.strictEqual((await page.locator('.footer-name').textContent()).replace(/\s+/g, ' ').trim(), 'Ayoze Felipe');
   assert.ok(+(await page.locator('.transition').evaluate(el => el.getBoundingClientRect().bottom)) <= 0, 'intro curtain still down');
 
+  // Shop: four pieces; the detail asks for a size before adding; the cart counts and writes the order email
+  await page.goto(url + 'tienda.html', { waitUntil: 'load' }); await page.waitForTimeout(2500);
+  assert.strictEqual(await page.locator('.shop-list .card').count(), 4);
+  await page.locator('.card-link').nth(1).click(); await page.waitForTimeout(1500);
+  assert.strictEqual(await page.evaluate(() => location.hash), '#camiseta-art');
+  await page.click('.pd-add'); await page.waitForTimeout(400);
+  assert.strictEqual(await page.locator('.cart').isHidden(), true, 'added without a size');
+  await page.locator('.pd-sizes label').nth(1).click(); await page.click('.pd-add'); await page.waitForTimeout(1300);
+  assert.strictEqual(await page.locator('.cart-count').textContent(), '1');
+  assert.ok((await page.locator('.cart-go').getAttribute('href')).includes(encodeURIComponent('1 × Camiseta Art (Bichos · Talla M)')), 'order email');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(900);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(1200);
+  assert.strictEqual(await page.locator('.pd').isHidden(), true);
+
   assert.deepStrictEqual(errors, []);
   console.log('smoke ok');
   await browser.close(); server.close();
