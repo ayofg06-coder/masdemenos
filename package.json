@@ -1,0 +1,12 @@
+{
+  "name": "senderos-tenerife",
+  "private": true,
+  "description": "Guía de senderos de Tenerife: página única HTML/CSS/JS, sin build",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 .",
+    "test": "node senderos-tenerife.check.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

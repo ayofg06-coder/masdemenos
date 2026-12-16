@@ -9,11 +9,26 @@ const spec = { // [x, y, w, h] in 1440×900 frame units
   '#alt': [728, 612, 387, 215], '#weather': [1126, 12, 303, 380], '#trail': [1126, 402, 303, 425],
 };
 
+// Open-Meteo multi-location reply: trailhead first; min/max must span all points
+const point = (t, min, max) => ({ current: { temperature_2m: t, weather_code: 2, wind_speed_10m: 8.6 },
+  daily: { temperature_2m_min: [min], temperature_2m_max: [max], sunset: ['2026-12-16T18:10'] } });
+const FORECAST = [point(16.8, 13.2, 21), point(15, 12.4, 19), point(19, 16, 23.6)];
+
 (async () => {
   const b = await chromium.launch();
+  const off = await b.newPage({ reducedMotion: 'reduce' }); // forecast unreachable → no stale numbers
+  await off.route('https://api.open-meteo.com/**', r => r.abort());
+  await off.goto(url);
+  await off.waitForFunction(() => document.querySelector('#sky').textContent === 'Sin datos');
+  assert.equal(await off.textContent('#t'), '–');
+  await off.close();
   for (const s of [1, 2]) {
     const p = await b.newPage({ viewport: { width: 1440 * s, height: 900 * s }, reducedMotion: 'reduce' });
+    await p.route('https://api.open-meteo.com/**', r => r.fulfill({ json: FORECAST }));
     await p.goto(url);
+    await p.waitForFunction(() => document.querySelector('#sky').textContent !== 'Cargando…');
+    for (const [id, want] of [['t', '17'], ['tmin', '12°'], ['tmax', '. 24°'], ['sky', 'Intervalos'], ['wind', '9 km/h'], ['sunset', '18:10']])
+      assert.equal(await p.textContent('#' + id), want, `forecast ${id}`);
     for (const [sel, want] of Object.entries(spec)) {
       const r = await p.locator(sel).boundingBox();
       [r.x, r.y, r.width, r.height].forEach((v, i) => want[i] != null && assert(Math.abs(v / s - want[i]) < 1, `${sel}[${i}] ${v / s} != ${want[i]} @${s}x`));
