@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chamorga – Roque Bermejo · Trail guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --u:max(100vw/1440,100vh/900);
+  --glass:rgba(244,240,233,.94);--panel:#EAE6DE;--ink:#2E2D2A;
+  --amber:#F6B733;--amber-l:#FBD06A;--orange:#F59E0B;--violet:#7C6CF2;
+  --sans:"Inter Tight",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{overflow:hidden;background:#2b3a36;color:var(--ink);font:400 14px/1.3 var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;padding:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.mono{font-family:var(--mono);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f{fill:currentColor;stroke:none}
+
+/* 1440×900 frame that covers the viewport; tan(atan2(len,1px)) turns --u into a unitless scale */
+.frame{position:absolute;left:50%;top:50%;width:1440px;height:900px;translate:-50% -50%;scale:tan(atan2(var(--u),1px))}
+.frame>*,.head>*{position:absolute}
+.head{display:contents}
+
+.scene{inset:0;overflow:hidden}
+.plate{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/10;translate:-50% 0}
+.plate img{display:block;width:100%;height:100%}
+.plate video{position:absolute;top:0;left:-5.556%;width:111.11%;height:100%;opacity:0;transition:opacity .8s}
+.plate video.on{opacity:1}
+
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card{border-radius:16px;padding:14px}
+.panel{background:var(--panel);border-radius:12px}
+.lbl{display:block;font-size:11.5px;line-height:15px}
+.lbl::before{content:"::";letter-spacing:-.2em;margin-right:.4em}
+
+/* header */
+.logo{left:15px;top:14px;width:41px;height:38px;border-radius:12px;display:grid;place-items:center}
+.logo .i{width:20px;height:20px;stroke-width:2.2}
+.user{left:62px;top:14px;height:38px;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 13px 0 12px}
+.user b{font-weight:400;font-size:18px}
+.ring{width:11px;height:11px;border-radius:50%;border:2px solid var(--orange)}
+.crumb{left:15px;top:73px;display:flex;gap:16px;color:#fff;font:500 12.6px/1 var(--mono);text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.crumb a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:4px}
+.crumb .i{width:13px;height:13px;stroke-width:2.2}
+.title{left:20px;top:86px;color:#fff;font:300 96px/1 var(--sans);letter-spacing:-.045em;white-space:nowrap;text-shadow:0 1px 14px rgba(0,0,0,.18)}
+.chips{left:15px;top:198px;display:flex;gap:8px}
+.chip{height:32px;display:flex;align-items:center;gap:8px;padding:0 12px 0 7px;border-radius:9px;background:rgba(248,232,205,.92);font-size:14px}
+.chip>.i{color:var(--orange);width:18px;height:18px}
+.disc{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--orange);color:#fff}
+.disc .i{width:12px;height:12px}
+
+/* search */
+#search{left:15px;top:462px;width:359px;height:137px;display:flex;flex-direction:column}
+.hey{font-size:25px;line-height:1.1;letter-spacing:-.02em}
+.loc{font-size:14.5px;margin-top:4px;opacity:.72}
+.field{margin-top:auto;height:37px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:9px}
+.field input{flex:1;min-width:0;font-size:12px;outline:none}
+.field input::placeholder{color:var(--ink);opacity:.75}
+
+/* points of interest */
+#poi{left:15px;top:612px;width:358px;height:215px;overflow:hidden}
+#poi .lbl{position:relative}
+.map{position:absolute;inset:0;width:100%;height:100%}
+
+/* photo */
+#photo{left:383px;top:612px;width:336px;height:215px;border-radius:16px;overflow:hidden}
+#photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%}
+.pbar{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px}
+.play{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:scale .25s}
+.play:hover{scale:1.08}
+.count{height:30px;display:flex;align-items:center;gap:6px;padding:0 11px;border-radius:9px;background:var(--amber-l);font-size:14px}
+
+/* altitude */
+#alt{left:728px;top:612px;width:387px;height:215px;display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;align-items:center}
+.legend{display:flex;gap:10px;font-size:10.5px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.chart{flex:1;width:100%;min-height:0;margin:6px 0 5px}
+.chart text{font:500 9.5px var(--mono);fill:var(--ink);opacity:.6}
+.tabs{height:38px;display:flex;gap:4px;padding:4px;border-radius:11px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;font-size:10.5px}
+.tab .i{width:13px;height:13px}
+.tab[aria-pressed=true]{background:var(--amber-l)}
+
+/* weather */
+#weather{left:1126px;top:12px;width:303px;height:380px;display:flex;flex-direction:column;gap:10px}
+.gauge{position:relative;height:242px;flex:none}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%}
+.pill{position:absolute;top:14px;left:50%;translate:-50% 0;height:24px;padding:0 10px;border-radius:12px;display:flex;align-items:center;font-size:10.5px;background:var(--glass)}
+.temp{position:absolute;left:0;right:0;top:92px;text-align:center;font:300 74px/1 var(--sans);letter-spacing:-.04em}
+.scale{position:absolute;left:0;right:0;top:186px;display:flex;justify-content:space-between;padding:0 30px;font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+.tile{padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .top{display:flex;align-items:center;gap:8px;font-size:10.5px}
+.disc.lt{background:var(--amber-l);color:var(--ink)}
+.val{font-size:18.5px}
+
+/* trail info */
+#trail{left:1126px;top:402px;width:303px;height:425px;display:flex;flex-direction:column;gap:8px}
+.stat{height:118px;flex:none;display:flex;align-items:center;gap:16px;padding:0 18px}
+.sq{width:52px;height:52px;border-radius:12px;background:rgba(246,183,51,.26);display:grid;place-items:center}
+.sq .i{width:24px;height:24px}
+.big{font:300 36px/1 var(--sans);letter-spacing:-.03em}
+.cap{font-size:10.5px;margin-top:7px;opacity:.7}
+
+.draw{stroke-dasharray:1}
+
+@media (max-width:820px){
+  body{overflow:auto;height:auto}
+  .frame{position:relative;left:auto;top:auto;translate:none;scale:none;width:auto;height:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .frame>*,.head>*{position:relative;left:auto;top:auto}
+  .scene{position:absolute;inset:0 0 auto;height:62svh}
+  .scene::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,#2b3a36)}
+  .head{display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px;min-height:calc(62svh - 14px)}
+  .crumb,.title,.chips{flex-basis:100%}
+  .crumb{flex-wrap:wrap;gap:6px 16px;line-height:1.3}
+  .title{font-size:clamp(46px,13vw,64px);white-space:normal;line-height:.98}
+  .chips{flex-wrap:wrap}
+  #search,#poi,#photo,#alt,#weather,#trail{left:auto;top:auto;width:auto}
+}
+@media (prefers-reduced-motion:reduce){.plate video{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-asterisk" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8"/><path d="M16 4h4v4"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path class="f" d="M2.5 19.5 9 8.5l4 6.2 2.3-3.4 6.2 8.2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 3.5 3.5L15 14l5 4"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6.5l2.5-2M9.5 19.5l2.5-2 2.5 2"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></symbol>
+  <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M5 17a7 7 0 0 1 14 0M2 20h20M12 4v4M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-gain" viewBox="0 0 24 24"><path d="M3 19h18M5 15l4.5-5 3 3L19 6"/><path d="M15 6h4v4"/></symbol>
+</svg>
+
+<main class="frame">
+  <div class="scene" aria-hidden="true">
+    <div class="plate">
+      <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4e84f7cd-8250-48e6-8dfa-746b13b73bfb.jpg" alt="">
+      <video muted loop playsinline autoplay preload="auto"></video>
+    </div>
+  </div>
+
+  <header class="head">
+    <div class="logo glass" aria-label="Trail guide home"><svg class="i"><use href="#i-asterisk"/></svg></div>
+    <div class="user glass"><span class="mono" style="letter-spacing:-.2em">::</span><b>Mira Holt</b><span class="ring" title="Online"></span></div>
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="#"><svg class="i"><use href="#i-back"/></svg>Back to Explore</a>
+      <span>Spain / Tenerife / Anaga Rural Park /</span>
+    </nav>
+    <h1 class="title">Chamorga – Roque Bermejo</h1>
+    <div class="chips mono">
+      <span class="chip"><span class="disc"><svg class="i"><use href="#i-loop"/></svg></span>Circular · PR-TF 6.1 + 6</span>
+      <span class="chip"><svg class="i"><use href="#i-mountain"/></svg>Anaga cliffs &amp; lighthouse</span>
+    </div>
+  </header>
+
+  <section id="search" class="card glass" aria-label="Search">
+    <p class="hey">Hey, Mira!</p>
+    <p class="loc">Santa Cruz de Tenerife, Spain ˄</p>
+    <label class="field panel mono">
+      <input type="search" placeholder="Search by anything" aria-label="Search by anything">
+      <svg class="i"><use href="#i-search"/></svg>
+    </label>
+  </section>
+
+  <section id="poi" class="card glass" aria-label="Points of interest">
+    <svg class="map" viewBox="0 0 358 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path id="contours" fill="none" stroke="#c9c5bc" stroke-width="1"/>
+      <!-- real GPX track (rutasdetenerife.com), projected to the card -->
+      <path id="route" class="draw" pathLength="1" fill="none" stroke="#2E2D2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+        d="M32.0 196.0 41.3 194.9 45.6 184.5 56.0 175.9 64.2 171.3 67.6 167.4 66.9 151.9 69.5 143.9 82.2 136.1 93.7 126.0 100.9 114.7 107.4 104.1 109.2 101.5 118.5 98.5 127.4 92.5 131.7 87.6 145.5 86.0 154.6 76.7 160.8 70.4 164.5 69.8 172.3 75.7 178.7 80.8 185.2 86.0 193.9 86.0 203.6 81.2 214.2 77.2 216.8 71.6 220.2 67.1 224.7 59.6 234.4 53.1 241.6 49.7 251.4 46.0 257.5 45.5 261.5 45.7 264.2 54.4 268.8 58.0 271.8 58.9 279.2 65.4 280.6 70.1 288.7 71.3 294.6 77.1 287.8 82.6 290.5 89.8 300.8 92.3 306.3 86.7 317.9 72.8 322.1 65.3 325.5 65.1 323.1 68.2 316.4 72.9 304.5 84.4 299.9 90.4 281.5 93.4 261.1 88.7 252.2 95.3 254.5 99.7 244.7 102.6 239.4 108.6 239.9 117.3 230.4 125.2 224.7 134.9 219.4 139.3 212.1 136.4 202.4 133.4 194.4 137.0 189.4 135.9 183.4 136.8 174.8 135.9 164.9 129.6 156.1 130.4 147.8 133.7 144.6 141.7 144.7 148.6 142.5 154.6 134.0 155.0 124.3 156.7 116.5 164.9 111.1 172.8 102.2 178.0 95.8 186.7 84.8 193.2 77.8 190.0 64.2 186.8 50.9 188.6 39.4 200.0 33.0 197.2"/>
+      <g transform="translate(32 196)"><path fill="#7C6CF2" d="M0 0C-3-6-11-11-11-20A11 11 0 1 1 11-20C11-11 3-6 0 0Z"/><path fill="#fff" d="M-6-16-2-23 1-19 2.5-21 6-16Z"/></g>
+      <g transform="translate(96.6 124.4)"><path fill="#F59E0B" d="M0 0C-3-6-11-11-11-20A11 11 0 1 1 11-20C11-11 3-6 0 0Z"/><circle cy="-20" r="4" fill="#fff"/></g>
+    </svg>
+    <span class="lbl mono">Points of interest</span>
+  </section>
+
+  <section id="photo" aria-label="Trail photos">
+    <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/8097efdf-745f-4a23-8b33-0bed6ee16bc7.jpg" alt="Hiker in an orange jacket and backpack looking over a forested valley and lake">
+    <div class="pbar">
+      <button class="play" aria-label="Play trail video"><svg class="i"><use href="#i-play"/></svg></button>
+      <span class="count"><svg class="i"><use href="#i-photo"/></svg>22 Photos</span>
+    </div>
+  </section>
+
+  <section id="alt" class="card glass" aria-label="Altitude profile">
+    <div class="row mono">
+      <span class="lbl">Altitude</span>
+      <span class="legend">Total gain <span><i style="background:var(--amber)"></i>Hike</span><span><i style="background:#b9b5ab"></i>Descent</span></span>
+    </div>
+    <svg class="chart" viewBox="0 0 359 124" role="img" aria-label="Elevation profile: 508 m at Chamorga, 665 m high point at Tafada, down to 27 m at Roque Bermejo, back to Chamorga">
+      <line x1="0" x2="359" y1="104" y2="104" stroke="#2E2D2A" stroke-opacity=".25"/>
+      <path id="descent" fill="none" stroke="#9d998f" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" stroke-linejoin="round"
+        d="M55.4 22.3 65.7 24.8 76.0 31.5 86.3 35.8 96.6 41.0 106.9 49.8 117.2 58.7 127.5 64.6 137.8 71.4 148.1 78.3 158.3 86.3 168.6 89.6 178.9 92.0 189.2 94.6 199.5 97.9 209.8 94.7 220.1 91.2 230.4 86.5 240.7 81.1 251.0 76.2 261.2 72.3 271.5 67.0 281.8 65.7 292.1 62.3 302.4 56.6 312.7 53.9 323.0 49.4 333.3 47.8 343.6 43.0 353.8 41.3 355.0 41.3"/>
+      <path id="hike" class="draw" pathLength="1" fill="none" stroke="#2E2D2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+        d="M4.0 41.0 14.3 36.8 24.6 31.0 34.9 31.1 45.2 25.5 55.4 22.3"/>
+      <circle cx="195.5" cy="100.6" r="3.5" fill="#F6B733"><title>Roque Bermejo · 27 m</title></circle>
+      <circle cx="355" cy="41.3" r="3.5" fill="#F6B733"><title>Chamorga · finish</title></circle>
+      <circle cx="55.4" cy="22.3" r="5" fill="#F6B733" stroke="#fff" stroke-width="2"><title>Tafada · 665 m</title></circle>
+      <text x="0" y="10">665 m</text><text x="0" y="120">0 km</text><text x="55.4" y="120" text-anchor="middle">1,25 km</text>
+    </svg>
+    <div class="tabs panel mono" role="group" aria-label="Chart view">
+      <button class="tab" aria-pressed="false">Slopes</button>
+      <button class="tab" aria-pressed="true"><svg class="i"><use href="#i-mountain"/></svg>Altitude</button>
+      <button class="tab" aria-pressed="false"><svg class="i"><use href="#i-snow"/></svg>Seasons</button>
+      <button class="tab" aria-pressed="false">Types</button>
+    </div>
+  </section>
+
+  <section id="weather" class="card glass" aria-label="Weather">
+    <span class="lbl mono">Weather</span>
+    <div class="gauge panel">
+      <svg viewBox="0 0 275 242" aria-hidden="true">
+        <defs><linearGradient id="arc" x1="45" x2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E7E1D3"/><stop offset=".55" stop-color="#F8C44C"/><stop offset="1" stop-color="#F6B12A"/></linearGradient></defs>
+        <path d="M45.5 160A92 92 0 0 1 229.5 160" fill="none" stroke="url(#arc)" stroke-width="24" stroke-linecap="round"/>
+        <!-- 19° on a 14–22° range = .625 drawn -->
+        <path id="prog" class="draw" pathLength="1" style="stroke-dashoffset:.375" d="M45.5 160A92 92 0 0 1 229.5 160" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="45.5" cy="160" r="8" fill="#fff"/><circle cx="229.5" cy="160" r="8" fill="#fff"/>
+      </svg>
+      <span class="pill mono">Entire trail</span>
+      <div class="temp"><span id="t">19</span>°</div>
+      <div class="scale mono"><span>14°</span><span>Sunny</span><span>. 22°</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile panel"><span class="top mono"><span class="disc"><svg class="i"><use href="#i-wind"/></svg></span>Wind</span><span class="val mono">22 km/h</span></div>
+      <div class="tile panel"><span class="top mono"><span class="disc lt"><svg class="i"><use href="#i-sunset"/></svg></span>Sunset</span><span class="val mono">18:11</span></div>
+    </div>
+  </section>
+
+  <section id="trail" class="card glass" aria-label="Trail info">
+    <span class="lbl mono">Trail info</span>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-route"/></svg></span><div><p class="big">9.8 km</p><p class="cap mono">Distance</p></div></div>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-clock"/></svg></span><div><p class="big">3 hr</p><p class="cap mono">Duration</p></div></div>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-gain"/></svg></span><div><p class="big">680 m</p><p class="cap mono">Elevation gain</p></div></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// 16 wavy contour lines for the map card
+let d = '';
+for (let i = 0; i < 16; i++) {
+  d += 'M';
+  for (let x = -10; x <= 370; x += 6) d += `${x} ${(10 + i * 13 + 6 * Math.sin(x / 40 + i * .55) + 3.5 * Math.sin(x / 15 - i * .4)).toFixed(1)} `;
+}
+$('#contours').setAttribute('d', d);
+
+const tabs = $$('.tab');
+tabs.forEach(t => t.onclick = () => tabs.forEach(o => o.setAttribute('aria-pressed', o === t)));
+
+if (!reduce) {
+  const v = $('video');
+  v.addEventListener('loadeddata', () => v.classList.add('on'), { once: true });
+  v.src = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/48d4c209-86b6-4b1c-b972-4f57e3dafe89.mp4';
+
+  // entrance: one timeline of delayed Web Animations, ~2.8s end to end
+  const ease = 'cubic-bezier(.2,.7,.2,1)';
+  const run = (sel, kf, delay, dur = 700, step = 120) =>
+    $$(sel).forEach((el, i) => el.animate(kf, { duration: dur, delay: delay + i * step, easing: ease, fill: 'backwards' }));
+  const from = t => ({ opacity: [0, 1], translate: [t, '0 0'] });
+  run('.logo, .user', from('0 -14px'), 0, 500, 80);
+  run('.crumb', { opacity: [0, 1] }, 200, 600);
+  run('.title', { opacity: [0, 1], filter: ['blur(10px)', 'blur(0)'], translate: ['0 24px', '0 0'] }, 250, 900);
+  run('.chip', from('0 10px'), 650, 500, 100);
+  run('#weather, #trail', from('48px 0'), 700, 800, 150);
+  run('#search, #poi, #photo, #alt', from('0 40px'), 1000, 800, 120);
+  run('#prog', { strokeDashoffset: [1, .375] }, 1300, 1200);
+  run('#route', { strokeDashoffset: [1, 0] }, 1500, 1200);
+  run('#hike', { strokeDashoffset: [1, 0] }, 1800, 1000);
+
+  const t = $('#t'), t0 = performance.now() + 1300;
+  const tick = now => {
+    const k = Math.min(Math.max((now - t0) / 1200, 0), 1);
+    t.textContent = Math.round(19 * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  t.textContent = 0;
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
