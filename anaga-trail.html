@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chamorga – Roque Bermejo · Trail guide</title>
+<title>Chamorga – Roque Bermejo · Guía de senderos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -86,7 +86,7 @@ button{cursor:pointer}
 .chart{flex:1;width:100%;min-height:0;margin:6px 0 5px}
 .chart text{font:500 9.5px var(--mono);fill:var(--ink);opacity:.6}
 .tabs{height:38px;display:flex;gap:4px;padding:4px;border-radius:11px}
-.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;font-size:10.5px}
+.tab{flex:auto;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;font-size:10.5px}
 .tab .i{width:13px;height:13px}
 .tab[aria-pressed=true]{background:var(--amber-l)}
 
@@ -125,6 +125,8 @@ button{cursor:pointer}
   .title{font-size:clamp(46px,13vw,64px);white-space:normal;line-height:.98}
   .chips{flex-wrap:wrap}
   #search,#poi,#photo,#alt,#weather,#trail{left:auto;top:auto;width:auto}
+  .tabs{gap:2px}
+  .tab{padding:0 3px;font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){.plate video{display:none}}
 </style>
@@ -155,29 +157,29 @@ button{cursor:pointer}
   </div>
 
   <header class="head">
-    <div class="logo glass" aria-label="Trail guide home"><svg class="i"><use href="#i-asterisk"/></svg></div>
-    <div class="user glass"><span class="mono" style="letter-spacing:-.2em">::</span><b>Mira Holt</b><span class="ring" title="Online"></span></div>
-    <nav class="crumb" aria-label="Breadcrumb">
-      <a href="#"><svg class="i"><use href="#i-back"/></svg>Back to Explore</a>
-      <span>Spain / Tenerife / Anaga Rural Park /</span>
+    <div class="logo glass" aria-label="Inicio de la guía de senderos"><svg class="i"><use href="#i-asterisk"/></svg></div>
+    <div class="user glass"><span class="mono" style="letter-spacing:-.2em">::</span><b>Mira Holt</b><span class="ring" title="En línea"></span></div>
+    <nav class="crumb" aria-label="Ruta de navegación">
+      <a href="#"><svg class="i"><use href="#i-back"/></svg>Volver a Explorar</a>
+      <span>España / Tenerife / Parque Rural de Anaga /</span>
     </nav>
     <h1 class="title">Chamorga – Roque Bermejo</h1>
     <div class="chips mono">
       <span class="chip"><span class="disc"><svg class="i"><use href="#i-loop"/></svg></span>Circular · PR-TF 6.1 + 6</span>
-      <span class="chip"><svg class="i"><use href="#i-mountain"/></svg>Anaga cliffs &amp; lighthouse</span>
+      <span class="chip"><svg class="i"><use href="#i-mountain"/></svg>Acantilados y faro de Anaga</span>
     </div>
   </header>
 
-  <section id="search" class="card glass" aria-label="Search">
-    <p class="hey">Hey, Mira!</p>
-    <p class="loc">Santa Cruz de Tenerife, Spain ˄</p>
+  <section id="search" class="card glass" aria-label="Buscar">
+    <p class="hey">¡Hola, Mira!</p>
+    <p class="loc">Santa Cruz de Tenerife, España ˄</p>
     <label class="field panel mono">
-      <input type="search" placeholder="Search by anything" aria-label="Search by anything">
+      <input type="search" placeholder="Busca lo que quieras" aria-label="Busca lo que quieras">
       <svg class="i"><use href="#i-search"/></svg>
     </label>
   </section>
 
-  <section id="poi" class="card glass" aria-label="Points of interest">
+  <section id="poi" class="card glass" aria-label="Puntos de interés">
     <svg class="map" viewBox="0 0 358 215" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <path id="contours" fill="none" stroke="#c9c5bc" stroke-width="1"/>
       <!-- real GPX track (rutasdetenerife.com), projected to the card -->
@@ -186,43 +188,43 @@ button{cursor:pointer}
       <g transform="translate(32 196)"><path fill="#7C6CF2" d="M0 0C-3-6-11-11-11-20A11 11 0 1 1 11-20C11-11 3-6 0 0Z"/><path fill="#fff" d="M-6-16-2-23 1-19 2.5-21 6-16Z"/></g>
       <g transform="translate(96.6 124.4)"><path fill="#F59E0B" d="M0 0C-3-6-11-11-11-20A11 11 0 1 1 11-20C11-11 3-6 0 0Z"/><circle cy="-20" r="4" fill="#fff"/></g>
     </svg>
-    <span class="lbl mono">Points of interest</span>
+    <span class="lbl mono">Puntos de interés</span>
   </section>
 
-  <section id="photo" aria-label="Trail photos">
-    <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/8097efdf-745f-4a23-8b33-0bed6ee16bc7.jpg" alt="Hiker in an orange jacket and backpack looking over a forested valley and lake">
+  <section id="photo" aria-label="Fotos del sendero">
+    <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/8097efdf-745f-4a23-8b33-0bed6ee16bc7.jpg" alt="Senderista con chaqueta naranja y mochila contemplando un valle boscoso y un lago">
     <div class="pbar">
-      <button class="play" aria-label="Play trail video"><svg class="i"><use href="#i-play"/></svg></button>
-      <span class="count"><svg class="i"><use href="#i-photo"/></svg>22 Photos</span>
+      <button class="play" aria-label="Reproducir vídeo del sendero"><svg class="i"><use href="#i-play"/></svg></button>
+      <span class="count"><svg class="i"><use href="#i-photo"/></svg>22 fotos</span>
     </div>
   </section>
 
-  <section id="alt" class="card glass" aria-label="Altitude profile">
+  <section id="alt" class="card glass" aria-label="Perfil de altitud">
     <div class="row mono">
-      <span class="lbl">Altitude</span>
-      <span class="legend">Total gain <span><i style="background:var(--amber)"></i>Hike</span><span><i style="background:#b9b5ab"></i>Descent</span></span>
+      <span class="lbl">Altitud</span>
+      <span class="legend">Desnivel total <span><i style="background:var(--amber)"></i>Subida</span><span><i style="background:#b9b5ab"></i>Descenso</span></span>
     </div>
-    <svg class="chart" viewBox="0 0 359 124" role="img" aria-label="Elevation profile: 508 m at Chamorga, 665 m high point at Tafada, down to 27 m at Roque Bermejo, back to Chamorga">
+    <svg class="chart" viewBox="0 0 359 124" role="img" aria-label="Perfil de altitud: 508 m en Chamorga, punto más alto de 665 m en Tafada, bajada hasta 27 m en Roque Bermejo y regreso a Chamorga">
       <line x1="0" x2="359" y1="104" y2="104" stroke="#2E2D2A" stroke-opacity=".25"/>
       <path id="descent" fill="none" stroke="#9d998f" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" stroke-linejoin="round"
         d="M55.4 22.3 65.7 24.8 76.0 31.5 86.3 35.8 96.6 41.0 106.9 49.8 117.2 58.7 127.5 64.6 137.8 71.4 148.1 78.3 158.3 86.3 168.6 89.6 178.9 92.0 189.2 94.6 199.5 97.9 209.8 94.7 220.1 91.2 230.4 86.5 240.7 81.1 251.0 76.2 261.2 72.3 271.5 67.0 281.8 65.7 292.1 62.3 302.4 56.6 312.7 53.9 323.0 49.4 333.3 47.8 343.6 43.0 353.8 41.3 355.0 41.3"/>
       <path id="hike" class="draw" pathLength="1" fill="none" stroke="#2E2D2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
         d="M4.0 41.0 14.3 36.8 24.6 31.0 34.9 31.1 45.2 25.5 55.4 22.3"/>
       <circle cx="195.5" cy="100.6" r="3.5" fill="#F6B733"><title>Roque Bermejo · 27 m</title></circle>
-      <circle cx="355" cy="41.3" r="3.5" fill="#F6B733"><title>Chamorga · finish</title></circle>
+      <circle cx="355" cy="41.3" r="3.5" fill="#F6B733"><title>Chamorga · llegada</title></circle>
       <circle cx="55.4" cy="22.3" r="5" fill="#F6B733" stroke="#fff" stroke-width="2"><title>Tafada · 665 m</title></circle>
       <text x="0" y="10">665 m</text><text x="0" y="120">0 km</text><text x="55.4" y="120" text-anchor="middle">1,25 km</text>
     </svg>
-    <div class="tabs panel mono" role="group" aria-label="Chart view">
-      <button class="tab" aria-pressed="false">Slopes</button>
-      <button class="tab" aria-pressed="true"><svg class="i"><use href="#i-mountain"/></svg>Altitude</button>
-      <button class="tab" aria-pressed="false"><svg class="i"><use href="#i-snow"/></svg>Seasons</button>
-      <button class="tab" aria-pressed="false">Types</button>
+    <div class="tabs panel mono" role="group" aria-label="Vista del gráfico">
+      <button class="tab" aria-pressed="false">Pendientes</button>
+      <button class="tab" aria-pressed="true"><svg class="i"><use href="#i-mountain"/></svg>Altitud</button>
+      <button class="tab" aria-pressed="false"><svg class="i"><use href="#i-snow"/></svg>Estaciones</button>
+      <button class="tab" aria-pressed="false">Tipos</button>
     </div>
   </section>
 
-  <section id="weather" class="card glass" aria-label="Weather">
-    <span class="lbl mono">Weather</span>
+  <section id="weather" class="card glass" aria-label="Tiempo">
+    <span class="lbl mono">Tiempo</span>
     <div class="gauge panel">
       <svg viewBox="0 0 275 242" aria-hidden="true">
         <defs><linearGradient id="arc" x1="45" x2="230" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E7E1D3"/><stop offset=".55" stop-color="#F8C44C"/><stop offset="1" stop-color="#F6B12A"/></linearGradient></defs>
@@ -231,21 +233,21 @@ button{cursor:pointer}
         <path id="prog" class="draw" pathLength="1" style="stroke-dashoffset:.375" d="M45.5 160A92 92 0 0 1 229.5 160" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
         <circle cx="45.5" cy="160" r="8" fill="#fff"/><circle cx="229.5" cy="160" r="8" fill="#fff"/>
       </svg>
-      <span class="pill mono">Entire trail</span>
+      <span class="pill mono">Todo el sendero</span>
       <div class="temp"><span id="t">19</span>°</div>
-      <div class="scale mono"><span>14°</span><span>Sunny</span><span>. 22°</span></div>
+      <div class="scale mono"><span>14°</span><span>Soleado</span><span>. 22°</span></div>
     </div>
     <div class="tiles">
-      <div class="tile panel"><span class="top mono"><span class="disc"><svg class="i"><use href="#i-wind"/></svg></span>Wind</span><span class="val mono">22 km/h</span></div>
-      <div class="tile panel"><span class="top mono"><span class="disc lt"><svg class="i"><use href="#i-sunset"/></svg></span>Sunset</span><span class="val mono">18:11</span></div>
+      <div class="tile panel"><span class="top mono"><span class="disc"><svg class="i"><use href="#i-wind"/></svg></span>Viento</span><span class="val mono">22 km/h</span></div>
+      <div class="tile panel"><span class="top mono"><span class="disc lt"><svg class="i"><use href="#i-sunset"/></svg></span>Atardecer</span><span class="val mono">18:11</span></div>
     </div>
   </section>
 
-  <section id="trail" class="card glass" aria-label="Trail info">
-    <span class="lbl mono">Trail info</span>
-    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-route"/></svg></span><div><p class="big">9.8 km</p><p class="cap mono">Distance</p></div></div>
-    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-clock"/></svg></span><div><p class="big">3 hr</p><p class="cap mono">Duration</p></div></div>
-    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-gain"/></svg></span><div><p class="big">680 m</p><p class="cap mono">Elevation gain</p></div></div>
+  <section id="trail" class="card glass" aria-label="Info del sendero">
+    <span class="lbl mono">Info del sendero</span>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-route"/></svg></span><div><p class="big">9,8 km</p><p class="cap mono">Distancia</p></div></div>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-clock"/></svg></span><div><p class="big">3 h</p><p class="cap mono">Duración</p></div></div>
+    <div class="stat panel"><span class="sq"><svg class="i"><use href="#i-gain"/></svg></span><div><p class="big">680 m</p><p class="cap mono">Desnivel positivo</p></div></div>
   </section>
 </main>
 
