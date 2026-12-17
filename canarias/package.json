@@ -1,0 +1,13 @@
+{
+  "name": "senderos-canarias",
+  "private": true,
+  "description": "Senderos de Canarias: mapa 3D y fichas de los senderos oficiales de las ocho islas. HTML/CSS/JS sin build.",
+  "scripts": {
+    "start": "npx --yes serve -l 8080 .",
+    "build:data": "node scripts/build-data.mjs",
+    "test": "node --test 'scripts/*.test.mjs' && node check.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

@@ -1,0 +1,141 @@
+// Smoke test in a real browser: `node check.cjs` (needs Playwright + Chromium).
+// Open-Meteo and Wikimedia Commons are stubbed with known data; map tiles stay live.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const URL = 'file://' + path.join(__dirname, 'index.html');
+
+const FORECAST = { daily: { time: ['2026-12-17', '2026-12-18', '2026-12-19'], weather_code: [1, 61, 3], temperature_2m_max: [19.4, 18, 17], temperature_2m_min: [12.6, 11, 10], precipitation_probability_max: [5, 70, null], wind_speed_10m_max: [22.2, 30, 15] } };
+function archive() { // two years, constant within each month: Jan max 20.5 / min 10.5, Feb rain 2 mm a day
+  const d = { time: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_sum: [] };
+  for (const y of [2015, 2016]) for (let m = 1; m <= 12; m++) for (let day = 1; day <= 28; day++) {
+    d.time.push(`${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+    d.temperature_2m_max.push(20 + m / 2); d.temperature_2m_min.push(10 + m / 2); d.precipitation_sum.push(m === 2 ? 2 : 0.5);
+  }
+  return { daily: d };
+}
+const photo = (i, title, artist) => ({ index: i, title, imageinfo: [{ mime: 'image/jpeg', thumburl: `https://upload.wikimedia.org/x/${i}.jpg`, descriptionurl: `https://commons.wikimedia.org/wiki/${i}`, extmetadata: { Artist: { value: artist }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] });
+const COMMONS = { query: { pages: {
+  1: photo(1, 'File:Roque Bermejo desde Tafada.jpg', '<a href="//commons.wikimedia.org/wiki/User:Ana">Ana</a><img src=x onerror="window.__xss=1">'),
+  2: photo(2, 'File:Mapa de Anaga.jpg', 'Someone'), // a map: filtered out
+  3: photo(3, 'File:Faro de Anaga.jpg', 'Luis'),
+} } };
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const errors = [];
+  async function open(viewport, { meteo = 'ok', commons = 'ok' } = {}) {
+    const ctx = await browser.newContext({ viewport, acceptDownloads: true });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(/api\.open-meteo\.com/, r => meteo === 'ok' ? r.fulfill({ json: FORECAST }) : r.abort());
+    await page.route(/archive-api\.open-meteo\.com/, r => meteo === 'ok' ? r.fulfill({ json: archive() }) : r.abort());
+    await page.route(/commons\.wikimedia\.org\/w\/api/, r => commons === 'ok' ? r.fulfill({ json: COMMONS }) : r.fulfill({ status: 429, body: 'Too many requests' }));
+    await page.route(/upload\.wikimedia\.org/, r => r.fulfill({ status: 404 }));
+    await page.goto(URL);
+    await page.waitForFunction(() => document.querySelector('#count').textContent.includes('562'));
+    return page;
+  }
+  const text = (page, sel) => page.locator(sel).first().innerText();
+  const cards = page => page.locator('#list .trail').count();
+
+  const page = await open({ width: 1440, height: 900 });
+  assert.equal(await text(page, '#count'), '562 senderos');
+  assert.equal(await cards(page), 40);
+  assert.ok(await page.locator('#more').isVisible());
+
+  // decoded geometry agrees with the build's distances; titles are clean
+  const bad = await page.evaluate(() => [...window.__trails.byId.values()].filter(t => Math.abs(t.rawLen / 1000 - t.km) > Math.max(0.06, t.km * 0.03) || /^[\s(,.:–-]/.test(t.title)).map(t => `${t.id} ${t.title} ${t.km} ${t.rawLen}`));
+  assert.deepEqual(bad, []);
+
+  await page.click('#islands button[data-island="TF"]');
+  assert.equal(await text(page, '#count'), '178 senderos');
+  assert.ok((await page.locator('#list .t-ref').allInnerTexts()).every(s => s.includes('Tenerife')));
+  await page.fill('#q', 'chamorga');
+  const found = await page.locator('#list .trail').allInnerTexts();
+  assert.ok(found.length >= 2 && found.every(s => /chamorga/i.test(s)), found.join('|'));
+  await page.fill('#q', 'zzzz');
+  assert.ok(await page.locator('#empty').isVisible());
+  await page.fill('#q', '');
+  await page.click('#islands button[data-island=""]');
+  await page.selectOption('#f-dif', '4');
+  assert.ok((await page.locator('#list .t-meta').allInnerTexts()).every(s => s.includes('Muy difícil')));
+  await page.selectOption('#f-dif', '');
+
+  // detail: PR-TF 6.1 Chamorga – Faro de Punta Anaga
+  const id = await page.evaluate(() => [...window.__trails.byId.values()].find(t => t.ref === 'PR-TF 6.1').id);
+  await page.evaluate(id => { location.hash = `#/t/${id}`; }, id);
+  await page.waitForSelector('#detail:not([hidden])');
+  assert.ok(await page.locator('#explore').isHidden());
+  assert.equal(await text(page, '#d-name'), 'Chamorga – Faro de Punta Anaga');
+  assert.equal(await text(page, '#d-km'), '2,8 km');
+  assert.match(await text(page, '#d-updown'), /^\+\d+ m\n−\d+ m$/);
+  assert.equal(await page.locator('#profile svg path.ln').count(), 1);
+  assert.equal(await page.locator('#sectors > li').count(), 1);
+  await page.waitForSelector('#sectors figure');
+  assert.equal(await page.locator('#sectors figure').count(), 2, 'the map image is filtered out');
+  assert.equal(await text(page, '#sectors figcaption'), 'Foto: Ana, CC BY-SA 4.0');
+  assert.equal(await page.evaluate(() => window.__xss), undefined, 'Commons HTML must not run');
+  await page.waitForSelector('#forecast td.temp');
+  assert.deepEqual(await page.locator('#forecast tr').first().locator('td').allInnerTexts(), ['Hoy', 'Poco nuboso', '19° / 13°', 'Lluvia 5 %, viento 22 km/h']);
+  assert.equal(await page.locator('#forecast tr').nth(2).locator('td').nth(3).innerText(), 'Viento 15 km/h', 'missing rain probability is left out');
+  await page.waitForSelector('#climate-table tbody tr', { state: 'attached' });
+  assert.equal(await page.locator('#climate-table tbody tr').count(), 12);
+  const cells = await page.locator('#climate-table tbody tr').first().locator('th, td').allTextContents();
+  assert.deepEqual(cells, ['ene', '20,5', '10,5', '14']);
+  assert.equal(await page.locator('#climate-table tbody tr').nth(1).locator('td').nth(2).textContent(), '56');
+  assert.equal(await page.locator('#chart-temp .hit').count(), 12);
+
+  // profile is keyboard operable and drives the map marker
+  await page.focus('#profile');
+  await page.keyboard.press('End');
+  const len = await page.evaluate(id => Math.round(window.__trails.byId.get(id).len), id);
+  assert.equal(await page.getAttribute('#profile', 'aria-valuenow'), String(len));
+  assert.match(await page.getAttribute('#profile', 'aria-valuetext'), /^km 2,80, \d+ m, pendiente [+-]?\d+ %$/);
+
+  // the camera keeps the requested pitch and is not referenced to the seabed (it was −4800 m and fell to 25° before the fixes)
+  await page.waitForFunction(() => { const m = window.__trails.map; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 60000 });
+  await page.waitForTimeout(500);
+  const cam = await page.evaluate(() => ({ elev: window.__trails.map.transform.elevation, pitch: window.__trails.map.getPitch() }));
+  assert.ok(cam.elev >= 0 && cam.pitch > 45, `camera ${JSON.stringify(cam)}`);
+
+  // GPX download
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#gpx')]);
+  const gpx = fs.readFileSync(await dl.path(), 'utf8');
+  const pts = await page.evaluate(id => window.__trails.byId.get(id).parts.flat().length, id);
+  assert.equal((gpx.match(/<trkpt /g) || []).length, pts);
+  assert.match(gpx, /<name>Chamorga – Faro de Punta Anaga<\/name>/);
+  assert.equal(dl.suggestedFilename(), 'pr-tf-6-1-chamorga-faro-de-punta-anaga.gpx');
+
+  // English, then back
+  await page.click('#lang');
+  assert.equal(await text(page, '#h-profile'), 'Elevation profile');
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.equal(await text(page, '#forecast td'), 'Today');
+  await page.click('#lang');
+  assert.equal(await text(page, '#h-profile'), 'Perfil de elevación');
+
+  await page.click('.back');
+  await page.waitForSelector('#explore:not([hidden])');
+  assert.ok(await page.locator('#detail').isHidden());
+
+  // failures explain themselves instead of showing invented numbers
+  const off = await open({ width: 1440, height: 900 }, { meteo: 'down', commons: 'limited' });
+  await off.evaluate(id => { location.hash = `#/t/${id}`; }, id);
+  await off.waitForFunction(() => document.querySelector('#forecast').textContent.includes('No se pudo cargar'));
+  await off.waitForFunction(() => document.querySelector('#sectors').textContent.includes('No se pudieron cargar las fotos'));
+  assert.equal(await off.locator('#climate-table tr').count(), 0);
+
+  // phone: map on top, list below, nothing wider than the screen
+  const phone = await open({ width: 390, height: 844 });
+  const [mapBox, listBox] = await Promise.all([phone.locator('#map').boundingBox(), phone.locator('#explore').boundingBox()]);
+  assert.ok(mapBox.height > 300 && listBox.y >= mapBox.y + mapBox.height - 1, JSON.stringify({ mapBox, listBox }));
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const tools = await phone.locator('.map-tools').boundingBox(), brand = await phone.locator('.brand').boundingBox();
+  assert.ok(tools.y >= brand.y + brand.height, 'map buttons clear the header');
+
+  assert.deepEqual(errors, []);
+  await browser.close();
+  console.log('check ok');
+})().catch(e => { console.error(e); process.exit(1); });

@@ -32,3 +32,7 @@ Comprueba las posiciones de cada tarjeta a 1440×900 y a 2×, el cambio de ruta,
 - Siete Cañadas: [webtenerife.com](https://www.webtenerife.com/que-hacer/naturaleza/senderismo/senderos/siete-canadas/); perfil de altitud del GPX con elevaciones de Open-Meteo.
 - Fotos: webtenerife.com (Turismo de Tenerife), enlazadas directamente. Pide permiso antes de publicar la página.
 - Tiempo: previsión en directo de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+
+## Senderos de Canarias
+
+La web completa con los 562 senderos de las ocho islas, mapa 3D y fichas detalladas está en [`canarias/`](canarias/README.md).

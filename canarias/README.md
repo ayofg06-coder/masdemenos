@@ -1,0 +1,67 @@
+# Senderos de Canarias
+
+Mapa 3D y fichas de las 562 rutas de senderismo de las ocho islas recogidas en OpenStreetMap, sobre todo las redes oficiales GR, PR y SL. Es HTML, CSS y JavaScript sin framework ni build, en español e inglés.
+
+- **Mapa:** relieve 3D con ortofoto o mapa topográfico del IGN. A escala de archipiélago muestra un relieve en color que incluye el fondo marino.
+- **Buscador:** por isla, dificultad, distancia, desnivel, tipo (circular o lineal) y red (GR, PR, SL).
+- **Ficha de cada sendero:**
+  - Distancia, subida y bajada, altitudes y tiempo según el método MIDE.
+  - Perfil interactivo enlazado al mapa; también se recorre con el teclado.
+  - Vuelo en 3D sobre el trazado.
+  - Sectores con fotos de Wikimedia Commons tomadas cerca de cada uno.
+  - Previsión de 3 días y clima medio mensual (2015–2024).
+  - Descarga GPX y enlace para compartir.
+
+## Abrirla
+
+Haz doble clic en `index.html`. Necesita conexión a internet: el mapa, el relieve, el tiempo y las fotos se cargan de sus servicios.
+
+Para servirla en local:
+
+```bash
+npm start
+```
+
+y abre http://localhost:8080
+
+## Regenerar los datos
+
+`data/trails.js` sale de OpenStreetMap y del relieve de AWS Terrain Tiles. Para actualizarlo con los cambios de OSM:
+
+```bash
+npm run build:data
+```
+
+Las descargas se guardan en `.cache/`. Borra esa carpeta para volver a bajar los senderos.
+
+## Comprobar
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+- **Pruebas unitarias del procesado:** cosido de tramos, remuestreo, simplificación, decodificación del relieve, desnivel, MIDE y codificación.
+- **Comprobación en un navegador real:** usa Open-Meteo y Commons simulados y cubre:
+  - Lista, filtros y búsqueda.
+  - Que los 562 trazados cuadren con sus distancias.
+  - La ficha, el perfil con teclado y la cámara 3D.
+  - La descarga GPX, el cambio de idioma, los errores de red y el móvil.
+
+## Cómo se calculan los datos
+
+- **Distancia y desnivel:** sobre el trazado de OpenStreetMap muestreado cada 20 m, con un modelo de elevación de unos 30 m y un umbral de 4 m contra el ruido. Pueden diferir de las cifras oficiales, a menudo en un ±20 % para el desnivel. Si OSM tiene la distancia oficial, la ficha la muestra aparte.
+- **Tiempo:** método MIDE (4 km/h en llano, 400 m/h subiendo, 600 m/h bajando), sin paradas.
+- **Dificultad:** estimada a partir del esfuerzo MIDE. Sube un nivel si la pendiente media pasa de 150 m/km.
+- **Clima:** medias de 2015 a 2024 del reanálisis ERA5 en el punto medio y a la altitud media del sendero. La previsión es la del inicio del sendero.
+- **Fotos:** búsqueda geográfica en Wikimedia Commons alrededor del centro de cada sector. Hay zonas sin fotos.
+
+## Fuentes y licencias
+
+- **Senderos:** © colaboradores de OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright). `data/trails.js` es una base de datos derivada y se comparte con la misma licencia.
+- **Ortofoto PNOA y mapa topográfico MTN:** © [Instituto Geográfico Nacional](https://www.ign.es), CC BY 4.0.
+- **Relieve:** [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) en AWS Open Data.
+- **Tiempo y clima:** [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
+- **Fotos:** cada una con su autor y licencia de [Wikimedia Commons](https://commons.wikimedia.org).
+- **Mapa:** [MapLibre GL JS](https://maplibre.org) 5.24.2 desde unpkg, con hash de integridad.
