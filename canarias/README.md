@@ -2,7 +2,7 @@
 
 Mapa 3D y fichas de las 562 rutas de senderismo de las ocho islas recogidas en OpenStreetMap, sobre todo las redes oficiales GR, PR y SL. Es HTML, CSS y JavaScript sin framework ni build, en español e inglés.
 
-- **Mapa:** relieve 3D con cuatro capas a elegir en el botón «Capas», como el panel de openstreetmap.org: Satélite (ortofoto del IGN), Estándar, CyclOSM y Humanitario. Cada tarjeta muestra una vista previa de su mapa. Con Satélite, a escala de archipiélago se ve un relieve en color que incluye el fondo marino.
+- **Mapa:** relieve 3D con cinco capas a elegir en el botón «Capas», como el panel de openstreetmap.org: Satélite (ortofoto del IGN), OpenTopoMap, Estándar, CyclOSM y Humanitario. Cada tarjeta muestra una vista previa de su mapa. Con Satélite, a escala de archipiélago se ve un relieve en color que incluye el fondo marino.
 - **Buscador:** por isla, dificultad, distancia, desnivel, tipo (circular o lineal) y red (GR, PR, SL).
 - **Ficha de cada sendero:** un panel de ventanas sobre el mapa a pantalla completa. Cada ventana se minimiza a su barra de título y se vuelve a abrir por separado. En pantallas de menos de 1100 px las ventanas se apilan bajo el mapa.
   - Distancia, subida y bajada, altitudes y tiempo según el método MIDE.
@@ -76,7 +76,9 @@ npm test
 
 - **Senderos:** © colaboradores de OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright). `data/trails.js` es una base de datos derivada y se comparte con la misma licencia.
 - **Ortofoto PNOA:** © [Instituto Geográfico Nacional](https://www.ign.es), CC BY 4.0.
-- **Capas Estándar, CyclOSM y Humanitario:** teselas de [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) y de [OpenStreetMap France](https://openstreetmap.fr) (estilos [CyclOSM](https://www.cyclosm.org) y [HOT](https://www.hotosm.org)). Son gratuitas y sin clave, pero solo para un uso ligero: con mucho tráfico hay que pasar a un servicio de teselas propio o de pago.
+- **Capas Estándar, CyclOSM y Humanitario:** teselas de [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) y de [OpenStreetMap France](https://openstreetmap.fr) (estilos [CyclOSM](https://www.cyclosm.org) y [HOT](https://www.hotosm.org)).
+- **Capa OpenTopoMap:** © [OpenTopoMap](https://opentopomap.org) (CC BY-SA), con datos de OpenStreetMap y relieve SRTM.
+- **Uso de las teselas:** las de OpenStreetMap, OpenStreetMap France y OpenTopoMap son gratuitas y sin clave, pero solo para un uso ligero: con mucho tráfico hay que pasar a un servicio de teselas propio o de pago.
 - **Relieve:** [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) en AWS Open Data.
 - **Tiempo y clima:** [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - **Fotos:** cada una con su autor y licencia de [Wikimedia Commons](https://commons.wikimedia.org).

@@ -154,24 +154,26 @@ for (const i of JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.webman
   // layers panel: openstreetmap.org-style cards under the button, one base map at a time, Escape closes it
   await page.click('#layers-btn');
   await page.waitForSelector('#layers:popover-open');
-  assert.equal(await page.locator('#layers .layer').count(), 4);
+  assert.equal(await page.locator('#layers .layer').count(), 5);
   assert.match(await page.getAttribute('#layers input[value="osm"] + img', 'src'), /^https:\/\/tile\.openstreetmap\.org\/1[0-6]\/\d+\/\d+\.png$/);
   const [panel, btn] = await Promise.all([page.locator('#layers').boundingBox(), page.locator('#layers-btn').boundingBox()]);
   assert.ok(panel.y >= btn.y + btn.height && panel.x >= 0 && panel.x + panel.width <= 1440, `panel ${JSON.stringify(panel)}`);
-  const read = () => ['ortho', 'osm', 'cyclosm', 'hot', 'labels', 'hillshade'].map(id => window.__trails.map.getLayoutProperty(id, 'visibility') ?? 'visible').join(' ');
+  const read = () => ['ortho', 'otm', 'osm', 'cyclosm', 'hot', 'labels', 'hillshade'].map(id => window.__trails.map.getLayoutProperty(id, 'visibility') ?? 'visible').join(' ');
   const bases = async want => { // the switch waits for the map's load event, so give it a moment
     await page.waitForFunction(`(${read})() === ${JSON.stringify(want)}`, null, { timeout: 10000 }).catch(() => {});
     assert.equal(await page.evaluate(read), want);
   };
+  await page.click('#layers .layer:has([value="otm"])');
+  await bases('none visible none none none none visible');
   await page.click('#layers .layer:has([value="cyclosm"])');
-  await bases('none none visible none none visible');
+  await bases('none none none visible none none visible');
   await page.keyboard.press('ArrowRight'); // native radios: the arrows move to the next map
-  await bases('none none none visible none visible');
+  await bases('none none none none visible none visible');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#layers:popover-open').count(), 0);
   await page.click('#layers-btn');
   await page.click('#layers .layer:has([value="ortho"])');
-  await bases('visible none none none visible none');
+  await bases('visible none none none none visible none');
   await page.click('#w-stats dl'); // a click outside closes it
   assert.equal(await page.locator('#layers:popover-open').count(), 0);
 

@@ -53,7 +53,7 @@
       about: 'Sobre el sendero', noDesc: 'OpenStreetMap no tiene descripción de este sendero.',
       start: 'Inicio', end: 'Final', operator: 'Gestiona', web: 'Web', officialKm: 'Distancia oficial', osm: 'OpenStreetMap', osmLink: 'Ver o mejorar el trazado',
       method: 'Distancia y desnivel calculados sobre el trazado de OpenStreetMap con un modelo de elevación de unos 30 m: pueden diferir de las cifras oficiales. El tiempo sigue el método MIDE sin paradas y la dificultad es una estimación a partir de él.',
-      credits: 'Senderos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL). Ortofoto PNOA © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Mapas Estándar, <a href="https://www.cyclosm.org">CyclOSM</a> y Humanitario (<a href="https://www.hotosm.org">HOT</a>): OpenStreetMap y <a href="https://openstreetmap.fr">OpenStreetMap France</a>. Relieve: Mapzen Terrain Tiles en AWS Open Data. Tiempo y clima: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Fotos: autores de <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.',
+      credits: 'Senderos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL). Ortofoto PNOA © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Mapas Estándar, <a href="https://www.cyclosm.org">CyclOSM</a> y Humanitario (<a href="https://www.hotosm.org">HOT</a>): OpenStreetMap y <a href="https://openstreetmap.fr">OpenStreetMap France</a>. <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA) con relieve SRTM. Relieve: Mapzen Terrain Tiles en AWS Open Data. Tiempo y clima: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Fotos: autores de <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.',
       langBtn: ['EN', 'en', 'Switch to English'],
       sky: ['Despejado', 'Poco nuboso', 'Intervalos', 'Nublado', 'Niebla', 'Llovizna', 'Lluvia', 'Nieve', 'Chubascos', 'Chubascos de nieve', 'Tormenta'],
     },
@@ -86,7 +86,7 @@
       about: 'About this trail', noDesc: 'OpenStreetMap has no description for this trail.',
       start: 'Start', end: 'End', operator: 'Managed by', web: 'Website', officialKm: 'Official distance', osm: 'OpenStreetMap', osmLink: 'View or improve the route',
       method: 'Distance and ascent are computed on the OpenStreetMap route with a ~30 m elevation model and may differ from official figures. Time follows the MIDE method without stops; difficulty is estimated from it.',
-      credits: 'Trails © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). PNOA orthophoto © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Standard, <a href="https://www.cyclosm.org">CyclOSM</a> and Humanitarian (<a href="https://www.hotosm.org">HOT</a>) maps: OpenStreetMap and <a href="https://openstreetmap.fr">OpenStreetMap France</a>. Terrain: Mapzen Terrain Tiles on AWS Open Data. Weather and climate: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Photos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a> authors.',
+      credits: 'Trails © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). PNOA orthophoto © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Standard, <a href="https://www.cyclosm.org">CyclOSM</a> and Humanitarian (<a href="https://www.hotosm.org">HOT</a>) maps: OpenStreetMap and <a href="https://openstreetmap.fr">OpenStreetMap France</a>. <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA) with SRTM relief. Terrain: Mapzen Terrain Tiles on AWS Open Data. Weather and climate: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Photos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a> authors.',
       langBtn: ['ES', 'es', 'Cambiar a español'],
       sky: ['Clear', 'Mainly clear', 'Partly cloudy', 'Overcast', 'Fog', 'Drizzle', 'Rain', 'Snow', 'Showers', 'Snow showers', 'Thunderstorm'],
     },
@@ -165,14 +165,15 @@
   const DEM = { type: 'raster-dem', tiles: ['https://' + TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Relieve: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>' };
   const LAND = { ...DEM, tiles: ['sealevel://' + TILES] };
   const IGN_ATTR = 'PNOA © <a href="https://www.ign.es">IGN</a> CC BY 4.0';
-  const OSMFR = s => ['a', 'b', 'c'].map(h => `https://${s.replace('{s}', h)}/{z}/{x}/{y}.png`);
-  // The free, keyless base maps of openstreetmap.org's layer panel (its other four need an API key of our own)
-  // shortcut: OSM's and OSM France's tile servers allow light use only; move to a paid or self-hosted tile service if traffic grows
+  const ABC = s => ['a', 'b', 'c'].map(h => `https://${s.replace('{s}', h)}/{z}/{x}/{y}.png`);
+  // The free, keyless base maps of openstreetmap.org's layer panel (its other four need an API key of our own), plus OpenTopoMap for hikers
+  // shortcut: the OSM, OSM France and OpenTopoMap tile servers allow light use only; move to a paid or self-hosted tile service if traffic grows
   const BASES = {
     ortho: { tiles: [IGN('pnoa-ma', 'OI.OrthoimageCoverage', 'image/jpeg')], tileSize: 256, minzoom: 9, maxzoom: 19, attribution: IGN_ATTR },
+    otm: { tiles: ABC('{s}.tile.opentopomap.org'), tileSize: 256, maxzoom: 17, attribution: '<a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA) · SRTM' },
     osm: { tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19 },
-    cyclosm: { tiles: OSMFR('{s}.tile-cyclosm.openstreetmap.fr/cyclosm'), tileSize: 256, maxzoom: 20, attribution: '<a href="https://www.cyclosm.org">CyclOSM</a> · <a href="https://openstreetmap.fr">OSM France</a>' },
-    hot: { tiles: OSMFR('tile-{s}.openstreetmap.fr/hot'), tileSize: 256, maxzoom: 20, attribution: '<a href="https://www.hotosm.org">HOT</a> · <a href="https://openstreetmap.fr">OSM France</a>' },
+    cyclosm: { tiles: ABC('{s}.tile-cyclosm.openstreetmap.fr/cyclosm'), tileSize: 256, maxzoom: 20, attribution: '<a href="https://www.cyclosm.org">CyclOSM</a> · <a href="https://openstreetmap.fr">OSM France</a>' },
+    hot: { tiles: ABC('tile-{s}.openstreetmap.fr/hot'), tileSize: 256, maxzoom: 20, attribution: '<a href="https://www.hotosm.org">HOT</a> · <a href="https://openstreetmap.fr">OSM France</a>' },
   };
   const TERRAIN = { source: 'dem', exaggeration: 1.35 };
   const ARCHIPELAGO = [[-18.2, 27.6], [-13.35, 29.45]];
@@ -216,7 +217,7 @@
         { id: 'relief', type: 'color-relief', source: 'relief', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
           -4000, '#070B4A', -2500, '#0B1270', -1000, '#0A3C96', -200, '#0070C8', -20, '#18A8C8', 0, '#5FD3D6', 1, '#8F9468', 300, '#7E8A5A', 900, '#66764A', 1600, '#8C7B62', 2300, '#9A8670', 3000, '#BDB2A6', 3700, '#F4F4F4'] } },
         { id: 'ortho', type: 'raster', source: 'ortho', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11.5, 1] } },
-        ...['osm', 'cyclosm', 'hot'].map(id => ({ id, type: 'raster', source: id, layout: { visibility: 'none' } })),
+        ...['otm', 'osm', 'cyclosm', 'hot'].map(id => ({ id, type: 'raster', source: id, layout: { visibility: 'none' } })),
         { id: 'hillshade', type: 'hillshade', source: 'hs', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#0B1270' } },
         { id: 'labels', type: 'raster', source: 'labels', minzoom: 9 },
         { id: 'trails-case', type: 'line', source: 'trails', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#0B1270', 'line-opacity': 0.6, 'line-width': width(2.2) } },
