@@ -244,6 +244,19 @@ for (const i of JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.webman
   assert.ok(wins[0].y >= pm.y + pm.height - 1, 'the header starts below the map');
   wins.forEach((b, i) => { assert.ok(b.width > 360, `window ${i} is full width`); if (i) assert.ok(b.y >= wins[i - 1].y + wins[i - 1].height, `window ${i} is below the one before`); });
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  // phone compact view: one screen with a taller map and a row of tabs at the bottom; a tab opens a full-width sheet over the map
+  await phone.click('[data-view="compact"]');
+  const cm = await phone.locator('#map').boundingBox(), tabs = await Promise.all(WINS.map(s => phone.locator(s).boundingBox()));
+  assert.ok(cm.height > pm.height && await phone.evaluate(() => document.documentElement.scrollHeight <= innerHeight), 'the map grows and the page stops scrolling');
+  tabs.forEach((b, i) => assert.ok(b.height < 60 && b.y + b.height >= 844 - 13 && Math.abs(b.y - tabs[0].y) < 1, `${WINS[i]} is a tab in the bottom row: ${JSON.stringify(b)}`));
+  await phone.click('#w-weather .win-t');
+  await phone.click('#w-profile .win-t'); // the row scrolls sideways to reach it
+  assert.deepEqual(await phone.$$eval('#detail .win-t[aria-expanded="true"]', bs => bs.map(b => b.closest('.win').id)), ['w-profile']);
+  const sheet = await phone.locator('#b-profile').boundingBox(), bar = await phone.locator('.brand').boundingBox();
+  assert.ok(sheet.width > 360 && sheet.y >= bar.y + bar.height && sheet.y + sheet.height <= cm.y + cm.height, `the sheet sits over the map, under the site bar: ${JSON.stringify(sheet)}`);
+  await phone.click('[data-view="panels"]');
+  assert.equal(await phone.locator('#detail .win-t[aria-expanded="false"]').count(), 0);
+  assert.ok(Math.abs((await phone.locator('#map').boundingBox()).height - pm.height) < 2, 'panels bring the stacked layout back');
 
   assert.deepEqual(errors, []);
   await browser.close();

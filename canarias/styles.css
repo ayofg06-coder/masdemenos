@@ -151,6 +151,16 @@ body.detail #panel { display: none; }
 .actions .view button:hover { background: var(--surface); }
 .actions .view button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .actions .view button[aria-pressed="true"] svg { color: var(--ink); }
+.wins { display: contents; } /* the six windows; the compact view makes them one row */
+
+/* Compact view: the windows become one bar of menus along the bottom; each opens upwards, one at a time */
+body.compact :is(.side, .bottom) { display: contents; }
+body.compact .wins { display: flex; gap: 12px; }
+body.compact :is(.dash .win, #w-about) { flex: 0 1 auto; width: auto; height: auto; max-height: none; animation: none; }
+body.compact .win-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* narrow screens shorten the longest titles */
+body.compact .win-t svg { transform: rotate(180deg); } /* points up: the menu opens upwards */
+body.compact .win.min .win-t svg { transform: none; }
+body.compact .win-b { position: absolute; bottom: calc(100% + 8px); padding: 16px; border-radius: var(--r); box-shadow: 0 8px 28px rgb(11 18 112 / .22); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } /* glass, not opaque: Chrome stopped drawing the map above an opaque scrolling sheet */
 .hint { color: var(--ink-2); font-size: 13px; margin: 0 0 8px; }
 
 /* Trail facts */
@@ -284,16 +294,12 @@ body.detail #panel { display: none; }
   body.detail .maplibregl-ctrl-bottom-right { right: calc(var(--side-w) + 12px); bottom: calc(var(--row-h) + 12px); }
   body.detail .maplibregl-ctrl-bottom-left, body.detail .legend { display: none; }
   /* Compact view: the title shrinks and the windows become one bar of menus along the bottom; each opens upwards */
-  body.compact .dash { grid-template: auto / repeat(6, minmax(0, max-content)); align-content: end; }
-  body.compact .d-head { grid-area: auto; position: absolute; top: 12px; left: 12px; right: 272px; margin: 0; }
+  body.compact .dash { display: flex; flex-direction: column; justify-content: flex-end; }
+  body.compact .d-head { position: absolute; top: 12px; left: 12px; right: 272px; margin: 0; }
   body.compact #d-name { font-size: 48px; letter-spacing: -.035em; margin: 6px 0 12px; }
   body.compact #d-name.long { font-size: 40px; }
-  body.compact :is(.side, .bottom) { display: contents; }
-  body.compact :is(.dash .win, #w-about) { grid-area: auto; position: relative; width: auto; height: auto; max-height: none; animation: none; }
-  body.compact .win-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* narrow screens shorten the longest titles */
-  body.compact .win-t svg { transform: rotate(180deg); } /* points up: the menu opens upwards */
-  body.compact .win.min .win-t svg { transform: none; }
-  body.compact .win-b { position: absolute; left: 0; bottom: calc(100% + 8px); width: 420px; max-height: min(560px, 100svh - 200px); padding: 16px; border-radius: var(--r); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgb(11 18 112 / .22); }
+  body.compact .win { position: relative; } /* each menu opens above its own tab */
+  body.compact .win-b { left: 0; width: 420px; max-height: min(560px, 100svh - 200px); }
   body.compact :is(#w-climate, #w-about) .win-b { left: auto; right: 0; } /* the last menus open towards the middle */
   body.detail.compact .maplibregl-ctrl-top-right { right: 0; }
   body.detail.compact .maplibregl-ctrl-bottom-right { right: 0; bottom: 64px; }
@@ -310,8 +316,20 @@ body.detail #panel { display: none; }
   .win { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .win.wide, #w-about { grid-column: 1 / -1; }
   .chip-i, .actions button { background: rgb(255 255 255 / .92); }
-  .actions button.primary { background: var(--turq); color: var(--ink); }
-  .view { display: none; } /* here the windows sit below the map and never cover it */
+  .actions button.primary, .actions button.primary:hover { background: var(--turq); color: var(--ink); } /* :hover too: a tap leaves it hovered, and the desktop navy hid the text */
+  .actions .view { order: -1; } /* first, so the switch stays in sight when the compact row scrolls */
+  /* Compact view here: one screen, the map above and a dock below with the title and a row of tabs that scrolls sideways;
+     each menu opens as a sheet over the map (its containing block is the dock, outside the scrolling row, so it is not clipped) */
+  body.detail.compact { display: flex; flex-direction: column; height: 100vh; height: 100svh; overflow: hidden; }
+  body.detail.compact #map { position: relative; top: auto; flex: 1 1 auto; height: auto; min-height: 0; }
+  body.compact .dash { display: block; padding: 0 0 12px; }
+  body.compact .d-head { margin: 0; padding: 12px 16px; }
+  body.compact #d-name, body.compact #d-name.long { font-size: 24px; letter-spacing: -.02em; margin: 4px 0 8px; }
+  body.compact .actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  body.compact .actions > * { flex: none; }
+  body.compact .wins { gap: 8px; overflow-x: auto; padding: 10px 12px 0; scrollbar-width: thin; } /* thin, not none: a mouse needs it to reach the last tabs */
+  body.compact :is(.dash .win, #w-about) { flex: none; } /* full titles; the row scrolls instead */
+  body.compact .win-b { left: 8px; right: 8px; max-height: max(180px, 100svh - 420px); } /* clears the site bar and map buttons on short phones */
 }
 @media (max-width: 640px) {
   .dash { grid-template-columns: 1fr; }

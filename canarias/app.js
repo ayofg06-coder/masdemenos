@@ -453,8 +453,7 @@
   }
 
   /* Windows: each one collapses to its title bar and opens again on its own */
-  const wide = matchMedia('(min-width: 1101px)'); // the compact view exists only where the windows float over the map
-  const compact = () => wide.matches && document.body.classList.contains('compact');
+  const compact = () => document.body.classList.contains('compact');
   function setWin(b, open) {
     b.setAttribute('aria-expanded', String(open));
     b.closest('.win').classList.toggle('min', !open);
@@ -474,10 +473,11 @@
     $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     $$('#detail .win-t').forEach(b => setWin(b, view !== 'compact')); // compact starts folded; panels start all open
     store.set('view', view);
+    map.resize(); // on phones the map changes height with the view
     if (current) whenReady(() => fitTrail(current, 900));
   }
   $$('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-  if (store.get('view') === 'compact' && wide.matches) setView('compact');
+  if (store.get('view') === 'compact') setView('compact');
   const tabs = $$('#w-climate .tabs button');
   tabs.forEach(b => b.addEventListener('click', () => tabs.forEach(x => {
     x.setAttribute('aria-pressed', String(x === b));
