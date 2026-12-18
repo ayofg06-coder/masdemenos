@@ -22,6 +22,9 @@ const COMMONS = { query: { pages: {
   3: photo(3, 'File:Faro de Anaga.jpg', 'Luis'),
 } } };
 
+// the phone app: the manifest parses and its icons exist
+for (const i of JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.webmanifest'), 'utf8')).icons) assert.ok(fs.existsSync(path.join(__dirname, i.src)), i.src);
+
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const errors = [];

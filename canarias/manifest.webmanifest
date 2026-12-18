@@ -1,0 +1,16 @@
+{
+  "name": "Senderos de Canarias",
+  "short_name": "Senderos",
+  "description": "Mapa 3D de los senderos oficiales de las ocho islas Canarias: desnivel, perfil, tiempo, clima y fotos por sector.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B1270",
+  "theme_color": "#0B1270",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

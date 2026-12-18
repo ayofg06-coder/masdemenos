@@ -25,6 +25,19 @@ npm start
 
 y abre http://localhost:8080
 
+## En el móvil
+
+La web se instala como app desde el navegador, con su icono en la pantalla de inicio. Necesita estar publicada en una dirección https, por ejemplo con GitHub Pages:
+
+1. En GitHub, abre el repositorio y ve a **Settings → Pages**.
+2. En **Build and deployment**, elige **Deploy from a branch**, la rama `claude/fervent-noether-fsklav` y la carpeta `/ (root)`, y pulsa **Save**.
+3. Al cabo de uno o dos minutos la web queda en `https://ayofg06-coder.github.io/masdemenos/canarias/`.
+
+Para instalarla:
+
+- **iPhone (Safari):** botón Compartir → **Añadir a pantalla de inicio**.
+- **Android (Chrome):** menú ⋮ → **Instalar app** o **Añadir a pantalla de inicio**.
+
 ## Regenerar los datos
 
 `data/trails.js` sale de OpenStreetMap y del relieve de AWS Terrain Tiles. Para actualizarlo con los cambios de OSM:
