@@ -1,136 +1,139 @@
-# Guía: subir la web de masdemenos a WordPress con Elementor
+# Guía: subir la web nueva a masdemenos.com con Elementor
 
-Esta web no está hecha con Elementor. Es una web a medida en HTML, CSS y JavaScript, con animaciones GSAP. Elementor no puede importarla como si fuera una plantilla. Lo que sí se puede hacer es **meter cada página dentro de una página de Elementor**, sin perder el diseño ni las animaciones.
+La web nueva está hecha a medida (HTML, CSS y JavaScript con animaciones GSAP), así que Elementor no puede importarla como una plantilla. Lo que haremos es poner **cada página dentro de una página de Elementor en blanco** (plantilla «Elementor Canvas»), con un widget **HTML** que contiene el código. Así se mantienen el diseño y todas las animaciones.
 
-## 0. Elige el camino
+## Qué cambia en masdemenos.com
 
-| Camino | Diseño y animaciones | Editar después | Trabajo |
-|---|---|---|---|
-| **A. Elementor Canvas + widget HTML** (esta guía) | Se mantienen al 100 % | Cambiando texto en el código | 1–2 horas |
-| B. Subir la web tal cual, sin WordPress (por ejemplo, a un subdominio) | Se mantienen al 100 % | Cambiando texto en el código | 15 minutos |
-| C. Rehacerla con los widgets de Elementor | Se pierden casi todas: vídeo con el scroll, letras animadas, secciones fijas… | Visual, arrastrando bloques | Varios días y Elementor Pro |
+| Página | Dirección | Qué se hace |
+|---|---|---|
+| Inicio | `/` | Se sustituye por la nueva |
+| Proyectos | `/proyectos/` | Se sustituye por la nueva |
+| Sobre mí | `/sobre-mi/` | **Página nueva** |
+| Tienda | `/tienda/` | Se sustituye por la nueva y **WooCommerce deja de usarse** |
+| Estudio, Contacto, Servicios, Notas, Evolution y páginas legales | Las de siempre | No se tocan; mantienen el diseño actual |
 
-Recomiendo **A** si quieres la web dentro de tu WordPress, por el dominio, el SEO con Yoast o Rank Math, o porque tienes más páginas o un blog. Si WordPress no te aporta nada, **B** es más rápido y da menos problemas.
+Los pedidos de la tienda nueva se envían por email a info@masdemenos.com y **no tienen pago online**.
 
 ---
 
 ## 1. Antes de empezar
 
-- WordPress actualizado, con el plugin **Elementor** instalado. La versión gratuita basta.
-- Tema **Hello Elementor**. Es el tema más limpio y el que menos estilos añade por encima de la web.
-- Acceso al **Administrador de archivos** del hosting (cPanel, Plesk…) o por **FTP**, por ejemplo con FileZilla. Las fuentes y los scripts no se pueden subir a la Biblioteca de medios de WordPress, porque WordPress lo bloquea.
-- Un usuario **Administrador**. Solo los administradores pueden pegar scripts en el widget HTML.
-- **Copia de seguridad** de la web actual antes de tocar nada.
+- **Copia de seguridad completa** de la web y la base de datos (desde el hosting o con UpdraftPlus). Es imprescindible, porque se desactiva WooCommerce.
+- **Exporta los productos** de WooCommerce: **Productos › Todos los productos › Exportar**. Guarda el CSV por si algún día los recuperas.
+- Usuario **Administrador**. Solo los administradores pueden pegar scripts en el widget HTML.
+- Acceso al **Administrador de archivos** del hosting (cPanel, Plesk…) o por **FTP**. Las fuentes y los scripts no se pueden subir a la Biblioteca de medios, porque WordPress lo bloquea.
 - Comprueba que tu licencia de la fuente **Plain** permite usarla en una web.
 
-En esta guía, `tudominio.com` es tu dominio, y se da por hecho que WordPress está en la raíz del dominio, no en una subcarpeta.
+Tu WordPress ya tiene lo demás: el tema Hello Elementor y Elementor Pro.
 
 ---
 
-## 2. Preparar los archivos
+## 2. Los archivos que te he preparado
 
-La web usa rutas relativas, como `assets/img/foto.webp` o `proyectos.html`. En WordPress las páginas tienen direcciones como `tudominio.com/proyectos/`, así que esas rutas dejarían de funcionar. Hay que cambiarlas por rutas completas.
+En la carpeta `dist/wordpress/`:
 
-> Puedo dejarte preparada una copia con todos estos cambios hechos. Si la haces a mano, usa un editor con «Buscar y reemplazar en todos los archivos», como VS Code, y trabaja sobre una **copia** de la carpeta.
-
-**2.1. Rutas de archivos**, en los 4 `.html` y en `js/about.js`, `js/home.js`, `js/proyectos.js` y `js/tienda.js`:
-
-| Buscar | Reemplazar por |
+| Archivo | Para qué |
 |---|---|
-| `"assets/` | `"/wp-content/uploads/masdemenos/assets/` |
-| `` `assets/ `` (comilla invertida, en los `.js`) | `` `/wp-content/uploads/masdemenos/assets/ `` |
-| `, assets/` (dentro de los `srcset`) | `, /wp-content/uploads/masdemenos/assets/` |
-| `"css/` | `"/wp-content/uploads/masdemenos/css/` |
-| `"js/` | `"/wp-content/uploads/masdemenos/js/` |
+| `masdemenos.zip` | Estilos, scripts, fuentes, imágenes y vídeos. Se sube al hosting (paso 3) |
+| `elementor/inicio.html` | Código para el widget HTML de **Inicio** |
+| `elementor/proyectos.html` | Código para **Proyectos** |
+| `elementor/sobre-mi.html` | Código para **Sobre mí** |
+| `elementor/tienda.html` | Código para **Tienda** |
 
-Los `.css` **no se tocan**: sus rutas a las fuentes (`../assets/fonts/…`) siguen funcionando.
+Ya llevan hechos todos los cambios para WordPress:
+- las rutas apuntan a `/wp-content/uploads/masdemenos/`;
+- los enlaces van a `/proyectos/`, `/sobre-mi/` y `/tienda/`;
+- el footer lleva enlaces a Aviso legal, Privacidad, Cookies y Condiciones, porque la plantilla Canvas oculta el pie del tema donde estaban.
 
-**2.2. Enlaces entre páginas**, en los 4 `.html` y en `js/about.js` y `js/home.js`:
-
-| Buscar | Reemplazar por |
-|---|---|
-| `index.html#servicios` | `/#servicios` |
-| `"index.html"` | `"/"` |
-| `proyectos.html` | `/proyectos/` |
-| `sobre-mi.html` | `/sobre-mi/` |
-| `tienda.html` | `/tienda/` |
-
-Haz el primer reemplazo de esta tabla antes que el segundo.
-
-**2.3.** Comprime la carpeta preparada en un **.zip** con este contenido: `css/`, `js/` y `assets/`. Los `.html` no hace falta subirlos, se usan en el paso 5.
+Si cambias algo de la web, vuelve a generarlos con `tools/build-wordpress.sh`.
 
 ---
 
 ## 3. Subir los archivos al hosting
 
-1. Abre el Administrador de archivos y entra en `public_html/wp-content/uploads/`.
-2. Crea la carpeta `masdemenos`, entra en ella, sube el .zip y **extráelo** ahí.
-3. Debe quedar así:
-   ```
-   wp-content/uploads/masdemenos/css/style.css
-   wp-content/uploads/masdemenos/js/site.js
-   wp-content/uploads/masdemenos/assets/img/…
-   ```
-4. Comprueba que funciona abriendo en el navegador `https://tudominio.com/wp-content/uploads/masdemenos/css/style.css`. Debe verse texto de CSS, no un error 404.
+1. En el Administrador de archivos, entra en `public_html/wp-content/uploads/`.
+2. Sube `masdemenos.zip` ahí y **extráelo**. Se crea la carpeta `masdemenos` con `css`, `js` y `assets` dentro. Después borra el .zip del servidor.
+3. Comprueba que funciona: abre http://masdemenos.com/wp-content/uploads/masdemenos/css/style.css. Debe verse texto de CSS, no un error 404.
 
 ---
 
-## 4. Ajustes de WordPress y Elementor
+## 4. Montar «Sobre mí» y probar las demás páginas en privado
 
-1. **Ajustes › Enlaces permanentes** → «Nombre de la entrada». Así las direcciones son `/proyectos/` y no `/?p=12`.
-2. **Elementor › Ajustes**: si aparecen, marca «Desactivar colores predeterminados» y «Desactivar fuentes predeterminadas». Si tu versión no los tiene, no pasa nada: la web lleva sus propios colores y fuentes.
-3. **Apariencia › Personalizar › Identidad del sitio** → sube el isotipo como «Icono del sitio» (favicon). La web lo cambia por el favicon animado al cargar, pero así también sale en Google y en los favoritos.
+Así revisas todo antes de que lo vean tus visitantes.
 
----
+1. **Páginas › Añadir nueva** y crea estas 4 páginas:
 
-## 5. Crear las 4 páginas
+   | Título | Slug | Código a pegar |
+   |---|---|---|
+   | Sobre mí | `sobre-mi` | `elementor/sobre-mi.html` |
+   | Prueba inicio | `prueba-inicio` | `elementor/inicio.html` |
+   | Prueba proyectos | `prueba-proyectos` | `elementor/proyectos.html` |
+   | Prueba tienda | `prueba-tienda` | `elementor/tienda.html` |
 
-Repite estos pasos para cada página:
+2. En cada una:
+   1. En la columna derecha, **Plantilla: Elementor Canvas**. Es la plantilla sin la cabecera ni el pie del tema; la web ya trae su menú y su footer.
+   2. **Editar con Elementor**: arrastra un widget **HTML**. Abre el archivo de la tabla con un editor de texto, selecciona todo (Ctrl + A), cópialo y pégalo en el widget.
+   3. En el contenedor que tiene el widget, pon **relleno y margen a 0** y el ancho en **completo**.
+   4. Publica como **Privada**: en **Visibilidad**, elige «Privada».
+3. Revisa cada página con **Ver página**, en una pestaña nueva.
 
-| Página de WordPress | Slug (dirección) | Archivo de origen | Código extra al principio |
-|---|---|---|---|
-| Inicio | `inicio` | `index.html` | Script de cabecera de `index.html` + clase `home` |
-| Proyectos | `proyectos` | `proyectos.html` | Script de cabecera |
-| Sobre mí | `sobre-mi` | `sobre-mi.html` | Script de cabecera + clase `about-page` |
-| Tienda | `tienda` | `tienda.html` | Script de cabecera |
-
-1. **Páginas › Añadir nueva**. Ponle el título y, en la columna derecha, comprueba el **slug** de la tabla.
-2. En **Plantilla** elige **Elementor Canvas**. Es la plantilla sin cabecera ni pie del tema, porque la web ya trae su propio menú y footer.
-3. Pulsa **Editar con Elementor**, arrastra un widget **HTML** y pega dentro el código, montado así:
-
-```html
-<!-- 1. El <script> que hay en el <head> del archivo de origen, copiado tal cual -->
-<script>document.documentElement.classList.add('js')</script>
-
-<!-- 2. Solo en Inicio: -->
-<script>document.documentElement.classList.add('home')</script>
-<!--    Solo en Sobre mí: -->
-<script>document.body.classList.add('about-page')</script>
-
-<!-- 3. Las líneas <link rel="stylesheet" …> del <head> del archivo de origen -->
-<link rel="stylesheet" href="/wp-content/uploads/masdemenos/css/style.css">
-
-<!-- 4. TODO lo que hay entre <body …> y </body> del archivo de origen, scripts incluidos -->
-```
-
-En **Inicio**, el script del punto 1 es el largo, el que empieza por `document.documentElement.classList.add('js');var mdmHash=…`. Cópialo entero: es el que decide si se muestra la intro.
-
-4. En los ajustes de la sección y la columna que contienen el widget, pon **márgenes y rellenos a 0** y el ancho de la sección en **completo**.
-5. Pulsa **Publicar**.
-
-**Importante:** dentro del editor de Elementor la web se verá rara o en negro, porque las animaciones no funcionan bien en la vista previa del editor. Para revisarla, usa siempre **Ver página**, en otra pestaña y mejor con la sesión cerrada o en ventana privada.
+**Ojo:**
+- Dentro del editor de Elementor la web se ve rara o en negro, porque las animaciones no funcionan en la vista previa del editor. Revisa siempre con «Ver página».
+- En las páginas de prueba, el menú lleva a las páginas actuales. Es normal hasta el paso 6.
+- En «Prueba inicio» la intro solo sale la primera vez por sesión. Para volver a verla, abre una ventana privada.
 
 ---
 
-## 6. Portada y SEO
+## 5. Retirar WooCommerce
 
-1. **Ajustes › Lectura** → «Tu página de inicio muestra»: **Una página estática** → Portada: **Inicio**.
-2. Título y descripción para Google: con **Yoast** o **Rank Math**, copia en cada página el `<title>` y la `<meta name="description">` de su archivo `.html`.
-3. **Ten en cuenta:** las fichas de proyectos y productos se crean con JavaScript, así que Google lee menos texto que en una web hecha con widgets. Los textos principales (Sobre mí, servicios, etc.) sí están en el HTML y se indexan.
+1. **WooCommerce › Ajustes › Productos › Página de la tienda**: déjalo **vacío** y guarda. Si no lo haces, WooCommerce sigue mostrando sus productos en `/tienda/` en lugar de la página nueva.
+2. **Plugins › WooCommerce › Desactivar**. Los productos y pedidos **no se borran**, solo dejan de verse. Puedes reactivarlo cuando quieras.
+   - Si tienes plugins que dependen de WooCommerce, como **JetWooBuilder / Jet Woo Product Gallery**, desactívalos también.
+   - El icono del carrito de la cabecera del tema desaparecerá de las páginas que lo usan (Estudio, Contacto…).
+3. Pasa a **borrador** las páginas **Carrito**, **Finalizar compra** y **Mi cuenta**.
+4. **Redirecciones**, para no perder visitas de Google. Con el plugin **Redirection** o desde Rank Math o Yoast Premium, si los usas:
+   - `/producto/*` → `/tienda/`
+   - `/carrito/`, `/finalizar-compra/` y `/mi-cuenta/` → `/tienda/`
+5. Revisa el texto de **Términos y condiciones**: si habla de pago online o del carrito, adáptalo a pedidos por email con pago acordado.
 
 ---
 
-## 7. Caché y plugins de optimización
+## 6. Pasar a definitivo
+
+Haz estos pasos para **Inicio**, **Proyectos** y **Tienda**, que son las páginas que ya existen:
+
+1. **Páginas**, y abre la página con **Editar con Elementor**.
+2. **Guarda una copia del diseño actual**: botón derecho sobre el contenido › «Guardar como plantilla», o desde la flecha junto a «Actualizar» › «Guardar como plantilla». Así puedes volver atrás en un minuto.
+3. Borra todo el contenido de la página.
+4. En **Ajustes de la página** (el engranaje), pon **Diseño de página: Elementor Canvas**.
+5. Añade un widget **HTML** y pega el código: `inicio.html`, `proyectos.html` o `tienda.html`.
+6. Igual que en el paso 4: relleno y margen a 0, ancho completo.
+7. **Actualizar**.
+
+Después:
+- Cambia **Sobre mí** de Privada a **Pública**.
+- **Borra** las tres páginas de prueba.
+- En **Apariencia › Menús**, o en la cabecera de **Elementor › Plantillas › Theme Builder**, añade **Sobre mí** al menú del tema. Es el menú que se ve en Estudio, Contacto y el resto de páginas antiguas.
+- **Subpáginas de proyectos:** las páginas antiguas de cada proyecto (`/proyectos/agromet/`, etc.) siguen existiendo con el diseño anterior. La web nueva abre cada proyecto en `/proyectos/#agromet`. Puedes dejarlas o redirigirlas a `/proyectos/` con el plugin Redirection.
+
+---
+
+## 7. Título y descripción para Google
+
+Con Yoast o Rank Math, en cada página:
+
+| Página | Título | Descripción |
+|---|---|---|
+| Inicio | MASDEMENOS Design · Dirección de arte e identidad visual | Dirección de arte, identidad visual y estrategia de marca desde Tenerife, Islas Canarias. Estudio MASDEMENOS Design, de Ayoze Felipe. |
+| Proyectos | Proyectos · MASDEMENOS Design | Proyectos de MASDEMENOS Design: identidad visual, campañas, diseño editorial y exploración visual desde Tenerife, Islas Canarias. |
+| Sobre mí | Sobre mí · MASDEMENOS Design | Ayoze Felipe, director de arte y diseñador gráfico con cerca de 20 años de experiencia en identidad visual, branding y dirección de arte. Tenerife, Islas Canarias. |
+| Tienda | Tienda · MASDEMENOS Design | Tienda de MASDEMENOS Design: sudadera con tu nombre bordado con tu letra, camisetas, totebags y agendas con ilustraciones originales. Desde Tenerife. |
+
+Las fichas de proyectos y productos se crean con JavaScript, así que Google lee menos texto que en una página hecha con widgets. Los textos principales sí están en el HTML y se indexan.
+
+---
+
+## 8. Caché y plugins de optimización
 
 Si usas WP Rocket, LiteSpeed Cache, Autoptimize, SiteGround Optimizer o Cloudflare:
 
@@ -142,36 +145,38 @@ Estos plugins cambian el orden en que se cargan los scripts, y la web necesita q
 
 ---
 
-## 8. Comprobaciones finales
+## 9. Comprobaciones finales
 
-Revisa en ordenador y en móvil, con la sesión de WordPress cerrada:
+Revisa en ordenador y en móvil, con la sesión de WordPress cerrada o en una ventana privada:
 
-- [ ] La intro roja y azul aparece la primera vez que entras en Inicio.
+- [ ] La intro roja y azul aparece la primera vez que entras en masdemenos.com.
 - [ ] El scroll es suave y la portada pasa del astronauta al fondo claro.
 - [ ] El menú lleva a las 4 páginas con la transición de fundido.
-- [ ] En Proyectos se abre la ficha al hacer clic, y `tudominio.com/proyectos/#agromet` abre esa ficha directamente.
-- [ ] El footer con el vídeo y «Ayoze Felipe» aparece al final de cada página.
+- [ ] En Proyectos se abre la ficha al hacer clic, y masdemenos.com/proyectos/#agromet abre esa ficha directamente.
+- [ ] El footer con el vídeo y «Ayoze Felipe» aparece al final de cada página, con los enlaces legales.
 - [ ] En la Tienda se puede añadir a la cesta, la cesta se mantiene al recargar y «Enviar pedido por email» abre el correo.
-- [ ] Las fuentes son Plain (si ves Arial o Times, mira el apartado 9).
+- [ ] Las fuentes son Plain.
+- [ ] Un enlace antiguo de producto, como masdemenos.com/producto/camiseta-roja/, lleva a la tienda nueva.
 
 ---
 
-## 9. Problemas frecuentes
+## 10. Problemas frecuentes
 
 | Qué ves | Causa probable | Solución |
 |---|---|---|
-| La página se queda **en negro** | No carga `site.js` y la cortina de transición no se quita | Revisa las rutas de `js/` del paso 2 y la caché (paso 7) |
-| Se ve **sin estilos** (texto plano) | Ruta del CSS mal escrita | Abre la ruta del CSS en el navegador (paso 3.4) |
-| Imágenes rotas | Falta un reemplazo de `assets/` | Clic derecho › Inspeccionar en la imagen y mira qué ruta pide |
-| Fuentes de sistema en lugar de Plain | Falta la carpeta `assets/fonts` o el hosting bloquea `.woff2` | Comprueba que la carpeta está; si no basta, pide al hosting que permita `.woff2` |
-| Una franja arriba que tapa el menú | La barra de administración de WordPress | Solo la ves tú con la sesión iniciada; revisa con la sesión cerrada |
-| Los enlaces llevan a «Página no encontrada» | Slug distinto o enlaces permanentes sin cambiar | Repasa la tabla del paso 5 y el paso 4.1 |
-| Hay animaciones que no arrancan | Un plugin de optimización retrasa los scripts | Paso 7 |
-| El vídeo de la portada no avanza con el scroll | El servidor no permite pedir trozos del vídeo | Raro en un hosting normal; consulta al soporte del hosting |
+| La página se queda **en negro** | No carga `site.js` y la cortina de transición no se quita | Revisa que la carpeta del paso 3 está bien y vacía la caché (paso 8) |
+| Se ve **sin estilos** (texto plano) | No se encuentra el CSS | Abre la dirección del paso 3.3 |
+| En `/tienda/` salen los productos antiguos | WooCommerce sigue usando esa página | Paso 5.1 |
+| Sale la cabecera del tema por encima de la web | La página no tiene la plantilla Canvas, o una plantilla de Theme Builder la fuerza | Paso 6.4; en Theme Builder, que la plantilla «Página individual» no se aplique a estas 4 páginas |
+| Fuentes de sistema en lugar de Plain | Falta `assets/fonts` o el hosting bloquea `.woff2` | Comprueba la carpeta; si no basta, pide al hosting que permita `.woff2` |
+| Una franja arriba que tapa el menú | La barra de administración de WordPress | Solo la ves tú con la sesión iniciada |
+| Hay animaciones que no arrancan | Un plugin de optimización retrasa los scripts | Paso 8 |
+
+**Para volver atrás:** reactiva WooCommerce, vuelve a elegir «Tienda» en el paso 5.1 y, en cada página, inserta la plantilla que guardaste en el paso 6.2.
 
 ---
 
-## 10. Cómo editar la web después
+## 11. Cómo editar la web después
 
 | Quiero cambiar… | Dónde |
 |---|---|
@@ -182,3 +187,5 @@ Revisa en ordenador y en móvil, con la sesión de WordPress cerrada:
 | Una imagen | Sube la nueva con el **mismo nombre** a `assets/img` (grande) y `assets/thumb` (pequeña), en formato WebP |
 
 Después de cada cambio, vacía la caché del plugin y del navegador (Ctrl + F5).
+
+Si los cambios los hago yo en el repositorio, vuelvo a generar los archivos con `tools/build-wordpress.sh`. Tú solo tienes que volver a subir lo que haya cambiado.

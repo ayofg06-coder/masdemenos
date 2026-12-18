@@ -97,7 +97,8 @@ window.site = (() => {
   /* ---------- Animated favicon (two frames, like the reference) ---------- */
   const iso = c => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -40 127 127"><rect x="-6" y="-40" width="127" height="127" rx="20" fill="${c[0]}"/><g fill="${c[1]}"><polygon points="0 23 0 46 23 46 23 23"/><polygon points="23 0 46 0 69 23 69 46 46 46 23 23"/><polygon points="69 0 92 0 115 23 115 46 92 46 69 23"/></g></svg>`)}`;
   const frames = [iso(['#0b0b0b', '#f2f4f1']), iso(['#ea002a', '#f2f4f1'])];
-  const fav = $('link[rel="icon"]');
+  // created if missing: inside WordPress the page head is the theme's, with or without a site icon
+  const fav = $('link[rel~="icon"]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon' }));
   let fi = 0;
   setInterval(() => { fav.href = frames[fi ^= 1]; }, 900);
 

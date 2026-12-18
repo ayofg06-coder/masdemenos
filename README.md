@@ -14,4 +14,5 @@ Web de MASDEMENOS Design: sitio estático (HTML + CSS + JS), sin build.
 - Footer: `assets/video/footer.mp4` es el vídeo de la portada anterior ya desenfocado y en bucle (~100 KB); el CSS añade el blur y el ciclo de color negro → rojo → azul.
 - Animación: GSAP 3.13 (ScrollTrigger, SplitText, ScrambleText) + Lenis, por CDN.
 - Versión anterior (solo página de proyectos con portada de vídeo): commit `fe18b52`.
+- WordPress (masdemenos.com, Elementor Canvas + widget HTML): `tools/build-wordpress.sh` genera `dist/wordpress/` (zip para `wp-content/uploads/` y el código de cada página). Pasos en `docs/guia-wordpress-elementor.md`.
 - Test: `node tests/smoke.js` (Playwright).
