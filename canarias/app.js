@@ -689,7 +689,7 @@
       hit.addEventListener('pointerenter', show); hit.addEventListener('focus', show);
       hit.addEventListener('pointerleave', () => { tip.hidden = true; }); hit.addEventListener('blur', () => { tip.hidden = true; });
       marks.append(hit, svg('rect', { class: cls, x: x + bw * 0.22, y: y(r.hi), width: bw * 0.56, height: h, rx: 3 }),
-        svg('text', { x: x + bw / 2, y: H - 4, 'text-anchor': 'middle', text: r.label }));
+        bw >= 30 || i % 2 === 0 ? svg('text', { x: x + bw / 2, y: H - 4, 'text-anchor': 'middle', text: r.label }) : ''); // narrow window: every other month
       if (r === top) marks.append(svg('text', { x: x + bw / 2, y: y(r.hi) - 4, 'text-anchor': 'middle', 'font-weight': 600, text: fmt(r.hi) }));
       if (cls === 'range' && r === bottom) marks.append(svg('text', { x: x + bw / 2, y: y(r.lo) + 12, 'text-anchor': 'middle', 'font-weight': 600, text: fmt(r.lo) }));
     });
