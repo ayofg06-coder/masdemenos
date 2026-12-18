@@ -143,6 +143,31 @@ for (const i of JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.webman
   const cam = await page.evaluate(() => ({ elev: window.__trails.map.transform.elevation, pitch: window.__trails.map.getPitch() }));
   assert.ok(cam.elev >= 0 && cam.pitch > 45, `camera ${JSON.stringify(cam)}`);
 
+  // compact view: the windows fold into one bar along the bottom; each opens upwards, one at a time; panels come back as they were
+  const WINS = ['#w-stats', '#w-weather', '#w-profile', '#w-sectors', '#w-climate', '#w-about'];
+  await page.click('[data-view="compact"]');
+  assert.equal(await page.getAttribute('[data-view="compact"]', 'aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => localStorage.getItem('view')), 'compact');
+  assert.equal(await page.locator('#detail .win-t[aria-expanded="true"]').count(), 0);
+  const bars = await Promise.all(WINS.map(s => page.locator(s).boundingBox()));
+  bars.forEach((b, i) => {
+    assert.ok(b.height < 60 && b.y + b.height >= 900 - 13 && b.x + b.width <= 1440, `${WINS[i]} is a bar at the bottom: ${JSON.stringify(b)}`);
+    if (i) assert.ok(b.x >= bars[i - 1].x + bars[i - 1].width, `${WINS[i]} is beside the bar before`);
+  });
+  const [head, mapTools] = await Promise.all([page.locator('.d-head').boundingBox(), page.locator('.map-tools').boundingBox()]);
+  assert.ok(!overlaps(head, mapTools) && bars.every(b => !overlaps(b, head) && !overlaps(b, mapTools)), 'title, map buttons and bar apart');
+  await page.click('#w-profile .win-t');
+  await page.click('#w-climate .win-t');
+  assert.deepEqual(await page.$$eval('#detail .win-t[aria-expanded="true"]', bs => bs.map(b => b.closest('.win').id)), ['w-climate']);
+  const pop = await page.locator('#b-climate').boundingBox();
+  assert.ok(pop.width >= 400 && pop.x >= 0 && pop.x + pop.width <= 1440 && pop.y >= 0 && pop.y + pop.height <= bars[4].y, `the menu opens above its bar: ${JSON.stringify(pop)}`);
+  assert.ok(await page.$eval('#chart-temp svg', e => e.viewBox.baseVal.width > 300), 'the chart is redrawn at the menu width');
+  await page.click('#w-climate .win-t');
+  assert.ok(await page.locator('#b-climate').isHidden());
+  await page.click('[data-view="panels"]');
+  assert.equal(await page.locator('#detail .win-t[aria-expanded="false"]').count(), 0);
+  await layout(page);
+
   // GPX download
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#gpx')]);
   const gpx = fs.readFileSync(await dl.path(), 'utf8');

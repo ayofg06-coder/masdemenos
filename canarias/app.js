@@ -37,7 +37,7 @@
       count: n => n === 1 ? '1 sendero' : `${n} senderos`, showMore: 'Mostrar más',
       empty: 'Ningún sendero cumple estos filtros. Quita alguno o busca en todas las islas.',
       back: 'Todos los senderos', ascentDescent: 'Subida y bajada', time: 'Tiempo estimado', altitude: 'Altitud', max: 'máx.', min: 'mín.',
-      fromTo: (a, b) => `De ${a} a ${b}`, flyover: 'Sobrevolar en 3D', stopFly: 'Detener vuelo', copyLink: 'Copiar enlace', copied: 'Enlace copiado',
+      fromTo: (a, b) => `De ${a} a ${b}`, flyover: 'Sobrevolar en 3D', stopFly: 'Detener vuelo', copyLink: 'Copiar enlace', copied: 'Enlace copiado', view: 'Vista de la ficha', viewPanels: 'Paneles', viewCompact: 'Compacta',
       profile: 'Perfil de elevación', slope: 'pendiente', profileHelp: 'Pasa el cursor o usa las flechas para recorrer el perfil.',
       sectors: 'Sectores y fotos', sectorsHint: 'El sendero dividido en tramos de longitud parecida, con fotos tomadas cerca de cada uno.',
       sector: n => `Sector ${n}`, photosLoading: 'Buscando fotos…', noPhotos: 'No hay fotos geolocalizadas en Wikimedia Commons cerca de este sector.',
@@ -70,7 +70,7 @@
       count: n => n === 1 ? '1 trail' : `${n} trails`, showMore: 'Show more',
       empty: 'No trail matches these filters. Remove one or search all islands.',
       back: 'All trails', ascentDescent: 'Ascent and descent', time: 'Estimated time', altitude: 'Altitude', max: 'max', min: 'min',
-      fromTo: (a, b) => `From ${a} to ${b}`, flyover: 'Fly over in 3D', stopFly: 'Stop flight', copyLink: 'Copy link', copied: 'Link copied',
+      fromTo: (a, b) => `From ${a} to ${b}`, flyover: 'Fly over in 3D', stopFly: 'Stop flight', copyLink: 'Copy link', copied: 'Link copied', view: 'Trail page view', viewPanels: 'Panels', viewCompact: 'Compact',
       profile: 'Elevation profile', slope: 'slope', profileHelp: 'Hover or use the arrow keys to move along the profile.',
       sectors: 'Sections and photos', sectorsHint: 'The trail split into sections of similar length, with photos taken near each one.',
       sector: n => `Section ${n}`, photosLoading: 'Looking for photos…', noPhotos: 'No geotagged Wikimedia Commons photos near this section.',
@@ -188,7 +188,9 @@
     if (cam) map.easeTo(move({ ...cam, zoom: Math.min(15, cam.zoom - (pitch ? 0.6 : 0.1)), pitch, bearing: map.getBearing(), duration }));
   }
   const pad = () => innerWidth <= 760 ? { top: 60, bottom: 24, left: 24, right: 56 }
-    : document.body.classList.contains('detail') && innerWidth > 1100 ? { top: 170, bottom: 300, left: Math.min(400, innerWidth * 0.3), right: 380 } // the free middle of the dashboard
+    : document.body.classList.contains('detail') && innerWidth > 1100 ? (document.body.classList.contains('compact')
+      ? { top: 180, bottom: 90, left: Math.min(420, innerWidth * 0.3), right: 80 } // clear of the title and the bottom bar
+      : { top: 170, bottom: 300, left: Math.min(400, innerWidth * 0.3), right: 380 }) // the free middle of the dashboard
     : { top: 60, bottom: 60, left: 60, right: 80 };
   const trailsGeo = { type: 'FeatureCollection', features: D.items.map(tr => ({ type: 'Feature', id: tr.id, properties: { id: tr.id, net: tr.net || '' }, geometry: { type: 'MultiLineString', coordinates: tr.parts.map(p => p.map(q => [q[0], q[1]])) } })) };
 
@@ -395,6 +397,7 @@
     ['sel', 'sector', 'ends', 'cursor'].forEach(s => setData(s, empty));
     whenReady(() => map.setPaintProperty('trails', 'line-opacity', 1));
   }
+  const fitTrail = (tr, duration) => frame([[tr.bbox[0], tr.bbox[1]], [tr.bbox[2], tr.bbox[3]]], terrainBtn.getAttribute('aria-pressed') === 'true' ? 52 : 0, duration);
   function openDetail(tr) {
     stopFly();
     abort?.abort();
@@ -413,7 +416,7 @@
     setData('ends', fc([{ type: 'Feature', properties: { kind: 'end' }, geometry: { type: 'Point', coordinates: last } }, { type: 'Feature', properties: { kind: 'start' }, geometry: { type: 'Point', coordinates: first } }]));
     setData('sector', empty);
     whenReady(() => map.setPaintProperty('trails', 'line-opacity', 0.45));
-    whenReady(() => frame([[tr.bbox[0], tr.bbox[1]], [tr.bbox[2], tr.bbox[3]]], terrainBtn.getAttribute('aria-pressed') === 'true' ? 52 : 0, 2000));
+    whenReady(() => fitTrail(tr, 2000));
     loadWeather(tr, abort.signal);
     loadPhotos(tr, abort.signal);
     $('#d-name').focus({ preventScroll: true });
@@ -450,14 +453,31 @@
   }
 
   /* Windows: each one collapses to its title bar and opens again on its own */
+  const wide = matchMedia('(min-width: 1101px)'); // the compact view exists only where the windows float over the map
+  const compact = () => wide.matches && document.body.classList.contains('compact');
+  function setWin(b, open) {
+    b.setAttribute('aria-expanded', String(open));
+    b.closest('.win').classList.toggle('min', !open);
+    $('#' + b.getAttribute('aria-controls')).hidden = !open;
+  }
   $('#detail').addEventListener('click', e => {
     const b = e.target.closest('.win-t');
     if (!b) return;
     const open = b.getAttribute('aria-expanded') === 'false';
-    b.setAttribute('aria-expanded', String(open));
-    b.closest('.win').classList.toggle('min', !open);
-    $('#' + b.getAttribute('aria-controls')).hidden = !open;
+    // the compact view is a menu bar: one menu open at a time, so the pop-ups never cover each other
+    if (open && compact()) $$('#detail .win-t[aria-expanded="true"]').forEach(x => setWin(x, false));
+    setWin(b, open);
   });
+  /* View: the windows as panels over the map, or compact as a bar of menus along the bottom that leaves the map clear */
+  function setView(view) {
+    document.body.classList.toggle('compact', view === 'compact');
+    $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    $$('#detail .win-t').forEach(b => setWin(b, view !== 'compact')); // compact starts folded; panels start all open
+    store.set('view', view);
+    if (current) whenReady(() => fitTrail(current, 900));
+  }
+  $$('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  if (store.get('view') === 'compact' && wide.matches) setView('compact');
   const tabs = $$('#w-climate .tabs button');
   tabs.forEach(b => b.addEventListener('click', () => tabs.forEach(x => {
     x.setAttribute('aria-pressed', String(x === b));

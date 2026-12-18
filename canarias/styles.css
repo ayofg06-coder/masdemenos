@@ -146,6 +146,11 @@ body.detail #panel { display: none; }
 .actions button.primary svg { color: var(--ink); }
 .actions button:hover { background: var(--surface); }
 .actions button.primary:hover { background: #1a238a; }
+.view { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--glass); }
+.actions .view button { min-height: 34px; padding: 4px 12px 4px 4px; border-radius: 9px; background: none; }
+.actions .view button:hover { background: var(--surface); }
+.actions .view button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.actions .view button[aria-pressed="true"] svg { color: var(--ink); }
 .hint { color: var(--ink-2); font-size: 13px; margin: 0 0 8px; }
 
 /* Trail facts */
@@ -278,6 +283,20 @@ body.detail #panel { display: none; }
   body.detail .maplibregl-ctrl-top-right { right: calc(var(--side-w) + 12px); }
   body.detail .maplibregl-ctrl-bottom-right { right: calc(var(--side-w) + 12px); bottom: calc(var(--row-h) + 12px); }
   body.detail .maplibregl-ctrl-bottom-left, body.detail .legend { display: none; }
+  /* Compact view: the title shrinks and the windows become one bar of menus along the bottom; each opens upwards */
+  body.compact .dash { grid-template: auto / repeat(6, minmax(0, max-content)); align-content: end; }
+  body.compact .d-head { grid-area: auto; position: absolute; top: 12px; left: 12px; right: 272px; margin: 0; }
+  body.compact #d-name { font-size: 48px; letter-spacing: -.035em; margin: 6px 0 12px; }
+  body.compact #d-name.long { font-size: 40px; }
+  body.compact :is(.side, .bottom) { display: contents; }
+  body.compact :is(.dash .win, #w-about) { grid-area: auto; position: relative; width: auto; height: auto; max-height: none; animation: none; }
+  body.compact .win-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* narrow screens shorten the longest titles */
+  body.compact .win-t svg { transform: rotate(180deg); } /* points up: the menu opens upwards */
+  body.compact .win.min .win-t svg { transform: none; }
+  body.compact .win-b { position: absolute; left: 0; bottom: calc(100% + 8px); width: 420px; max-height: min(560px, 100svh - 200px); padding: 16px; border-radius: var(--r); background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 28px rgb(11 18 112 / .22); }
+  body.compact :is(#w-climate, #w-about) .win-b { left: auto; right: 0; } /* the last menus open towards the middle */
+  body.detail.compact .maplibregl-ctrl-top-right { right: 0; }
+  body.detail.compact .maplibregl-ctrl-bottom-right { right: 0; bottom: 64px; }
 }
 
 /* Narrower screens: map on top, the windows stacked below in one or two columns */
@@ -292,6 +311,7 @@ body.detail #panel { display: none; }
   .win.wide, #w-about { grid-column: 1 / -1; }
   .chip-i, .actions button { background: rgb(255 255 255 / .92); }
   .actions button.primary { background: var(--turq); color: var(--ink); }
+  .view { display: none; } /* here the windows sit below the map and never cover it */
 }
 @media (max-width: 640px) {
   .dash { grid-template-columns: 1fr; }

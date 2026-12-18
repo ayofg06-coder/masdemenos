@@ -4,7 +4,7 @@ Mapa 3D y fichas de las 562 rutas de senderismo de las ocho islas recogidas en O
 
 - **Mapa:** relieve 3D con cinco capas a elegir en el botón «Capas», como el panel de openstreetmap.org: Satélite (ortofoto del IGN), OpenTopoMap, Estándar, CyclOSM y Humanitario. Cada tarjeta muestra una vista previa de su mapa. Con Satélite, a escala de archipiélago se ve un relieve en color que incluye el fondo marino.
 - **Buscador:** por isla, dificultad, distancia, desnivel, tipo (circular o lineal) y red (GR, PR, SL).
-- **Ficha de cada sendero:** un panel de ventanas sobre el mapa a pantalla completa. Cada ventana se minimiza a su barra de título y se vuelve a abrir por separado. En pantallas de menos de 1100 px las ventanas se apilan bajo el mapa.
+- **Ficha de cada sendero:** un panel de ventanas sobre el mapa a pantalla completa. Cada ventana se minimiza a su barra de título y se vuelve a abrir por separado. El selector «Paneles | Compacta» cambia a una vista compacta: las ventanas pasan a una barra de pestañas en la parte inferior que se despliegan hacia arriba de una en una, y el mapa queda libre. La web recuerda la vista elegida. En pantallas de menos de 1100 px las ventanas se apilan bajo el mapa y el selector no aparece.
   - Distancia, subida y bajada, altitudes y tiempo según el método MIDE.
   - Tiempo actual en el inicio del sendero, situado entre la mínima y la máxima del día, con viento y hora del atardecer.
   - Perfil interactivo enlazado al mapa; también se recorre con el teclado.
@@ -62,6 +62,7 @@ npm test
   - Que los 562 trazados cuadren con sus distancias.
   - La ficha, el perfil con teclado y la cámara 3D.
   - El panel de ventanas a 1440×900 y 1280×760, sin solapes; minimizar y abrir cada ventana; las pestañas del clima.
+  - La vista compacta: la barra inferior sin solapes, un menú abierto cada vez y la vuelta a los paneles.
   - La descarga GPX, el cambio de idioma, los errores de red y el móvil.
 
 ## Cómo se calculan los datos
