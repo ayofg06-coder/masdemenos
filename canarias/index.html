@@ -6,9 +6,6 @@
 <title>Senderos de Canarias</title>
 <meta name="description" content="Mapa 3D de los senderos oficiales de las ocho islas Canarias: desnivel, perfil, tiempo, clima y fotos por sector.">
 <meta name="theme-color" content="#0B1270">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -24,6 +21,13 @@
   <symbol id="i-fly" viewBox="0 0 24 24"><path d="M3 18 9 8l4 6 3-4 5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="5" r="2" fill="currentColor"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="6" r="2" fill="currentColor"/><path d="M6 16V12a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2 20 9 7l4 6 2-3 7 10z" fill="currentColor"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 17 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M5 18a7 7 0 0 1 14 0M12 4v3M4.9 8.9l2 2M19.1 8.9l-2 2M2 18h20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 
 <div id="map" role="region" aria-label="Mapa 3D de los senderos" data-i18n-aria="mapLabel"></div>
@@ -42,11 +46,12 @@
   <span><i class="blaze sl"></i><span data-i18n="netSL">Sendero local</span></span>
 </div>
 
+<header class="brand">
+  <a href="#/" class="logo"><i class="blaze big" aria-hidden="true"></i><span>Senderos de Canarias</span></a>
+  <button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button>
+</header>
+
 <aside id="panel">
-  <header class="brand">
-    <a href="#/" class="logo"><i class="blaze big" aria-hidden="true"></i><span>Senderos de Canarias</span></a>
-    <button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button>
-  </header>
 
   <section id="explore" aria-labelledby="explore-title">
     <h1 id="explore-title" class="sr-only" data-i18n="exploreTitle">Buscar senderos</h1>
@@ -71,70 +76,106 @@
     <p id="empty" class="empty" hidden data-i18n="empty">Ningún sendero cumple estos filtros. Quita alguno o busca en todas las islas.</p>
   </section>
 
-  <article id="detail" hidden aria-labelledby="d-name">
-    <a class="back" href="#/"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back">Todos los senderos</span></a>
-    <header class="d-head">
-      <p class="d-ref"><i class="blaze" id="d-blaze" aria-hidden="true"></i><span id="d-ref"></span><span id="d-island"></span></p>
-      <h1 id="d-name"></h1>
-      <p id="d-route" class="d-route"></p>
-    </header>
-
-    <dl class="stats">
-      <div><dt data-i18n="distance">Distancia</dt><dd id="d-km"></dd></div>
-      <div><dt data-i18n="ascentDescent">Subida y bajada</dt><dd id="d-updown"></dd></div>
-      <div><dt data-i18n="time">Tiempo estimado</dt><dd id="d-time"></dd></div>
-      <div><dt data-i18n="altitude">Altitud</dt><dd id="d-alt"></dd></div>
-      <div><dt data-i18n="difficulty">Dificultad</dt><dd id="d-dif"></dd></div>
-      <div><dt data-i18n="shape">Tipo</dt><dd id="d-loop"></dd></div>
-    </dl>
-
-    <div class="actions">
-      <button type="button" id="fly" class="primary"><svg aria-hidden="true"><use href="#i-fly"/></svg><span data-i18n="flyover">Sobrevolar en 3D</span></button>
-      <button type="button" id="gpx"><svg aria-hidden="true"><use href="#i-download"/></svg><span>GPX</span></button>
-      <button type="button" id="share"><svg aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="copyLink">Copiar enlace</span></button>
-    </div>
-
-    <section aria-labelledby="h-profile">
-      <h2 id="h-profile" data-i18n="profile">Perfil de elevación</h2>
-      <div id="profile" class="profile" tabindex="0" role="slider" aria-valuemin="0"></div>
-      <p id="readout" class="readout"></p>
-    </section>
-
-    <section aria-labelledby="h-sectors">
-      <h2 id="h-sectors" data-i18n="sectors">Sectores y fotos</h2>
-      <p class="hint" data-i18n="sectorsHint">El sendero dividido en tramos de longitud parecida, con fotos tomadas cerca de cada uno.</p>
-      <ol id="sectors" class="sectors"></ol>
-    </section>
-
-    <section aria-labelledby="h-weather">
-      <h2 id="h-weather" data-i18n="forecast">Previsión</h2>
-      <p id="fc-where" class="hint"></p>
-      <table id="forecast" class="forecast"><tbody></tbody></table>
-    </section>
-
-    <section aria-labelledby="h-climate">
-      <h2 id="h-climate" data-i18n="climate">Clima medio por meses</h2>
-      <p id="cl-where" class="hint"></p>
-      <h3 data-i18n="tempRange">Temperatura media: mínima a máxima (°C)</h3>
-      <div id="chart-temp" class="chart"></div>
-      <h3 data-i18n="rain">Precipitación media (mm al mes)</h3>
-      <div id="chart-rain" class="chart"></div>
-      <details class="table-view"><summary data-i18n="asTable">Ver como tabla</summary><table id="climate-table"></table></details>
-    </section>
-
-    <section id="d-about" aria-labelledby="h-about">
-      <h2 id="h-about" data-i18n="about">Sobre el sendero</h2>
-      <p id="d-desc"></p>
-      <dl id="d-facts" class="facts"></dl>
-    </section>
-
-    <p class="note" data-i18n="method">Distancia y desnivel calculados sobre el trazado de OpenStreetMap con un modelo de elevación de unos 30 m: pueden diferir de las cifras oficiales. El tiempo sigue el método MIDE sin paradas y la dificultad es una estimación a partir de él.</p>
-  </article>
 
   <footer class="credits">
     <p data-i18n-html="credits">Senderos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL). Ortofoto PNOA y mapa topográfico © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Relieve: Mapzen Terrain Tiles en AWS Open Data. Tiempo y clima: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Fotos: autores de <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.</p>
   </footer>
 </aside>
+
+<article id="detail" class="dash" hidden aria-labelledby="d-name">
+  <header class="d-head">
+    <nav class="crumb" aria-label="Ruta de navegación" data-i18n-aria="crumb"><a class="back" href="#/"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="back">Todos los senderos</span></a><span>Canarias / <span id="d-island"></span> /</span></nav>
+    <h1 id="d-name"></h1>
+    <p class="chips"><span class="chip-i"><i class="blaze" id="d-blaze" aria-hidden="true"></i><span id="d-ref"></span></span><span class="chip-i" id="d-route"></span></p>
+    <div class="actions">
+      <button type="button" id="fly" class="primary"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="flyover">Sobrevolar en 3D</span></button>
+      <button type="button" id="gpx"><svg aria-hidden="true"><use href="#i-download"/></svg><span>GPX</span></button>
+      <button type="button" id="share"><svg aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="copyLink">Copiar enlace</span></button>
+    </div>
+  </header>
+
+  <div class="side">
+    <section class="win" id="w-stats" aria-labelledby="h-stats" style="--i:1">
+      <h2 class="win-h"><button type="button" class="win-t" aria-expanded="true" aria-controls="b-stats"><span id="h-stats" data-i18n="stats">Datos del sendero</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button></h2>
+      <div class="win-b" id="b-stats">
+        <dl class="stats">
+          <div><dt><span class="ico"><svg aria-hidden="true"><use href="#i-route"/></svg></span><span data-i18n="distance">Distancia</span></dt><dd id="d-km"></dd></div>
+          <div><dt><span class="ico"><svg aria-hidden="true"><use href="#i-up"/></svg></span><span data-i18n="ascentDescent">Subida y bajada</span></dt><dd id="d-updown"></dd></div>
+          <div><dt><span class="ico"><svg aria-hidden="true"><use href="#i-clock"/></svg></span><span data-i18n="time">Tiempo estimado</span></dt><dd id="d-time"></dd></div>
+          <div><dt><span class="ico"><svg aria-hidden="true"><use href="#i-peak"/></svg></span><span data-i18n="altitude">Altitud</span></dt><dd id="d-alt"></dd></div>
+          <div><dt><span class="ico"><svg aria-hidden="true"><use href="#i-gauge"/></svg></span><span data-i18n="difficulty">Dificultad</span></dt><dd id="d-dif"></dd></div>
+          <div><dt><span class="ico"><svg aria-hidden="true"><use href="#i-loop"/></svg></span><span data-i18n="shape">Tipo</span></dt><dd id="d-loop"></dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="win" id="w-weather" aria-labelledby="h-weather" style="--i:2">
+      <h2 class="win-h"><button type="button" class="win-t" aria-expanded="true" aria-controls="b-weather"><span id="h-weather" data-i18n="weather">Tiempo</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button></h2>
+      <div class="win-b" id="b-weather">
+        <div class="gauge-panel">
+          <p id="fc-where" class="pill"></p>
+          <div class="gauge">
+            <svg viewBox="0 0 220 120" aria-hidden="true">
+              <defs><linearGradient id="g-grad"><stop offset="0" stop-color="#D6E1EA"/><stop offset=".55" stop-color="#18C8D0"/><stop offset="1" stop-color="#0070C8"/></linearGradient></defs>
+              <path class="g-track" d="M22 108A88 88 0 0 1 198 108" pathLength="1"/>
+              <path id="g-arc" class="g-arc" d="M22 108A88 88 0 0 1 198 108" pathLength="1"/>
+              <circle class="g-knob" cx="22" cy="108" r="6"/><circle class="g-knob" cx="198" cy="108" r="6"/>
+            </svg>
+            <p id="g-temp" class="g-temp"></p>
+          </div>
+          <p class="g-labels"><span id="g-min"></span><span id="g-sky"></span><span id="g-max"></span></p>
+        </div>
+        <dl class="tiles">
+          <div><dt><span class="dot"><svg aria-hidden="true"><use href="#i-wind"/></svg></span><span data-i18n="windNow">Viento</span></dt><dd id="w-wind"></dd></div>
+          <div><dt><span class="dot light"><svg aria-hidden="true"><use href="#i-sun"/></svg></span><span data-i18n="sunset">Atardecer</span></dt><dd id="w-sunset"></dd></div>
+        </dl>
+        <h3 data-i18n="forecast">Previsión</h3>
+        <table id="forecast" class="forecast"><tbody></tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <section class="win wide" id="w-profile" aria-labelledby="h-profile" style="--i:3">
+      <h2 class="win-h"><button type="button" class="win-t" aria-expanded="true" aria-controls="b-profile"><span id="h-profile" data-i18n="profile">Perfil de elevación</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button></h2>
+      <div class="win-b" id="b-profile">
+        <div id="profile" class="profile" tabindex="0" role="slider" aria-valuemin="0"></div>
+        <p id="readout" class="readout"></p>
+      </div>
+    </section>
+    <section class="win" id="w-sectors" aria-labelledby="h-sectors" style="--i:4">
+      <h2 class="win-h"><button type="button" class="win-t" aria-expanded="true" aria-controls="b-sectors"><span id="h-sectors" data-i18n="sectors">Sectores y fotos</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button></h2>
+      <div class="win-b" id="b-sectors">
+        <p class="hint" data-i18n="sectorsHint">El sendero dividido en tramos de longitud parecida, con fotos tomadas cerca de cada uno.</p>
+        <ol id="sectors" class="sectors"></ol>
+      </div>
+    </section>
+    <section class="win" id="w-climate" aria-labelledby="h-climate" style="--i:5">
+      <h2 class="win-h"><button type="button" class="win-t" aria-expanded="true" aria-controls="b-climate"><span id="h-climate" data-i18n="climate">Clima medio por meses</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button></h2>
+      <div class="win-b" id="b-climate">
+        <div class="panes">
+          <div id="pane-temp"><h3 data-i18n="tempRange">Temperatura media: mínima a máxima (°C)</h3><div id="chart-temp" class="chart"></div></div>
+          <div id="pane-rain" hidden><h3 data-i18n="rain">Precipitación media (mm al mes)</h3><div id="chart-rain" class="chart"></div></div>
+          <div id="pane-table" hidden><table id="climate-table" class="cl-table"></table></div>
+          <p id="cl-where" class="hint"></p>
+        </div>
+        <div class="tabs" role="group" aria-label="Vista del clima" data-i18n-aria="climateView">
+          <button type="button" aria-pressed="true" aria-controls="pane-temp" data-i18n="tabTemp">Temperatura</button>
+          <button type="button" aria-pressed="false" aria-controls="pane-rain" data-i18n="tabRain">Lluvia</button>
+          <button type="button" aria-pressed="false" aria-controls="pane-table" data-i18n="tabTable">Tabla</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="win" id="w-about" aria-labelledby="h-about" style="--i:6">
+    <h2 class="win-h"><button type="button" class="win-t" aria-expanded="true" aria-controls="b-about"><span id="h-about" data-i18n="about">Sobre el sendero</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button></h2>
+    <div class="win-b" id="b-about">
+      <p id="d-desc"></p>
+      <dl id="d-facts" class="facts"></dl>
+      <p class="note" data-i18n="method">Distancia y desnivel calculados sobre el trazado de OpenStreetMap con un modelo de elevación de unos 30 m: pueden diferir de las cifras oficiales. El tiempo sigue el método MIDE sin paradas y la dificultad es una estimación a partir de él.</p>
+    </div>
+  </section>
+</article>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script src="data/trails.js"></script>

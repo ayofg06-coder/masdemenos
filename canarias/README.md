@@ -4,8 +4,9 @@ Mapa 3D y fichas de las 562 rutas de senderismo de las ocho islas recogidas en O
 
 - **Mapa:** relieve 3D con ortofoto o mapa topográfico del IGN. A escala de archipiélago muestra un relieve en color que incluye el fondo marino.
 - **Buscador:** por isla, dificultad, distancia, desnivel, tipo (circular o lineal) y red (GR, PR, SL).
-- **Ficha de cada sendero:**
+- **Ficha de cada sendero:** un panel de ventanas sobre el mapa a pantalla completa. Cada ventana se minimiza a su barra de título y se vuelve a abrir por separado. En pantallas de menos de 1100 px las ventanas se apilan bajo el mapa.
   - Distancia, subida y bajada, altitudes y tiempo según el método MIDE.
+  - Tiempo actual en el inicio del sendero, situado entre la mínima y la máxima del día, con viento y hora del atardecer.
   - Perfil interactivo enlazado al mapa; también se recorre con el teclado.
   - Vuelo en 3D sobre el trazado.
   - Sectores con fotos de Wikimedia Commons tomadas cerca de cada uno.
@@ -13,6 +14,8 @@ Mapa 3D y fichas de las 562 rutas de senderismo de las ocho islas recogidas en O
   - Descarga GPX y enlace para compartir.
 
 ## Abrirla
+
+Copia los archivos de la fuente Plain en `fonts/` (`Plain-Light.otf`, `Plain-Regular.otf`, `Plain-Medium.otf` y `Plain-Bold.otf`). Es una fuente comercial de Optimo y no está en el repositorio. Sin ellos la web usa la fuente del sistema.
 
 Haz doble clic en `index.html`. Necesita conexión a internet: el mapa, el relieve, el tiempo y las fotos se cargan de sus servicios.
 
@@ -47,6 +50,7 @@ npm test
   - Lista, filtros y búsqueda.
   - Que los 562 trazados cuadren con sus distancias.
   - La ficha, el perfil con teclado y la cámara 3D.
+  - El panel de ventanas a 1440×900 y 1280×760, sin solapes; minimizar y abrir cada ventana; las pestañas del clima.
   - La descarga GPX, el cambio de idioma, los errores de red y el móvil.
 
 ## Cómo se calculan los datos
@@ -64,4 +68,5 @@ npm test
 - **Relieve:** [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) en AWS Open Data.
 - **Tiempo y clima:** [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - **Fotos:** cada una con su autor y licencia de [Wikimedia Commons](https://commons.wikimedia.org).
+- **Tipografía:** Plain, © Optimo. Necesita una licencia web de Optimo para publicarse.
 - **Mapa:** [MapLibre GL JS](https://maplibre.org) 5.24.2 desde unpkg, con hash de integridad.

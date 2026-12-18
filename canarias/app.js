@@ -42,10 +42,12 @@
       sectors: 'Sectores y fotos', sectorsHint: 'El sendero dividido en tramos de longitud parecida, con fotos tomadas cerca de cada uno.',
       sector: n => `Sector ${n}`, photosLoading: 'Buscando fotos…', noPhotos: 'No hay fotos geolocalizadas en Wikimedia Commons cerca de este sector.',
       photosError: 'No se pudieron cargar las fotos. Comprueba la conexión y vuelve a abrir el sendero.', photo: 'Foto',
-      forecast: 'Previsión', fcWhere: e => `En el inicio del sendero, a ${e} m. Fuente: Open-Meteo.`, today: 'Hoy', tomorrow: 'Mañana',
+      stats: 'Datos del sendero', weather: 'Tiempo', crumb: 'Ruta de navegación', now: 'Ahora', windNow: 'Viento', sunset: 'Atardecer',
+      forecast: 'Previsión', fcWhere: e => `Inicio del sendero · ${e} m`, today: 'Hoy', tomorrow: 'Mañana',
       rainProb: p => `lluvia ${p} %`, wind: w => `viento ${w} km/h`,
       climate: 'Clima medio por meses', clWhere: e => `Medias de 2015 a 2024 (reanálisis ERA5) a ${e} m, la altitud media del sendero. Fuente: Open-Meteo.`,
-      tempRange: 'Temperatura media: mínima a máxima (°C)', rain: 'Precipitación media (mm al mes)', asTable: 'Ver como tabla',
+      tempRange: 'Temperatura media: mínima a máxima (°C)', rain: 'Precipitación media (mm al mes)',
+      climateView: 'Vista del clima', tabTemp: 'Temperatura', tabRain: 'Lluvia', tabTable: 'Tabla',
       month: 'Mes', tMax: 'Máx. °C', tMin: 'Mín. °C', rainMm: 'Lluvia mm', loading: 'Cargando…',
       weatherError: 'No se pudo cargar. Comprueba la conexión y vuelve a abrir el sendero.',
       about: 'Sobre el sendero', noDesc: 'OpenStreetMap no tiene descripción de este sendero.',
@@ -73,10 +75,12 @@
       sectors: 'Sections and photos', sectorsHint: 'The trail split into sections of similar length, with photos taken near each one.',
       sector: n => `Section ${n}`, photosLoading: 'Looking for photos…', noPhotos: 'No geotagged Wikimedia Commons photos near this section.',
       photosError: 'Photos could not be loaded. Check your connection and open the trail again.', photo: 'Photo',
-      forecast: 'Forecast', fcWhere: e => `At the trailhead, ${e} m. Source: Open-Meteo.`, today: 'Today', tomorrow: 'Tomorrow',
+      stats: 'Trail facts', weather: 'Weather', crumb: 'Breadcrumb', now: 'Now', windNow: 'Wind', sunset: 'Sunset',
+      forecast: 'Forecast', fcWhere: e => `Trailhead · ${e} m`, today: 'Today', tomorrow: 'Tomorrow',
       rainProb: p => `rain ${p} %`, wind: w => `wind ${w} km/h`,
       climate: 'Average climate by month', clWhere: e => `2015–2024 averages (ERA5 reanalysis) at ${e} m, the trail's mean altitude. Source: Open-Meteo.`,
-      tempRange: 'Average temperature: low to high (°C)', rain: 'Average precipitation (mm per month)', asTable: 'Show as table',
+      tempRange: 'Average temperature: low to high (°C)', rain: 'Average precipitation (mm per month)',
+      climateView: 'Climate view', tabTemp: 'Temperature', tabRain: 'Rain', tabTable: 'Table',
       month: 'Month', tMax: 'High °C', tMin: 'Low °C', rainMm: 'Rain mm', loading: 'Loading…',
       weatherError: 'Could not load. Check your connection and open the trail again.',
       about: 'About this trail', noDesc: 'OpenStreetMap has no description for this trail.',
@@ -173,7 +177,9 @@
     const cam = map.cameraForBounds(bounds, { padding: pad(), pitch, bearing: map.getBearing() });
     if (cam) map.easeTo(move({ ...cam, zoom: Math.min(15, cam.zoom - (pitch ? 0.6 : 0.1)), pitch, bearing: map.getBearing(), duration }));
   }
-  const pad = () => innerWidth > 760 ? { top: 60, bottom: 60, left: 60, right: 80 } : { top: 60, bottom: 24, left: 24, right: 56 };
+  const pad = () => innerWidth <= 760 ? { top: 60, bottom: 24, left: 24, right: 56 }
+    : document.body.classList.contains('detail') && innerWidth > 1100 ? { top: 170, bottom: 300, left: Math.min(400, innerWidth * 0.3), right: 380 } // the free middle of the dashboard
+    : { top: 60, bottom: 60, left: 60, right: 80 };
   const trailsGeo = { type: 'FeatureCollection', features: D.items.map(tr => ({ type: 'Feature', id: tr.id, properties: { id: tr.id, net: tr.net || '' }, geometry: { type: 'MultiLineString', coordinates: tr.parts.map(p => p.map(q => [q[0], q[1]])) } })) };
 
   const map = new maplibregl.Map({
@@ -181,7 +187,7 @@
     bounds: ARCHIPELAGO,
     fitBoundsOptions: { padding: pad() },
     maxPitch: 78,
-    attributionControl: { compact: true, customAttribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
+    attributionControl: { compact: true, customAttribution: ['© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', 'Tiempo: <a href="https://open-meteo.com">Open-Meteo</a>'] },
     style: {
       version: 8,
       sources: {
@@ -364,6 +370,8 @@
     current = null;
     $('#detail').hidden = true;
     $('#explore').hidden = false;
+    document.body.classList.remove('detail');
+    map.resize();
     document.title = 'Senderos de Canarias';
     ['sel', 'sector', 'ends', 'cursor'].forEach(s => setData(s, empty));
     whenReady(() => map.setPaintProperty('trails', 'line-opacity', 1));
@@ -376,7 +384,9 @@
     weather = {};
     $('#explore').hidden = true;
     $('#detail').hidden = false;
-    $('#panel').scrollTop = 0;
+    document.body.classList.add('detail');
+    map.resize(); // the map goes full width now; frame() below needs the new size
+    scrollTo(0, 0);
     document.title = `${tr.title} | Senderos de Canarias`;
     renderDetail(tr);
     setData('sel', fc(tr.parts.map(p => line(p.map(q => [q[0], q[1]])))));
@@ -395,6 +405,7 @@
     $('#d-ref').textContent = tr.ref || t('netOther');
     $('#d-island').textContent = ISL[tr.island].name;
     $('#d-name').textContent = tr.title;
+    $('#d-name').classList.toggle('long', tr.title.length > 34);
     $('#d-name').tabIndex = -1;
     $('#d-route').textContent = tr.from && tr.to ? t('fromTo', tr.from, tr.to) : '';
     const small = s => el('small', { text: s });
@@ -403,7 +414,8 @@
     $('#d-time').replaceChildren(fmtTime(tr.minutes), small('MIDE'));
     $('#d-alt').replaceChildren(`${nf(tr.max)} m`, small(`${t('min')} ${nf(tr.min)} m`));
     $('#d-dif').replaceChildren(el('span', { class: 'meter', 'aria-hidden': 'true' }, ...[1, 2, 3, 4].map(i => el('i', { class: i <= tr.difficulty ? 'on' : '' }))), t('difs')[tr.difficulty - 1]);
-    $('#d-loop').replaceChildren(icon(tr.loop ? 'i-loop' : 'i-line'), ' ', tr.loop ? t('loop') : t('oneway'));
+    $('#d-loop').textContent = tr.loop ? t('loop') : t('oneway');
+    $('#d-loop').previousElementSibling.querySelector('use').setAttribute('href', tr.loop ? '#i-loop' : '#i-line');
     $('#fly span').textContent = fly ? t('stopFly') : t('flyover');
     drawProfile(tr);
     renderSectors(tr);
@@ -417,6 +429,21 @@
     ].filter(([, v]) => v);
     $('#d-facts').replaceChildren(...facts.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', {}, v)]));
   }
+
+  /* Windows: each one collapses to its title bar and opens again on its own */
+  $('#detail').addEventListener('click', e => {
+    const b = e.target.closest('.win-t');
+    if (!b) return;
+    const open = b.getAttribute('aria-expanded') === 'false';
+    b.setAttribute('aria-expanded', String(open));
+    b.closest('.win').classList.toggle('min', !open);
+    $('#' + b.getAttribute('aria-controls')).hidden = !open;
+  });
+  const tabs = $$('#w-climate .tabs button');
+  tabs.forEach(b => b.addEventListener('click', () => tabs.forEach(x => {
+    x.setAttribute('aria-pressed', String(x === b));
+    $('#' + x.getAttribute('aria-controls')).hidden = x !== b;
+  })));
 
   /* Elevation profile: crosshair + readout, keyboard via role=slider */
   const prof = $('#profile');
@@ -488,7 +515,12 @@
     e.preventDefault();
     setCursor(Math.max(0, Math.min(L, next)));
   });
-  new ResizeObserver(() => { if (current) { drawProfile(current); renderClimate(); } }).observe(prof);
+  const ro = new ResizeObserver(entries => { // also redraws a window or tab that just opened
+    if (!current) return;
+    if (entries.some(e => e.target === prof)) { const d = cursorD; drawProfile(current); setCursor(d); }
+    if (entries.some(e => e.target !== prof)) renderClimate();
+  });
+  [prof, $('#chart-temp'), $('#chart-rain')].forEach(e => ro.observe(e));
 
   /* Sectors with Wikimedia Commons photos */
   function sectorsOf(tr) {
@@ -577,11 +609,12 @@
     const s = tr.prof[0], [lon, lat] = s.p, mid = at(tr, tr.len / 2).p, ele = meanEle(tr);
     weather = { start: Math.round(s.e), ele };
     renderWeather(tr);
-    const fcURL = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&elevation=${Math.round(s.e)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Atlantic%2FCanary&forecast_days=3`;
+    const fcURL = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&elevation=${Math.round(s.e)}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunset&timezone=Atlantic%2FCanary&forecast_days=3`;
     const key = `clim:v1:${mid[1].toFixed(2)},${mid[0].toFixed(2)},${ele}`;
     const clURL = `https://archive-api.open-meteo.com/v1/archive?latitude=${mid[1].toFixed(4)}&longitude=${mid[0].toFixed(4)}&elevation=${ele}&start_date=2015-01-01&end_date=2024-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Atlantic%2FCanary`;
     getJSON(fcURL, signal).then(d => {
-      const v = d.daily;
+      const v = d.daily, c = d.current;
+      weather.now = { temp: num(c.temperature_2m), code: num(c.weather_code), wind: num(c.wind_speed_10m), sunset: /T(\d\d:\d\d)$/.exec(v.sunset?.[0] || '')?.[1] || '–' };
       weather.fc = v.time.map((day, i) => ({ day, code: num(v.weather_code[i]), max: num(v.temperature_2m_max[i]), min: num(v.temperature_2m_min[i]), rain: v.precipitation_probability_max?.[i], wind: num(v.wind_speed_10m_max[i]) }));
     }).catch(e => { if (!signal.aborted) weather.fc = e; }).finally(() => { if (current === tr && !signal.aborted) renderWeather(tr); });
     const hit = store.get(key);
@@ -615,6 +648,15 @@
       el('td', { text: sky(f.code) }),
       el('td', { class: 'temp' }, `${nf(f.max)}°`, el('small', { text: ` / ${nf(f.min)}°` })),
       el('td', { text: cap([Number.isFinite(f.rain) ? t('rainProb', nf(f.rain)) : null, t('wind', nf(f.wind))].filter(Boolean).join(', ')) }))));
+    const n = weather.fc && !(weather.fc instanceof Error) && weather.now, f0 = n && weather.fc[0];
+    const sr = s => el('span', { class: 'sr-only', text: `${s} ` });
+    $('#g-temp').replaceChildren(...n ? [sr(t('now')), `${nf(n.temp)}°`] : ['–']);
+    $('#g-min').replaceChildren(...n ? [sr(t('min')), `${nf(f0.min)}°`] : []);
+    $('#g-max').replaceChildren(...n ? [sr(t('max')), `${nf(f0.max)}°`] : []);
+    $('#g-sky').textContent = n ? sky(n.code) : '';
+    $('#w-wind').textContent = n ? `${nf(n.wind)} km/h` : '–';
+    $('#w-sunset').textContent = n ? n.sunset : '–';
+    $('#g-arc').style.strokeDashoffset = n ? 1 - Math.max(0, Math.min(1, (n.temp - f0.min) / ((f0.max - f0.min) || 1))) : 1; // where now sits between today's low and high
     renderClimate();
   }
   function renderClimate() {

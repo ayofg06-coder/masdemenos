@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const URL = 'file://' + path.join(__dirname, 'index.html');
 
-const FORECAST = { daily: { time: ['2026-12-17', '2026-12-18', '2026-12-19'], weather_code: [1, 61, 3], temperature_2m_max: [19.4, 18, 17], temperature_2m_min: [12.6, 11, 10], precipitation_probability_max: [5, 70, null], wind_speed_10m_max: [22.2, 30, 15] } };
+const FORECAST = { current: { temperature_2m: 16.4, weather_code: 2, wind_speed_10m: 18.3 }, daily: { time: ['2026-12-17', '2026-12-18', '2026-12-19'], weather_code: [1, 61, 3], temperature_2m_max: [19.4, 18, 17], temperature_2m_min: [12.6, 11, 10], precipitation_probability_max: [5, 70, null], wind_speed_10m_max: [22.2, 30, 15], sunset: ['2026-12-17T18:12', '2026-12-18T18:12', '2026-12-19T18:13'] } };
 function archive() { // two years, constant within each month: Jan max 20.5 / min 10.5, Feb rain 2 mm a day
   const d = { time: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_sum: [] };
   for (const y of [2015, 2016]) for (let m = 1; m <= 12; m++) for (let day = 1; day <= 28; day++) {
@@ -38,6 +38,15 @@ const COMMONS = { query: { pages: {
     return page;
   }
   const text = (page, sel) => page.locator(sel).first().innerText();
+  const settled = page => page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.target?.closest?.('#detail')).map(a => a.finished)));
+  const overlaps = (a, b) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+  async function layout(page) { // every window and the header inside the screen, none on top of another or of the map buttons
+    await settled(page);
+    const vp = page.viewportSize(), boxes = [];
+    for (const sel of ['.d-head', '#w-stats', '#w-weather', '#w-profile', '#w-sectors', '#w-climate', '#w-about', '.map-tools']) boxes.push([sel, await page.locator(sel).boundingBox()]);
+    for (const [sel, b] of boxes) assert.ok(b && b.x >= 0 && b.y >= 0 && b.x + b.width <= vp.width + 1 && b.y + b.height <= vp.height + 1, `${sel} off screen at ${vp.width}x${vp.height}: ${JSON.stringify(b)}`);
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.ok(!overlaps(boxes[i][1], boxes[j][1]), `${boxes[i][0]} overlaps ${boxes[j][0]} at ${vp.width}x${vp.height}`);
+  }
   const cards = page => page.locator('#list .trail').count();
 
   const page = await open({ width: 1440, height: 900 });
@@ -68,6 +77,8 @@ const COMMONS = { query: { pages: {
   await page.evaluate(id => { location.hash = `#/t/${id}`; }, id);
   await page.waitForSelector('#detail:not([hidden])');
   assert.ok(await page.locator('#explore').isHidden());
+  assert.ok(await page.evaluate(() => document.body.classList.contains('detail')));
+  assert.equal((await page.locator('#map').boundingBox()).width, 1440, 'the map fills the screen behind the windows');
   assert.equal(await text(page, '#d-name'), 'Chamorga – Faro de Punta Anaga');
   assert.equal(await text(page, '#d-km'), '2,8 km');
   assert.match(await text(page, '#d-updown'), /^\+\d+ m\n−\d+ m$/);
@@ -80,12 +91,41 @@ const COMMONS = { query: { pages: {
   await page.waitForSelector('#forecast td.temp');
   assert.deepEqual(await page.locator('#forecast tr').first().locator('td').allInnerTexts(), ['Hoy', 'Poco nuboso', '19° / 13°', 'Lluvia 5 %, viento 22 km/h']);
   assert.equal(await page.locator('#forecast tr').nth(2).locator('td').nth(3).innerText(), 'Viento 15 km/h', 'missing rain probability is left out');
+  // gauge: now 16° between today's 13° and 19°, wind now and sunset; screen readers get the words the picture shows
+  assert.deepEqual(await Promise.all(['#g-temp', '#g-min', '#g-sky', '#g-max', '#w-wind', '#w-sunset'].map(s => page.locator(s).textContent())), ['Ahora 16°', 'mín. 13°', 'Intervalos', 'máx. 19°', '18 km/h', '18:12']);
+  assert.equal(await page.$eval('#g-arc', e => parseFloat(getComputedStyle(e).strokeDashoffset).toFixed(2)), (1 - (16.4 - 12.6) / (19.4 - 12.6)).toFixed(2));
+  assert.equal(await page.locator('#fc-where').textContent(), `Inicio del sendero · ${await page.evaluate(id => Math.round(window.__trails.byId.get(id).prof[0].e), id)} m`);
   await page.waitForSelector('#climate-table tbody tr', { state: 'attached' });
   assert.equal(await page.locator('#climate-table tbody tr').count(), 12);
   const cells = await page.locator('#climate-table tbody tr').first().locator('th, td').allTextContents();
   assert.deepEqual(cells, ['ene', '20,5', '10,5', '14']);
   assert.equal(await page.locator('#climate-table tbody tr').nth(1).locator('td').nth(2).textContent(), '56');
   assert.equal(await page.locator('#chart-temp .hit').count(), 12);
+
+  // the 1440×900 dashboard: ordered, nothing overlapping; each window minimises and opens on its own
+  await layout(page);
+  if (fs.existsSync(path.join(__dirname, 'fonts/Plain-Regular.otf'))) assert.ok(await page.evaluate(() => document.fonts.ready.then(f => [...f].some(x => x.family.replace(/"/g, '') === 'Plain' && x.status === 'loaded'))), 'Plain is used');
+  const climateBox = await page.locator('#w-climate').boundingBox();
+  await page.click('#w-climate .win-t');
+  assert.equal(await page.getAttribute('#w-climate .win-t', 'aria-expanded'), 'false');
+  assert.ok(await page.locator('#b-climate').isHidden());
+  assert.ok(await page.locator('#b-profile').isVisible() && await page.locator('#b-stats').isVisible(), 'the other windows stay open');
+  const minBox = await page.locator('#w-climate').boundingBox();
+  assert.ok(minBox.height < 60 && Math.abs(minBox.y + minBox.height - climateBox.y - climateBox.height) < 2, 'a bottom window folds down to its title bar');
+  await page.click('#w-stats .win-t');
+  assert.ok(await page.locator('#b-stats').isHidden() && await page.locator('#b-weather').isVisible());
+  await page.keyboard.press('Enter'); // the title bar is a button: the keyboard opens it again
+  assert.ok(await page.locator('#b-stats').isVisible());
+  await page.click('#w-climate .win-t');
+  assert.ok(await page.locator('#b-climate').isVisible());
+  // climate tabs: one view at a time
+  await page.click('#w-climate .tabs button[aria-controls="pane-rain"]');
+  assert.ok(await page.locator('#chart-rain').isVisible() && await page.locator('#chart-temp').isHidden());
+  await page.click('#w-climate .tabs button[aria-controls="pane-table"]');
+  assert.ok(await page.locator('#climate-table').isVisible() && await page.locator('#chart-rain').isHidden());
+  await page.click('#w-climate .tabs button[aria-controls="pane-temp"]');
+  assert.ok(await page.locator('#chart-temp').isVisible());
+  assert.ok(await page.$eval('#chart-temp svg', e => e.viewBox.baseVal.width > 200), 'the chart is drawn at its real width');
 
   // profile is keyboard operable and drives the map marker
   await page.focus('#profile');
@@ -110,15 +150,22 @@ const COMMONS = { query: { pages: {
 
   // English, then back
   await page.click('#lang');
-  assert.equal(await text(page, '#h-profile'), 'Elevation profile');
+  assert.equal(await page.locator('#h-profile').textContent(), 'Elevation profile');
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   assert.equal(await text(page, '#forecast td'), 'Today');
   await page.click('#lang');
-  assert.equal(await text(page, '#h-profile'), 'Perfil de elevación');
+  assert.equal(await page.locator('#h-profile').textContent(), 'Perfil de elevación');
 
   await page.click('.back');
   await page.waitForSelector('#explore:not([hidden])');
   assert.ok(await page.locator('#detail').isHidden());
+  assert.ok((await page.locator('#map').boundingBox()).x >= 419, 'the list panel is back beside the map');
+
+  // a smaller laptop keeps the same ordered dashboard
+  const laptop = await open({ width: 1280, height: 760 });
+  await laptop.evaluate(id => { location.hash = `#/t/${id}`; }, id);
+  await laptop.waitForSelector('#forecast td.temp');
+  await layout(laptop);
 
   // failures explain themselves instead of showing invented numbers
   const off = await open({ width: 1440, height: 900 }, { meteo: 'down', commons: 'limited' });
@@ -134,6 +181,15 @@ const COMMONS = { query: { pages: {
   assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const tools = await phone.locator('.map-tools').boundingBox(), brand = await phone.locator('.brand').boundingBox();
   assert.ok(tools.y >= brand.y + brand.height, 'map buttons clear the header');
+  // phone trail page: map on top, header and windows stacked below at full width
+  await phone.evaluate(id => { location.hash = `#/t/${id}`; }, id);
+  await phone.waitForSelector('#forecast td.temp');
+  await settled(phone);
+  const wins = await Promise.all(['.d-head', '#w-stats', '#w-weather', '#w-profile', '#w-sectors', '#w-climate', '#w-about'].map(s => phone.locator(s).boundingBox()));
+  const pm = await phone.locator('#map').boundingBox();
+  assert.ok(wins[0].y >= pm.y + pm.height - 1, 'the header starts below the map');
+  wins.forEach((b, i) => { assert.ok(b.width > 360, `window ${i} is full width`); if (i) assert.ok(b.y >= wins[i - 1].y + wins[i - 1].height, `window ${i} is below the one before`); });
+  assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
   assert.deepEqual(errors, []);
   await browser.close();
