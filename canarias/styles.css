@@ -1,4 +1,4 @@
-/* Plain (Optimo): licensed font files, not in the public repo; without them the page falls back to the system sans */
+/* Plain (Optimo): a commercial font; publishing the site needs an Optimo web licence */
 @font-face { font-family: 'Plain'; src: url(fonts/Plain-Light.otf) format('opentype'); font-weight: 300; font-display: swap; }
 @font-face { font-family: 'Plain'; src: url(fonts/Plain-Regular.otf) format('opentype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Plain'; src: url(fonts/Plain-Medium.otf) format('opentype'); font-weight: 500; font-display: swap; }

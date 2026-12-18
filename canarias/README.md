@@ -15,8 +15,6 @@ Mapa 3D y fichas de las 562 rutas de senderismo de las ocho islas recogidas en O
 
 ## Abrirla
 
-Copia los archivos de la fuente Plain en `fonts/` (`Plain-Light.otf`, `Plain-Regular.otf`, `Plain-Medium.otf` y `Plain-Bold.otf`). Es una fuente comercial de Optimo y no está en el repositorio. Sin ellos la web usa la fuente del sistema.
-
 Haz doble clic en `index.html`. Necesita conexión a internet: el mapa, el relieve, el tiempo y las fotos se cargan de sus servicios.
 
 Para servirla en local:
