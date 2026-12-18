@@ -25,7 +25,7 @@
   const MONTHS = l => Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(l, { month: 'short' }).format(new Date(2024, i, 15)).replace('.', ''));
   const I18N = {
     es: {
-      mapLabel: 'Mapa 3D de los senderos', baseMap: 'Mapa base', satellite: 'Satélite', topo: 'Topográfico', legend: 'Leyenda',
+      mapLabel: 'Mapa 3D de los senderos', layers: 'Capas', mapLayers: 'Capas del mapa', satellite: 'Satélite', standard: 'Estándar', humanitarian: 'Humanitario', legend: 'Leyenda',
       netGR: 'Gran recorrido', netPR: 'Pequeño recorrido', netSL: 'Sendero local', netOther: 'Otros',
       exploreTitle: 'Buscar senderos', searchPh: 'Nombre, pueblo o código (PR-TF 6)', searchLabel: 'Buscar sendero', island: 'Isla', all: 'Todas',
       difficulty: 'Dificultad', distance: 'Distancia', ascent: 'Desnivel', shape: 'Tipo', network: 'Red', sortBy: 'Ordenar', any: 'Cualquiera',
@@ -53,12 +53,12 @@
       about: 'Sobre el sendero', noDesc: 'OpenStreetMap no tiene descripción de este sendero.',
       start: 'Inicio', end: 'Final', operator: 'Gestiona', web: 'Web', officialKm: 'Distancia oficial', osm: 'OpenStreetMap', osmLink: 'Ver o mejorar el trazado',
       method: 'Distancia y desnivel calculados sobre el trazado de OpenStreetMap con un modelo de elevación de unos 30 m: pueden diferir de las cifras oficiales. El tiempo sigue el método MIDE sin paradas y la dificultad es una estimación a partir de él.',
-      credits: 'Senderos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL). Ortofoto PNOA y mapa topográfico © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Relieve: Mapzen Terrain Tiles en AWS Open Data. Tiempo y clima: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Fotos: autores de <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.',
+      credits: 'Senderos © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL). Ortofoto PNOA © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Mapas Estándar, <a href="https://www.cyclosm.org">CyclOSM</a> y Humanitario (<a href="https://www.hotosm.org">HOT</a>): OpenStreetMap y <a href="https://openstreetmap.fr">OpenStreetMap France</a>. Relieve: Mapzen Terrain Tiles en AWS Open Data. Tiempo y clima: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Fotos: autores de <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.',
       langBtn: ['EN', 'en', 'Switch to English'],
       sky: ['Despejado', 'Poco nuboso', 'Intervalos', 'Nublado', 'Niebla', 'Llovizna', 'Lluvia', 'Nieve', 'Chubascos', 'Chubascos de nieve', 'Tormenta'],
     },
     en: {
-      mapLabel: '3D map of the trails', baseMap: 'Base map', satellite: 'Satellite', topo: 'Topographic', legend: 'Legend',
+      mapLabel: '3D map of the trails', layers: 'Layers', mapLayers: 'Map layers', satellite: 'Satellite', standard: 'Standard', humanitarian: 'Humanitarian', legend: 'Legend',
       netGR: 'Long distance', netPR: 'Short distance', netSL: 'Local trail', netOther: 'Other',
       exploreTitle: 'Find trails', searchPh: 'Name, village or code (PR-TF 6)', searchLabel: 'Search trails', island: 'Island', all: 'All',
       difficulty: 'Difficulty', distance: 'Distance', ascent: 'Ascent', shape: 'Type', network: 'Network', sortBy: 'Sort', any: 'Any',
@@ -86,7 +86,7 @@
       about: 'About this trail', noDesc: 'OpenStreetMap has no description for this trail.',
       start: 'Start', end: 'End', operator: 'Managed by', web: 'Website', officialKm: 'Official distance', osm: 'OpenStreetMap', osmLink: 'View or improve the route',
       method: 'Distance and ascent are computed on the OpenStreetMap route with a ~30 m elevation model and may differ from official figures. Time follows the MIDE method without stops; difficulty is estimated from it.',
-      credits: 'Trails © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). PNOA orthophoto and topographic map © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Terrain: Mapzen Terrain Tiles on AWS Open Data. Weather and climate: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Photos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a> authors.',
+      credits: 'Trails © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). PNOA orthophoto © <a href="https://www.ign.es">IGN</a> (CC BY 4.0). Standard, <a href="https://www.cyclosm.org">CyclOSM</a> and Humanitarian (<a href="https://www.hotosm.org">HOT</a>) maps: OpenStreetMap and <a href="https://openstreetmap.fr">OpenStreetMap France</a>. Terrain: Mapzen Terrain Tiles on AWS Open Data. Weather and climate: <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0). Photos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a> authors.',
       langBtn: ['ES', 'es', 'Cambiar a español'],
       sky: ['Clear', 'Mainly clear', 'Partly cloudy', 'Overcast', 'Fog', 'Drizzle', 'Rain', 'Snow', 'Showers', 'Snow showers', 'Thunderstorm'],
     },
@@ -164,7 +164,16 @@
   const TILES = 's3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   const DEM = { type: 'raster-dem', tiles: ['https://' + TILES], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Relieve: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>' };
   const LAND = { ...DEM, tiles: ['sealevel://' + TILES] };
-  const IGN_ATTR = 'PNOA, MTN © <a href="https://www.ign.es">IGN</a> CC BY 4.0';
+  const IGN_ATTR = 'PNOA © <a href="https://www.ign.es">IGN</a> CC BY 4.0';
+  const OSMFR = s => ['a', 'b', 'c'].map(h => `https://${s.replace('{s}', h)}/{z}/{x}/{y}.png`);
+  // The free, keyless base maps of openstreetmap.org's layer panel (its other four need an API key of our own)
+  // shortcut: OSM's and OSM France's tile servers allow light use only; move to a paid or self-hosted tile service if traffic grows
+  const BASES = {
+    ortho: { tiles: [IGN('pnoa-ma', 'OI.OrthoimageCoverage', 'image/jpeg')], tileSize: 256, minzoom: 9, maxzoom: 19, attribution: IGN_ATTR },
+    osm: { tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19 },
+    cyclosm: { tiles: OSMFR('{s}.tile-cyclosm.openstreetmap.fr/cyclosm'), tileSize: 256, maxzoom: 20, attribution: '<a href="https://www.cyclosm.org">CyclOSM</a> · <a href="https://openstreetmap.fr">OSM France</a>' },
+    hot: { tiles: OSMFR('tile-{s}.openstreetmap.fr/hot'), tileSize: 256, maxzoom: 20, attribution: '<a href="https://www.hotosm.org">HOT</a> · <a href="https://openstreetmap.fr">OSM France</a>' },
+  };
   const TERRAIN = { source: 'dem', exaggeration: 1.35 };
   const ARCHIPELAGO = [[-18.2, 27.6], [-13.35, 29.45]];
   const empty = { type: 'FeatureCollection', features: [] };
@@ -191,10 +200,9 @@
     style: {
       version: 8,
       sources: {
-        // minzoom 9: PNOA's lower zooms paint the sea near-black with hard edges; the relief shows there instead
-        ortho: { type: 'raster', tiles: [IGN('pnoa-ma', 'OI.OrthoimageCoverage', 'image/jpeg')], tileSize: 256, minzoom: 9, maxzoom: 19, attribution: IGN_ATTR },
+        // ortho has minzoom 9: PNOA's lower zooms paint the sea near-black with hard edges; the relief shows there instead
+        ...Object.fromEntries(Object.entries(BASES).map(([id, s]) => [id, { type: 'raster', ...s }])),
         labels: { type: 'raster', tiles: [IGN('ign-base', 'IGNBaseOrto', 'image/png')], tileSize: 256, maxzoom: 18 },
-        topo: { type: 'raster', tiles: [IGN('mapa-raster', 'MTN', 'image/jpeg')], tileSize: 256, maxzoom: 17, attribution: IGN_ATTR },
         dem: LAND, hs: LAND, relief: DEM,
         trails: { type: 'geojson', data: trailsGeo },
         sel: { type: 'geojson', data: empty },
@@ -204,11 +212,11 @@
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#0B1270' } },
-        // colour relief from the DEM, which includes the seabed: the archipelago view, the sea under the topo map, the far distance
+        // colour relief from the DEM, which includes the seabed: the archipelago view below the orthophoto's zooms, the far distance
         { id: 'relief', type: 'color-relief', source: 'relief', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
           -4000, '#070B4A', -2500, '#0B1270', -1000, '#0A3C96', -200, '#0070C8', -20, '#18A8C8', 0, '#5FD3D6', 1, '#8F9468', 300, '#7E8A5A', 900, '#66764A', 1600, '#8C7B62', 2300, '#9A8670', 3000, '#BDB2A6', 3700, '#F4F4F4'] } },
         { id: 'ortho', type: 'raster', source: 'ortho', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11.5, 1] } },
-        { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' } },
+        ...['osm', 'cyclosm', 'hot'].map(id => ({ id, type: 'raster', source: id, layout: { visibility: 'none' } })),
         { id: 'hillshade', type: 'hillshade', source: 'hs', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#0B1270' } },
         { id: 'labels', type: 'raster', source: 'labels', minzoom: 9 },
         { id: 'trails-case', type: 'line', source: 'trails', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#0B1270', 'line-opacity': 0.6, 'line-width': width(2.2) } },
@@ -259,13 +267,23 @@
   map.on('mouseleave', 'trails-hit', () => { map.getCanvas().style.cursor = ''; setHover(null); popup.remove(); });
   map.on('click', 'trails-hit', e => go(e.features[0].properties.id));
 
-  $$('[data-base]').forEach(b => b.addEventListener('click', () => {
-    const topo = b.dataset.base === 'topo';
-    $$('[data-base]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    whenReady(() => {
-      for (const [id, on] of [['ortho', !topo], ['labels', !topo], ['topo', topo], ['hillshade', topo]]) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-    });
+  const layersPanel = $('#layers');
+  layersPanel.addEventListener('change', e => whenReady(() => {
+    const base = e.target.value, sat = base === 'ortho';
+    for (const id of Object.keys(BASES)) map.setLayoutProperty(id, 'visibility', id === base ? 'visible' : 'none');
+    for (const [id, on] of [['labels', sat], ['hillshade', !sat]]) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   }));
+  // A popover in the top layer: it opens under its button and closes on Escape or a click outside, like openstreetmap.org's panel
+  layersPanel.addEventListener('beforetoggle', e => {
+    if (e.newState !== 'open') return;
+    const r = $('#layers-btn').getBoundingClientRect();
+    Object.assign(layersPanel.style, { top: `${r.bottom + 8}px`, right: `${Math.max(8, innerWidth - r.right)}px` });
+    // Each card previews its map with the tile under the view's centre; far out, where that is open sea, a spot with towns and relief
+    const far = map.getZoom() < 10, c = far ? { lng: -16.53, lat: 28.39 } : map.getCenter();
+    const z = far ? 12 : Math.min(16, Math.round(map.getZoom())), n = 2 ** z, la = c.lat * Math.PI / 180;
+    const x = Math.floor((c.lng + 180) / 360 * n), y = Math.floor((1 - Math.asinh(Math.tan(la)) / Math.PI) / 2 * n);
+    $$('#layers .layer').forEach(l => { l.querySelector('img').src = BASES[l.querySelector('input').value].tiles[0].replace('{z}', z).replace('{x}', x).replace('{y}', y); });
+  });
   const terrainBtn = $('#terrain3d');
   function set3D(on) {
     terrainBtn.setAttribute('aria-pressed', String(on));
