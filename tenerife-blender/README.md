@@ -1,0 +1,20 @@
+# Tenerife en Blender
+
+Genera `tenerife.blend` a partir de datos abiertos. Ejecutar desde esta carpeta, con Python 3.13:
+
+```sh
+pip install bpy pyarrow fsspec aiohttp requests shapely pyproj rasterio scipy pillow
+mkdir -p data out
+python3 src/overture.py theme=divisions/type=division_area/ theme=buildings/type=building/ theme=buildings/type=building_part/ theme=transportation/type=segment/ theme=base/type=land/
+python3 src/ground.py      # relieve y satélite a 20 m
+python3 src/s2_10.py       # color del suelo a 10 m
+python3 src/prep.py        # datos -> geometría
+python3 src/build.py       # tenerife.blend
+python3 src/shot.py 2400 1500 64 Isla Auditorio   # renders en out/
+```
+
+Escena: 1 unidad = 100 m, alturas x1,3. Una colección por municipio.
+En `src/landmarks.py` están los 31 edificios emblemáticos; los marcados "· volumen" solo tienen la planta real, falta modelarlos.
+Alturas: el 54 % de los edificios trae altura o plantas; el resto se estima con sus vecinos.
+
+Atribución obligatoria: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Instituto Geográfico Nacional de España, Google Open Buildings, Microsoft; contiene datos modificados de Copernicus Sentinel 2026; Copernicus DEM GLO-30 © DLR/Airbus, ESA.
