@@ -20,3 +20,15 @@ En `src/landmarks.py` están los 31 edificios emblemáticos; los marcados "· vo
 Alturas: el 54 % de los edificios trae altura o plantas; el resto se estima con sus vecinos.
 
 Atribución obligatoria: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Instituto Geográfico Nacional de España, Google Open Buildings, Microsoft; contiene datos modificados de Copernicus Sentinel 2026; Copernicus DEM GLO-30 © DLR/Airbus, ESA.
+
+## Vuelo de dron
+
+`dron/` genera el vídeo de 10 s (300 fotogramas, 30 fps, 1920x1080) sobre `tenerife.blend`. Desde esa carpeta, con `pip install scipy pillow OpenEXR` y ffmpeg:
+
+```sh
+python3 heights.py                                    # relieve en z.npy
+python3 path.py                                       # ruta, mirada, alabeo y tiempos (tabla K y FR)
+python3 render.py 'range(1,301)' 1920 final 10 4      # fotogramas EXR; se puede cortar, borrar los .exr vacíos y relanzar
+python3 audio.py                                      # viento, hélices y mar a partir del vuelo
+python3 encode.py final 1920 vuelo.mp4 16             # bruma, color, brillo y montaje
+```
