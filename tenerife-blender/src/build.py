@@ -47,6 +47,9 @@ sys.path.insert(0,"src");import landmarks as lk
 PAL=dict(blanco=(.88,.88,.85),piedra=(.33,.30,.27),plaza=(.55,.51,.45),rojo=(.62,.04,.03),vidrio=(.10,.22,.28),basalto=(.17,.13,.10),pendiente=(.85,.82,.74),teja=(.48,.12,.05))
 MT={k:mat("Hito "+k,.35 if k=="blanco" else .75,c)[0] for k,c in PAL.items()};POS={}
 for m_,(ring,z0) in pickle.load(open(root+"landmarks.pkl","rb")).items():
+    if m_=="Santa Cruz de Tenerife":  # detailed model from the drawings
+        import shapely,mathutils as mu,auditorio,auditorio_blend as ab;c0=shapely.Polygon(ring).centroid;an,(ox,oy)=auditorio.world(c0.x,c0.y)
+        ab.objects(D.collections[m_],mu.Matrix.Translation(((ox-W-X/2)/U,(oy-N+Y/2)/U,0))@mu.Matrix.Rotation(an,4,"Z")@mu.Matrix.Diagonal((1/U,1/U,ZX/U,1)),1/U);POS[m_]=np.array([(c0.x-W-X/2)/U,(c0.y-N+Y/2)/U,.36]);continue
     v,f,ms,done=lk.make(m_,ring,z0);me=D.meshes.new(lk.LM[m_]);me.from_pydata(v.tolist(),[],f);ks=sorted(set(ms))
     for k in ks:me.materials.append(MT[k])
     me.polygons.foreach_set("material_index",[ks.index(k) for k in ms]);me.update()
@@ -81,8 +84,9 @@ cam("Isla",(5,-10,0),1420,200,46,50)
 cam("Santa Cruz",(*ll(-16.2535,28.4640),1),62,140,30,45)
 cam("La Laguna",(*ll(-16.3155,28.4880),7),40,165,35,45)
 cam("Teide",(*ll(-16.640,28.262),35),260,170,22,45)
-cam("Auditorio",tuple(POS["Santa Cruz de Tenerife"]),3.3,28,13,50)
-cam("Auditorio2",tuple(POS["Santa Cruz de Tenerife"]),3.3,335,16,50)
+cam("Auditorio",tuple(POS["Santa Cruz de Tenerife"]),3.0,12,15,46)
+cam("Auditorio y ciudad",tuple(POS["Santa Cruz de Tenerife"]+[-.6,.8,0]),5.2,118,24,38)
+
 cam("Faro de Teno",tuple(POS["Buenavista del Norte"]),1.3,250,14,45)
 cam("Garachico",tuple(POS["Garachico"]),1.5,330,28,40)
 S.camera=D.objects["Isla"]

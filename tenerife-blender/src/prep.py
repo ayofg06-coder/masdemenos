@@ -55,6 +55,9 @@ print("buildings",len(G),"known height %",100*kn.mean(),"max h",h.max())
 bm=ras(list(G),20,all_touched=False);dens=nd.uniform_filter(bm.astype("f4"),9)
 low=nd.gaussian_filter(nd.grey_opening(dem,(7,7)),1.5);w=nd.gaussian_filter(np.clip((dens-.12)/.15,0,1),2)
 dem=dem*(1-w)+low*w
+# the surface model includes the Auditorio itself: bring its plot down to quay level (+3.4 m)
+af=ras([LG["Santa Cruz de Tenerife"]],all_touched=True).astype(bool);ad=nd.distance_transform_edt(~af)*R
+dem=np.minimum(dem,3.4+np.maximum(ad-45,0)*.12)
 z=np.where(sdf>0,np.maximum(dem,np.clip(sdf*.06,0,3)),np.maximum(sdf*.12,-60))
 np.save("data/z20.npy",z.astype("f4"))
 def samp(x,y):return nd.map_coordinates(z,[(N-y)/R-.5,(x-W)/R-.5],order=1,mode="nearest")

@@ -13,6 +13,8 @@ python3 src/build.py       # tenerife.blend
 python3 src/shot.py 2400 1500 64 Isla Auditorio   # renders en out/
 ```
 
+`src/auditorio.py` modela el Auditorio midiendo sobre los planos (alzado, sección y planta); `src/auditorio_blend.py` lo guarda solo, en metros, y `src/aud_check.py` lo superpone a los planos.
+
 Escena: 1 unidad = 100 m, alturas x1,3. Una colección por municipio.
 En `src/landmarks.py` están los 31 edificios emblemáticos; los marcados "· volumen" solo tienen la planta real, falta modelarlos.
 Alturas: el 54 % de los edificios trae altura o plantas; el resto se estima con sus vecinos.
