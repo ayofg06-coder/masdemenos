@@ -103,10 +103,17 @@ bank=np.radians(np.interp(fr,[42,55,140,158,172,182,196,203,212],[34,30,30,46,46
 def flip(c,d,sg=1):
     x=np.clip((fr-c)/d+.5,0,1);return sg*2*np.pi*(x**3*(10-15*x+6*x*x))
 fc=lambda n:keyf[nm.index(n)]
-rol=flip((fc('norte')+fc('acentejo'))/2,20,-1)
+rol=flip((fc('norte')+fc('acentejo'))/2,16,-1)
 roll=bank+rol
 lens=np.interp(fr,keyf,[{'start':18,'agua':18,'sube':16,'arco':15,'fuera':16,'faro1':22,'faro2':20,'faro3':20,'borde':17,'picado':16,'ras':17,'guimar':24,'cand':27,'subefin':30,'alto':29,'fin':34}.get(n,20) for n in nm]);lens=gf(lens,4*SUB,mode='nearest')
-np.savez('path.npz',fr=fr,pos=pos,look=look,roll=roll,lens=lens,sp=sp,SUB=SUB)
+# The flight above is laid out in 300 'units'. The film has NF frames: warp() says which unit each frame shows,
+# giving more screen time to the long coastal runs than to the approach and the final hover.
+NF=600
+uu=np.linspace(-2,302,3041);wt=np.interp(uu,[0,24,30,42,50,88,96,130,140,178,186,212,220,262,274,300],[1.55,1.6,2.1,2.1,1.9,1.9,2.6,2.6,2.05,2.05,2.0,2.1,2.6,2.5,1.7,1.35])
+wt=gf(wt,60,mode='nearest');J=np.r_[0,np.cumsum((wt[1:]+wt[:-1])/2*np.diff(uu))];J-=np.interp(0,uu,J);J*=NF/np.interp(300,uu,J)
+fj=np.arange(-SUB*2,(NF+2)*SUB+1)/SUB;un=np.interp(fj,J,uu);R=lambda a:np.interp(un,fr,a) if a.ndim==1 else np.stack([np.interp(un,fr,a[:,c]) for c in range(a.shape[1])],-1)
+out=dict(pos=R(pos),look=n1(R(look)),roll=R(roll),lens=R(lens))
+np.savez('path.npz',fr=fj,unit=un,sp=np.linalg.norm(np.gradient(out['pos'],axis=0),axis=1)*SUB*FPS,SUB=SUB,**out)
 if __name__=='__main__':
     gg=ground(pos[:,0],pos[:,1])
     print('min clearance',lowest,'')
@@ -114,3 +121,5 @@ if __name__=='__main__':
         i=int((f+2*SUB/SUB)*SUB);i=min(i,len(fr)-1);print(f'{n:11s} f{f:6.1f} z{pos[i,2]:7.2f} clr{pos[i,2]-gg[i]:7.2f} v{sp[i]:7.1f} v/h {sp[i]/sc[np.searchsorted(S,s[i]).clip(0,len(S)-1)]:5.1f} bank{np.degrees(bank[i]):6.0f}')
     print('min clr frames',min(zip((pos[:,2]-gg).round(3),fr)))
     dl=np.degrees(np.arccos(np.clip((look[SUB:]*look[:-SUB]).sum(1),-1,1)));print('max look deg/frame',dl.max(),fr[dl.argmax()])
+    l=out['look'][2*SUB:-2*SUB:SUB];a=np.degrees(np.arccos(np.clip((l[1:]*l[:-1]).sum(1),-1,1)));print('film: max look deg/frame',a.max().round(1),a.argmax(),'max roll deg/frame',np.degrees(np.abs(np.diff(out['roll'][::SUB]))).max().round(1))
+    print('film frames',{n:int(np.interp(f,uu,J)) for n,f in zip(nm,ff)})

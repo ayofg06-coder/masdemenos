@@ -23,12 +23,12 @@ Atribución obligatoria: © OpenStreetMap contributors (ODbL), Overture Maps Fou
 
 ## Vuelo de dron
 
-`dron/` genera el vídeo de 10 s (300 fotogramas, 30 fps, 1920x1080) sobre `tenerife.blend`. Desde esa carpeta, con `pip install scipy pillow OpenEXR` y ffmpeg:
+`dron/` genera el vídeo de 20 s (600 fotogramas, 30 fps, 1920x1080) sobre `tenerife.blend`. Desde esa carpeta, con `pip install scipy pillow OpenEXR` y ffmpeg:
 
 ```sh
 python3 heights.py                                    # relieve en z.npy
 python3 path.py                                       # ruta, mirada, alabeo y tiempos (tabla K y FR)
-python3 render.py 'range(1,301)' 1920 final 10 4      # fotogramas EXR; se puede cortar, borrar los .exr vacíos y relanzar
+python3 render.py 'range(1,601)' 1920 final 10 4      # fotogramas EXR; se puede cortar, borrar los .exr vacíos y relanzar
 python3 audio.py                                      # viento, hélices y mar a partir del vuelo
 python3 encode.py final 1920 vuelo.mp4 16             # bruma, color, brillo y montaje
 ```

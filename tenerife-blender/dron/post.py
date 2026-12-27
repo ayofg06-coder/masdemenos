@@ -18,8 +18,8 @@ def frame(exr,f,grain=True):
     c=c*(1-F[...,None])+fc*F[...,None]
     b=zoom(np.minimum(c,4),(1/4,1/4,1),order=1);hi=np.maximum(b-.95,0);bl=sum(gaussian_filter(hi,(s*w/1920,s*w/1920,0))for s in(3,12,34))/3
     bl=np.asarray([np.asarray(Image.fromarray(bl[...,k].astype('f4')).resize((w,h),Image.BILINEAR)) for k in range(3)]).transpose(1,2,0);c=c+bl*.35
-    ex=np.interp(f,[1,22,32,42,60,80,95,130,145,172,180,196,212,225,262,285,300],[1.1,1.0,.80,1.0,1.1,1.3,1.3,1.25,1.15,1.05,.92,.85,.95,1.05,1.35,1.75,1.85]);c=np.maximum(c*ex,0);c=tone(c);lum=(c@np.array([.2126,.7152,.0722]))[...,None];c=np.clip(lum+(c-lum)*1.10,0,1)
+    ex=np.interp(P['unit'][i],[1,22,32,42,60,80,95,130,145,172,180,196,212,225,262,285,300],[1.1,1.0,.80,1.0,1.1,1.3,1.3,1.25,1.15,1.05,.92,.85,.95,1.05,1.35,1.75,1.85]);c=np.maximum(c*ex,0);c=tone(c);lum=(c@np.array([.2126,.7152,.0722]))[...,None];c=np.clip(lum+(c-lum)*1.10,0,1)
     s=np.where(c<.0031308,12.92*c,1.055*c**(1/2.4)-.055);s=s+(s*s*(3-2*s)-s)*.28
-    rr=(x*fl/(w/2))[None]**2+(y*fl/(w/2))[:,None]**2;s*=(1-.16*rr[...,None])
+    rr=(x*fl/(w/2))[None]**2+(y*fl/(w/2))[:,None]**2;s=s*1.05;s*=(1-.16*rr[...,None])
     if grain:s=s+np.random.default_rng(f).normal(0,.006,(h,w,1))
     return (np.clip(s,0,1)*255+.5).astype('u1')

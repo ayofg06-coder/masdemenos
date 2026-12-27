@@ -1,7 +1,7 @@
 import bpy,numpy as np,os,sys,math,time
 from mathutils import Vector,Matrix,Quaternion
 sys.path.insert(0,'.');import sky
-def build(blur=.32):
+def build(blur=.5):
     bpy.ops.wm.open_mainfile(filepath=os.environ.get('BLEND','../tenerife.blend'));S=bpy.context.scene;D=bpy.data
     # light
     L=D.objects['Sol'];L.rotation_euler=Vector(-sky.SUN).to_track_quat('-Z','Y').to_euler();L.data.energy=4.3;L.data.color=(1,.70,.42);L.data.angle=.012
@@ -45,12 +45,12 @@ def build(blur=.32):
     # drone camera
     cd=D.cameras.new('Dron');cam=D.objects.new('Dron',cd);S.collection.objects.link(cam);S.camera=cam;cd.clip_start=.004;cd.clip_end=60000;cam.rotation_mode='QUATERNION'
     SUB=int(z['SUB']);prev=None
-    for f in range(-1,302):
+    for f in range(-1,int(fr[-1])):
         i=int(round((f-fr[0])*SUB));l=Vector(z['look'][i]);q=l.to_track_quat('-Z','Y')@Quaternion((0,0,1),float(-z['roll'][i]))
         if prev and prev.dot(q)<0:q.negate()
         prev=q.copy();cam.location=P[i];cam.rotation_quaternion=q;cd.lens=float(z['lens'][i])
         cam.keyframe_insert('location',frame=f+1);cam.keyframe_insert('rotation_quaternion',frame=f+1);cd.keyframe_insert('lens',frame=f+1)
-    S.frame_start=1;S.frame_end=300;S.render.fps=30
+    S.frame_start=1;S.frame_end=int(fr[-1])-2;S.render.fps=30
     y=S.cycles;S.render.use_motion_blur=blur>0;S.render.motion_blur_shutter=blur or .1
     y.max_bounces=3;y.diffuse_bounces=1;y.glossy_bounces=2;y.sample_clamp_indirect=3;y.sample_clamp_direct=3.2;y.caustics_reflective=False;y.caustics_refractive=False
     y.use_denoising=True;y.use_adaptive_sampling=True;y.adaptive_threshold=.03
