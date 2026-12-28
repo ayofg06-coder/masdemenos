@@ -111,7 +111,7 @@ body.in-footer .counter { opacity: 0; }
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* ---------- Big heads: PRYCTS /014, SRVCS /004 ---------- */
+/* ---------- Big heads: PRYCTS /017, SRVCS /004 ---------- */
 .big-head { position: relative; min-height: 100svh; padding: 0 var(--gr) 8vh var(--gx); display: grid; align-content: end; }
 .big-title { display: grid; font-weight: 500; letter-spacing: -.035em; margin-top: 2vh; }
 .prj-head { padding-top: 30vh; }

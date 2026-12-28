@@ -30,7 +30,7 @@
   workNum.textContent = `/${pad3(P.length)}`;
   $('.counter-total').textContent = pad3(P.length);
 
-  /* ---------- Project counter 001/014 follows the card in view ---------- */
+  /* ---------- Project counter 001/017 follows the card in view ---------- */
   const now = $('.counter-now');
   cards.forEach((card, i) => ScrollTrigger.create({ trigger: card, start: 'top 60%', end: 'bottom 60%',
     onToggle: s => s.isActive && now.textContent !== pad3(i + 1) && scramble(now, pad3(i + 1), 0.5, '0123456789') }));
@@ -177,7 +177,7 @@
 
   /* ---------- Motion ---------- */
   document.fonts.ready.then(() => {
-    // Arrival: curtain and blur clear, PRYCTS rises letter by letter, /014 counts up, the list drops in
+    // Arrival: curtain and blur clear, PRYCTS rises letter by letter, /017 counts up, the list drops in
     const h = $('.prj-head'), word = split($('.bt-word', h), { type: 'chars', mask: 'chars' });
     const num = $('.bt-num', h), n = +num.dataset.count, o = { v: 0 };
     enter()

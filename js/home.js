@@ -13,7 +13,7 @@
   $('.hero-strokes').before(light);
 
   // Featured projects: full-screen cards from the shared data
-  const FEAT = ['festival-emec', 'altum', 'concept-art'];
+  const FEAT = ['festival-emec', 'agromet', 'maarlab'];
   $('.feat').innerHTML = FEAT.map((slug, i) => {
     const p = P.find(x => x.slug === slug), [c, w, h] = p.cover, v = p.preview?.video;
     const media = v

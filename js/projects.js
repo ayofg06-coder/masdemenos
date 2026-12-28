@@ -1,5 +1,5 @@
 // Project data: single source for the editorial view, grid view and case overlay.
-// Same projects and order as the home of masdemenoscopia.adrirodrigom12.es.
+// noLink hides "Ver caso completo" on projects without a page on masdemenoscopia.adrirodrigom12.es.
 // Images live in assets/img (full) and assets/thumb (grid); names without extension.
 window.CASE_BASE = 'https://masdemenoscopia.adrirodrigom12.es/proyectos/';
 
@@ -19,6 +19,11 @@ window.PROJECTS = [
     cover: ['festival-emec-02', 1800, 1009], preview: { img: 'festival-emec-03' },
     gallery: ['festival-emec-02', 'festival-emec-01', 'festival-emec-03', 'festival-emec-04'] },
 
+  { slug: 'nossa', title: 'NOSSA', cat: 'Identidad visual', sub: 'Odontología & salud integrativa', noLink: true,
+    desc: 'Una identidad editorial y serena que parte de la idea de vínculo. Las dos eses enlazadas del nombre, el verde profundo y el gris mineral dan continuidad a vallas, carteles y papelería.',
+    cover: ['nossa-valla', 1800, 1012], preview: { img: 'nossa-tarjeta' },
+    gallery: ['nossa-valla', 'nossa-carteles', 'nossa-tarjeta', 'nossa-logo', 'nossa-cuadro', 'nossa-totebag', 'nossa-cartel'] },
+
   { slug: 'mojo', title: 'MOJO', cat: 'Diseño editorial', sub: 'Baobab Suites',
     desc: 'Una revista para mirar las islas desde la cultura, el territorio y la experiencia. Fotografía, ilustración y composición editorial con carácter propio.',
     cover: ['mojo-01', 1800, 1285], preview: { img: 'mojo-03' },
@@ -29,10 +34,18 @@ window.PROJECTS = [
     cover: ['la-laguna-geometrica', 1200, 1800], preview: null,
     gallery: ['la-laguna-geometrica'] },
 
-  { slug: 'concept-art', title: 'Identidad imaginada', cat: 'Exploración audiovisual', sub: 'Concept art & movimiento',
-    desc: 'Un espacio para explorar. Geometría, materia y elementos naturales se transforman en composiciones inesperadas. La imagen generativa y el movimiento amplían las posibilidades de cada idea.',
-    cover: ['surreal-zoom', 1280, 720], preview: { video: 'surreal-zoom' },
-    gallery: [{ video: 'surreal-zoom' }, 'concept-01', 'concept-02'] },
+  { slug: 'maarlab', title: 'MaarLab', cat: 'Identidad visual · Redes sociales', sub: 'Rethinking Tourism', noLink: true,
+    desc: 'Identidad para un operador de venta directa especializado en experiencias turísticas. Un logotipo de trazo geométrico, degradados del amarillo al cian y una fotografía luminosa llevan la marca de la tecnología al viaje.',
+    cover: ['maarlab-cover', 1800, 1012], preview: { video: 'maarlab-destacado' },
+    gallery: ['maarlab-cover', { video: 'maarlab-reel' }, 'maarlab-id-01', 'maarlab-id-02', 'maarlab-id-03', 'maarlab-id-04', 'maarlab-feed',
+      'maarlab-02', 'maarlab-04', 'maarlab-id-05'] },
+
+  { slug: 'papagayo', title: 'Papagayo', cat: 'Cartelería · Diseño en movimiento', sub: 'Papagayo Tenerife', noLink: true,
+    desc: 'Una imagen propia para cada fiesta: máscaras de selva y maquinaria en Kokom, serpientes en Follow, fruta cromada en Hijadefruta, dunas de luz en Freak & Chic, planetas en Essence y formas de neón en Piknik.',
+    cover: ['papagayo-kokom-01', 1800, 1012], preview: { video: 'papagayo-la-loka' },
+    gallery: ['papagayo-kokom-01', { video: 'papagayo-la-loka' }, 'papagayo-follow-01', 'papagayo-essence-carteles', 'papagayo-essence-02',
+      'papagayo-freak-chic-01', 'papagayo-freak-chic-02', 'papagayo-hijadefruta-01', 'papagayo-hijadefruta-02', 'papagayo-piknik-carteles',
+      'papagayo-piknik-02', 'papagayo-piknik-01', 'papagayo-follow-02', 'papagayo-kokom-02'] },
 
   { slug: 'dreamplace', title: 'Dreams', cat: 'Diseño editorial', sub: 'Dreamplace · Lanzarote',
     desc: 'Una publicación que reúne espacios, experiencias e historias. Imágenes amplias y una composición pausada dejan que cada lugar encuentre su espacio.',
@@ -43,6 +56,11 @@ window.PROJECTS = [
     desc: 'Carteles de formación del Área de Agricultura. La fotografía de cada tema se combina con una estructura común para identificar el curso y sus datos prácticos.',
     cover: ['agricultura-cursos', 1800, 1080], preview: null,
     gallery: ['agricultura-cursos'] },
+
+  { slug: 'the-xow', title: 'The Xow', cat: 'Ilustración · Diseño en movimiento', sub: 'By Alex Xela', noLink: true,
+    desc: 'Un corazón que mira desde un televisor, altavoces, caballitos de mar y un faro. Grabado antiguo, fotografía y geometría en rojo forman un collage que en vídeo se monta pieza a pieza y se adapta a cada invitado.',
+    cover: ['the-xow-01', 1800, 1012], preview: { video: 'the-xow-cabecera' },
+    gallery: ['the-xow-01', { video: 'the-xow-cabecera' }, { video: 'the-xow-invitado' }, 'the-xow-02'] },
 
   { slug: 'exotic', title: 'EXOTIC', cat: 'Diseño en movimiento', sub: 'Reel de presentación',
     desc: 'Trazos blancos se componen y se deshacen sobre planos de luz naranja y verde hasta revelar el nombre EXOTIC.',

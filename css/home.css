@@ -59,7 +59,7 @@
 .feat-cta { grid-column: 2; grid-row: 3; font-size: var(--nav); text-transform: uppercase; letter-spacing: .02em; padding-bottom: 4px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .6s var(--ease); }
 .feat-link:hover .feat-cta, .feat-link:focus-visible .feat-cta { background-size: 100% 1px; }
 
-/* ---------- All projects (14) + marquee of covers ---------- */
+/* ---------- All projects + marquee of covers ---------- */
 .all { padding: 24vh 0 20vh; }
 .all-link { display: block; }
 .all-head { display: flex; align-items: flex-end; gap: 2vw; padding: 0 var(--gr) 7vh var(--gx); }
